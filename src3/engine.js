@@ -32314,6 +32314,19 @@ return Math.max(w, -1);
               const o = ne(t, s);
               return ge(o.s);
             }
+            function swimWater(x,z) {
+              if (De) return Di;
+              if (sn) return yo(x,z) ? Oc(x,z) : -99;
+              if (Oe.pond && N.pond > .02 && yo(x,z)) return Oc(x,z);
+              if (J0(x,z)) return Ba;
+              if (Oe.stream && (N.pump || wetForest)) {
+                const p = ne(x,z);
+                // Keep clear of the margin between the spline mesh and the height grid.
+                if (p.d < halfRiver(p.s) - .12) return ge(p.s);
+              }
+              return -99;
+            }
+            const pondSpace = swimSpace(Qe, swimWater, Ei);
             function Xf(t, s) {
               const o = Qe(t, s);
               return di(t, s) ? Math.max(o, Oc(t, s)) : o;
@@ -33827,7 +33840,7 @@ return Math.max(w, -1);
             ((To.rotation.x = -Math.PI / 2), To.position.set(Ii.x, N.waterY, Ii.z), (To.renderOrder = 2), dt.add(To));
             const Eo = Ne.waterN.clone();
             ((Eo.needsUpdate = !0), Eo.repeat.set(1, 1));
-            const Jt = So({ shal: 6985611, deep: 1194549, abs: 2.6, ns: 0.55, flow: Eo, rough: 0.05 }),
+            const Jt = So({ shal: 6985611, deep: 1194549, abs: 2.6, ns: 0.55, flow: Eo, side: P.DoubleSide, rough: 0.05 }),
               Jl = So({ shal: 6985611, deep: 996658, abs: 1.8, ns: 0.5 });
             var ga = sn ? So({ shal: Gs.pond[0], deep: Gs.pond[1], abs: 1.5, ns: 0.38 }) : null;
             const mu = [];
@@ -37877,7 +37890,7 @@ return Math.max(w, -1);
                 else {
                   if (!this.flying) {
                     if (this.S.swimOnly || this.stage === "tadpole") {
-                      if (!di(l, h, 0.08)) {
+                      if (this.stage === "tadpole" ? !pondSpace.fitsLarva(l,h,this.scale) : !di(l,h,.08)) {
                         const p = Z0(this.x, this.z);
                         return void this.turnTo(Math.atan2(p.z - this.z, p.x - this.x), 6, o);
                       }
@@ -38592,10 +38605,10 @@ return Math.max(w, -1);
                         Pt = Math.sin(St),
                         Wt = -0.006 + 0.096 * Gi * Rt,
                         un = 0.139 * Gi * Pt * (1 + 0.21 * Rt),
-                        yi = Math.pow(Math.abs(Pt), 2) * Math.pow(Gi, 6) * (0.0033 * Math.cos(St * 22)),
+                        yi = Math.pow(Math.abs(Pt), 2) * Math.pow(Gi, 6) * (0.0043 * Math.cos(St * 22)),
                         Gn = 0.081 + Math.cos(vn) * 0.051 + yi + 0.003 * Math.sin(Wt * 89) * Math.cos(un * 89),
                         la = d(10302750)
-                          .lerp(d(16088122), 0.44 + 0.23 * Math.cos(un * 54) + 0.17 * Math.cos(Wt * 96))
+                          .lerp(d(16088122), 0.41 + 0.19 * Math.cos(un * 54) + 0.14 * Math.cos(Wt * 96) + 0.12 * Math.sin(243 * un + 3 * Math.cos(Wt * 142)))
                           .lerp(d(Ve), Et(0.49, 0.75, Ee));
                       return [[Wt, Gn, un], la];
                     });
@@ -38878,7 +38891,10 @@ return Math.max(w, -1);
                       ze = [];
                     for (const Pe of [-1, 1]) {
                       _e.push(re.getObjectByName("Claw " + Pe));
-                      for (let Ge = 0; Ge < 4; Ge++) ze.push({ piv: re.getObjectByName("Leg " + Pe + " " + Ge), s: Pe, k: Ge });
+                      for (let Ge = 0; Ge < 4; Ge++) ze.push({
+                        piv: re.getObjectByName("Leg " + Pe + " " + Ge), s: Pe, k: Ge,
+                        tip: new he((.039-.034*Ge)*1.66,-.064,Pe*(.15-.009*Math.abs(1-Ge))), probe:new he()
+                      });
                     }
                     return { root: re, claws: _e, legs: ze };
                   },
@@ -40359,22 +40375,18 @@ return Math.max(w, -1);
                         })()
                       : t.stage === "tadpole"
                         ? (function () {
-                            const s = new P.Group(),
-                              o = new Mn(
-                                14,
-                                8,
-                                (l, h, d) => {
-                                  l < 0.3
-                                    ? ((d.r = 0.034 * Math.pow(Math.sin(Math.PI * (0.12 + (l / 0.3) * 0.88)), 0.6) + 0.004),
-                                      (d.fy = 0.8),
-                                      (d.fz = 1))
-                                    : ((d.r = 0.022 * (1 - (l - 0.3) / 0.7) + 0.002), (d.fy = 2.3), (d.fz = 0.22));
-                                },
-                                gt.slug,
-                                (l) => new Se(l < 0.3 ? 3093282 : 4015152),
-                                1,
-                              );
-                            return (s.add(o.mesh), { root: s, body: o, pts: Array.from({ length: 14 }, () => new he()) });
+                            const root=new P.Group(), eyes=new P.Group();
+                            const body=new Mn(20,12,(u,unused,out)=>larvaSection(u,t.scale,out),gt.slug,
+                              (u,angle)=>new Se(u<.38?0x382919:0x846448).lerp(new Se(0xc2ac70),
+                                .19*(1-Math.sin(angle))+.07*Math.cos(u*45+angle*3)),1);
+                            for(const side of [-1,1]){
+                              const iris=vt(.009,0xb99549,[.004,.013,side*.026]);
+                              const pupil=vt(.0067,0x0b1214,[.006,.015,side*.03]);
+                              const shine=vt(.0023,0xe4fff8,[.008,.018,side*.035]);
+                              eyes.add(on([iris,pupil,shine],gt.eye));
+                            }
+                            root.add(body.mesh,eyes);
+                            return {root,body,eyes,pts:Array.from({length:20},()=>new he())};
                           })()
                         : ad.frog(),
                   init(t) {
@@ -40485,28 +40497,21 @@ return Math.max(w, -1);
                         void (o.root.rotation.y = 0.05 * t.ph)
                       );
                     if (l === "tadpole") {
-                      (t.trail.push(t.x, t.z), t.trail.sample(t.x, t.z, 14, 0.22 * t.scale, o.pts));
-                      const S = Oc(t.x, t.z) - 0.12;
-                      for (let E = 0; E < 14; E++) {
-                        const R = o.pts[E],
-                          z = 0.02 * Math.sin(14 * t.ph - 0.8 * E) * (E / 13) * t.scale,
-                          D = E > 0 ? o.pts[E - 1] : R,
-                          G = R.x - D.x,
-                          H = R.z - D.z,
-                          $ = Math.hypot(G, H) || 1;
-                        ((R.x += (-H / $) * z), (R.z += (G / $) * z), (R.y = S));
+                      const pts=o.pts;
+                      t.trail.push(t.x,t.z);
+                      t.trail.sample(t.x,t.z,pts.length,.22*t.scale,pts);
+                      for(let i=pts.length-1;i>=5;i--){
+                        const p=pts[i],prev=pts[i-1],dx=p.x-prev.x,dz=p.z-prev.z;
+                        const offset=.029*Math.sin(14*t.ph-.51*i)*((i-4)/15)**1.35*t.scale/(Math.hypot(dx,dz)||1);
+                        p.x-=dz*offset;p.z+=dx*offset;
                       }
-                      return (
-                        (o.body.prof = (E, R, z) => {
-                          E < 0.3
-                            ? ((z.r = (0.034 * Math.pow(Math.sin(Math.PI * (0.12 + (E / 0.3) * 0.88)), 0.6) + 0.004) * t.scale),
-                              (z.fy = 0.8),
-                              (z.fz = 1))
-                            : ((z.r = (0.022 * (1 - (E - 0.3) / 0.7) + 0.002) * t.scale), (z.fy = 2.3), (z.fz = 0.22));
-                        }),
-                        o.body.update(o.pts),
-                        void (t.y = S)
-                      );
+                      o.root.visible=pondSpace.larva(t,pts);
+                      if(!o.root.visible)return;
+                      o.body.update(pts);
+                      o.eyes.position.copy(pts[3]);
+                      o.eyes.rotation.y=-Math.atan2(pts[0].z-pts[4].z,pts[0].x-pts[4].x);
+                      o.eyes.scale.setScalar(t.scale);
+                      return;
                     }
                     let h = t.hop ? o0(t) : t.groundY(),
                       d = 0,
@@ -41987,6 +41992,11 @@ return Math.max(w, -1);
                       const d = Math.sin(14 * t.ph + 1.2 * h.k + (h.s > 0 ? 0 : Math.PI));
                       ((h.piv.rotation.x = t.speed > 0 ? -0.23 * Math.max(0, d) * h.s : 0),
                         (h.piv.rotation.y = t.speed > 0 ? 0.19 * Math.cos(14 * t.ph + 1.2 * h.k) * h.s : 0));
+                      const foot=h.probe.copy(h.tip).applyQuaternion(h.piv.quaternion).add(h.piv.position)
+                        .multiplyScalar(o.root.scale.x).applyQuaternion(o.root.quaternion).add(o.root.position);
+                      const lift=t.speed>0?.026*Math.max(0,d):0;
+                      const shift=Qe(foot.x,foot.z)+lift-foot.y;
+                      h.piv.rotation.x-=h.s*Ue(shift/(.15*o.root.scale.x),-.38,.38);
                     }));
                 },
               },
@@ -45965,6 +45975,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 ((t.hidden = !t.hidden),
                   ie("#setBtn").setAttribute("aria-pressed", !t.hidden),
                   !t.hidden && Bo() && (ls("left", !1), ls("right", !1)),
+                  !t.hidden && (vi.clear(), t.querySelector(".settings-scroll").focus({preventScroll:true})),
                   Vd());
               }),
               Pn("#qualSeg button").forEach((t) =>
@@ -48436,6 +48447,17 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
             }
             var Cc = !1,
               Gd = !1;
+            // Keep keyboard scrolling and Escape local to the open sheet.
+            xn("keydown", (event) => {
+              const sheet = ie("#settings");
+              if (sheet.hidden || document.body.classList.contains("walking30") || document.querySelector("dialog[open]")) return;
+              if (event.key === "Escape") {
+                event.preventDefault();
+                sheet.querySelector(".sheet-x").click();
+                (Bo() ? ie("#moreTools") : ie("#setBtn"))?.focus();
+              }
+              if (event.key !== "Tab") event.stopImmediatePropagation();
+            }, true);
             function Hd() {
               return !ie("#settings").hidden || ie("#left").classList.contains("open") || ie("#right").classList.contains("open");
             }
@@ -48543,7 +48565,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 ((t.disabled = !1), (N.speed = s), (t.textContent = "重试保存并返回首页"));
                 let h = ie("#saveWarning20");
                 if (!h) {
-                  ((h = document.createElement("div")), (h.id = "saveWarning20"), h.setAttribute("role", "alert"), t.before(h));
+                  ((h = document.createElement("div")), (h.id = "saveWarning20"), h.setAttribute("role", "alert"), ie("#settings .settings-scroll").appendChild(h));
                   const d = document.createElement("button");
                   ((d.className = "btn"),
                     (d.textContent = "导出这只缸的存档"),
@@ -48552,7 +48574,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                         () => (h.textContent = "已生成备份，请妥善保存。"),
                         () => (h.textContent = "无法导出，请先保留当前画面并重试。"),
                       )),
-                    t.after(d));
+                    h.after(d));
                 }
                 ((h.textContent = l), h.scrollIntoView({ block: "nearest" }));
               };
@@ -50680,7 +50702,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
             var Wo = 30;
 const journey = startTrail({
  THREE:P, tank:dt, scene:Li, camera:mt, mode:Yt, env:N, weather:Xt,
- terrain:Qe, water:(x,z)=>De?Di:di(x,z)?Oc(x,z):-99,
+ terrain:Qe, water:swimWater, swim:pondSpace,
  obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
  save:()=>wr(true), cameraShot:()=>$d(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear()},
  getQuality:()=>Si, view:le, lang:Yr, defer:Zt

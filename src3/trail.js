@@ -3,7 +3,7 @@ function startTrail(ctx) {
  const {THREE:T,mode,tank,scene,camera,env,terrain,water,obstacles,store,listen,weather,animals}=ctx;
  const wildlife=fieldAnimals(ctx),V=T.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const hero=new T.Group(),parts={};
- const suitMaterial=new T.MeshStandardMaterial({roughness:.51,metalness:.11,vertexColors:true});
+ const suitMaterial=new T.MeshStandardMaterial({roughness:.73,metalness:.035,vertexColors:true});
  for(const [name,[joint,verts,index,colors]] of Object.entries(window.RangerMesh)){
     const geo=new T.BufferGeometry(),rgb=[],tint=new T.Color();
     for(let k=0;k<colors.length;k+=2){
@@ -12,10 +12,22 @@ function startTrail(ctx) {
     }
     geo.setAttribute('position',new T.Float32BufferAttribute(verts.map(v=>v/1000),3));
     geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals();
-    const mesh=parts[name]=new T.Mesh(geo,suitMaterial);
-    mesh.position.fromArray(joint).multiplyScalar(.001);mesh.castShadow=true;hero.add(mesh)
+    const bone=parts[name]=new T.Bone();
+    bone.name=name;
+    const mesh=new T.Mesh(geo,suitMaterial);
+    bone.position.fromArray(joint).multiplyScalar(.001);
+    mesh.castShadow=mesh.receiveShadow=true;bone.add(mesh);hero.add(bone)
  }
- const scale=.30;
+ // Convert the Blender rest points into parent-local offsets, leaf first.
+ function link(child,parent){
+   parts[child].position.sub(parts[parent].position);parts[parent].add(parts[child]);
+ }
+ for(const i of [-1,1]){
+   link('foot'+i,'shin'+i); link('shin'+i,'leg'+i);
+   link('forearm'+i,'arm'+i); link('arm'+i,'suit');
+ }
+ link('helmet','suit');
+ const scale=.324;
  hero.scale.setScalar(scale);hero.visible=false;tank.add(hero);
  const shadow=new T.Mesh(new T.CircleGeometry(.093,18),new T.MeshBasicMaterial({color:0x0e160b,opacity:.3,transparent:true,depthWrite:false}));
  shadow.rotation.x=-Math.PI/2;shadow.visible=false;tank.add(shadow);
@@ -30,12 +42,12 @@ function startTrail(ctx) {
  ui.innerHTML='<div id="tr-look"></div><div class="trtop"><div class="trplace"><strong>'+label(names[mode],mode.toUpperCase())+'</strong><small id="tr-detail"></small></div><div>'+button('view',label('第一人称','POV'))+button('leave',label('回到缸外','Exit'))+'</div></div>'+
  '<div id="tr-memo" role="status"></div><div class="trpad" id="tr-pad"><i></i></div>'+
  '<div class="tract">'+button('scan',label('观察','Observe'))+button('snap',label('拍照','Photo'))+button('jump',label('跳跃','Jump'))+button('down',label('下潜','Dive'))+'</div>'+
- '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+'</div><div id="tr-hint"></div>';
+ '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+(forest?button('river',label('潜看鱼群','River')):'')+'</div><div id="tr-hint"></div>';
  document.body.appendChild(ui);
  const $=id=>ui.querySelector('#tr-'+id);
  let began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
- let camDist=1.04,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
+ let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
  const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
  const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
@@ -43,7 +55,8 @@ function startTrail(ctx) {
    let h=terrain(x,z),b=wildlife.bridge;
    if(b&&Math.abs(x-b.x)<.23&&z>=b.z1&&z<=b.z2){
       const y=z<.7?b.y1+(b.h+.05-b.y1)*(z-b.z1)/(.7-b.z1):b.y2+(b.h+.05-b.y2)*(b.z2-z)/(b.z2-.7);
-      h=Math.max(h,y+.216)
+      const top=y+Math.sqrt(Math.max(0,.224**2-(x-b.x)**2));
+      h=Math.max(h,top*Math.min(1,(b.z2-z)/.48)+Math.min(h,top)*Math.max(0,1-(b.z2-z)/.48))
    }
    return h
  }
@@ -54,7 +67,7 @@ function startTrail(ctx) {
  }
  function reset(here=start){
    [px,pz,heading]=here;
-   dive=0;pitch=.105;vy=0;dir=Math.PI-heading;
+   dive=0;leap=false;pitch=.105;vy=0;dir=Math.PI-heading-(forest?.37:0);
    for(let i=0;i<100;i++){
      const x=here[0]+.145*Math.sqrt(i)*Math.sin(i*2.4),z=here[1]+.145*Math.sqrt(i)*Math.cos(i*2.4);
      py=surface(x,z);
@@ -110,7 +123,7 @@ function startTrail(ctx) {
    for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
    if(subject)return subject;
    for(const list of Object.values(animals))for(const a of list){
-     if(!a.alive||a.hidden||!a.S)continue;
+     if(!a.alive||a.hidden||!a.S||a.m?.root?.visible===false)continue;
      check(a.x,a.y||terrain(a.x,a.z),a.z,a.S.name,label('已在实地观察到这位居民。可以为它拍张照片。','Resident spotted. Take a photo.'))
    }
    return subject
@@ -132,7 +145,15 @@ function startTrail(ctx) {
  }
  $('snap').onclick=photo;$('scan').onclick=scan;$('view').onclick=toggle;$('leave').onclick=leave;
  $('jump').onclick=jump;$('down').onclick=lower;
- $('home').onclick=()=>{reset();say(label('回到了探险起点','At the trailhead'))};
+ if(forest)$('river').onclick=()=>{
+   const x=-4.56,z=1.02,w=water(x,z);
+   if(w-terrain(x,z)<.45||!can(x,z))return say(label('河道被挡住了，请从岸边下水。','Access blocked. Enter from the bank.'));
+   clear();px=x;pz=z;py=Math.max(terrain(x,z)+.025,w-.58);
+   heading=-1.52;dir=Math.PI-heading;pitch=.045;vy=0;leap=false;wet=true;transition=0;
+   dive=w-py-.19;if(!first)toggle();
+   say(label('霓虹灯鱼 · 靠近后点「观察」，回起点可上岸','Neon tetras · Observe up close. Reset returns to shore.'),4);
+ };
+ $('home').onclick=()=>{if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -173,7 +194,7 @@ function startTrail(ctx) {
    px=x;pz=z
  }
  function update(dt,sim){
-   wildlife.tick(sim,hero.position);
+   wildlife.tick(sim,active?hero.position:null);
    if(!active)return;
    dt=Math.min(.055,dt);time+=dt;
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
@@ -184,7 +205,7 @@ function startTrail(ctx) {
    if(mag>.03){
      const angle=Math.atan2(dx,dz)-dir;
      dir+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*13);
-     move(px+dx*speed,pz);move(px,pz+dz*speed);walk+=mag*speed*11
+     move(px+dx*speed,pz);move(px,pz+dz*speed);walk+=Math.min(1,mag)*dt*(wet?5.5:down('ShiftLeft')?14.6:10.4)
    }
    const h=surface(px,pz),level=water(px,pz);
    wet=level-h>.2&&py<level+.08;
@@ -195,18 +216,42 @@ function startTrail(ctx) {
      dive=0;vy-=4.7*dt;py+=vy*dt;if(py<=h){py=h;vy=0;leap=false}
    }
    py=Math.max(h,py);
-   const swing=mag>.03?Math.sin(walk)*.63:0;
-   hero.position.set(px,py+.006+.0025*Math.sin(time*3),pz);hero.rotation.y=dir;
-   parts.helmet.rotation.y=.07*Math.sin(time*1.6);
+   gait+=(Math.min(1,mag)-gait)*(1-Math.exp(-dt*14));
+   const swim=wet&&!leap, bob=gait*Math.sin(walk*2);
+   hero.position.set(px,py+.001+.003*gait,pz);hero.rotation.y=dir;
+   const torso=parts.suit;
+   torso.position.y=.377+.009*bob+.003*Math.sin(time*3);
+   torso.rotation.set(swim?.74:.12*gait,.105*gait*Math.sin(walk),.047*gait*Math.cos(walk));
+   parts.helmet.rotation.set(swim?-.55:-.06*gait,.09*Math.sin(time*1.6)-torso.rotation.y*.66,0);
    for(const i of [-1,1]){
-      parts['leg'+i].rotation.x=i*swing+(leap?.52:wet?.9:0);
-      parts['arm'+i].rotation.x=-i*swing-(wet?1.16:.06);
-      parts['arm'+i].rotation.z=i*(leap?.96:wet?.8:.09)
+      const step=i*Math.sin(walk)*gait, lift=Math.max(0,i*Math.cos(walk))*gait;
+      const thigh=parts['leg'+i], knee=parts['shin'+i], boot=parts['foot'+i];
+      if(swim||leap){
+        thigh.rotation.x=swim?.63+.34*step:-.64+i*.29;
+        knee.rotation.x=swim?.35+.31*lift:.82;boot.rotation.x=.17;
+      }else{
+        // Two-link leg: plant the sole on the surface below each stride.
+        const lateral=i*.066, stride=.103*step;
+        const x=px+scale*(lateral*Math.cos(dir)+stride*Math.sin(dir));
+        const z=pz+scale*(stride*Math.cos(dir)-lateral*Math.sin(dir));
+        const dy=clamp((surface(x,z)-py)/scale,-.08,.12);
+        const down=.28-.078*lift-dy, reach=clamp(Math.hypot(down,stride),.055,.28);
+        const bend=Math.acos(clamp((reach*reach-.158**2-.122**2)/(2*.158*.122),-1,1));
+        thigh.rotation.x=-Math.atan2(stride,down)-Math.atan2(.122*Math.sin(bend),.158+.122*Math.cos(bend));
+        knee.rotation.x=bend;
+        const rise=surface(x+.025*Math.sin(dir),z+.025*Math.cos(dir))-surface(x-.025*Math.sin(dir),z-.025*Math.cos(dir));
+        boot.rotation.x=-thigh.rotation.x-bend+clamp(-Math.atan2(rise,.05),-.46,.46)+.23*lift;
+      }
+      parts['arm'+i].rotation.x=swim?-1.45+.42*step:.5*step-.06;
+      parts['forearm'+i].rotation.x=-.23-.35*lift-(swim?.36:0);
+      parts['arm'+i].rotation.z=i*(leap?.99:swim?.8+.36*Math.cos(walk):.1);
    }
+   shadow.rotation.set(-Math.PI/2-Math.atan2(surface(px,pz+.05)-surface(px,pz-.05),.1),0,
+     Math.atan2(surface(px+.05,pz)-surface(px-.05,pz),.1),'ZXY');
    shadow.position.set(px,h+.008,pz);shadow.visible=!wet&&py-h<.22;
    const sin=Math.sin(heading),cos=Math.cos(heading);
    dirVec.set(sin*Math.cos(pitch),-Math.sin(pitch),-cos*Math.cos(pitch));
-   look.set(px,py+(first?.258:.237),pz);
+   look.set(px,py+(first?.252:.222),pz);
    next.copy(look);
    if(!first){
       // Pull the camera forward before it crosses solid terrain or the tank wall.
@@ -218,7 +263,7 @@ function startTrail(ctx) {
       }
       next.addScaledVector(dirVec,-limit);next.y+=.098;
       next.y=Math.max(next.y,surface(next.x,next.z)+.045);
-      hero.visible=limit>.19
+      hero.visible=limit>.20
    }else hero.visible=false;
    transition=Math.min(transition,Math.max(0,1-(performance.now()-began)/1120));
    const ease=transition*transition*(3-2*transition);

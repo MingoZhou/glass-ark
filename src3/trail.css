@@ -50,3 +50,38 @@ body.walking30 #app>:not(canvas),body.walking30 #reef,body.walking30 #moreTools,
  #trail30 #tr-down{position:absolute;right:0;bottom:102px}
 }
 @media(max-width:355px){#trail30 button{padding:0 6px;font-size:12px}.trpad{left:10px;width:93px;height:93px}}
+
+/* Keep both exits within the safe area, including short desktop windows. */
+#settings:not([hidden]) {
+  --gap-top:calc(var(--xhs-top-inset,12px) + 56px);
+  display:flex; flex-direction:column; box-sizing:border-box;
+  top:var(--gap-top); max-height:calc(100% - var(--gap-top) - var(--safe-area-inset-bottom,0px) - 14px);
+  overflow:hidden; padding:0; z-index:54;
+  background:linear-gradient(155deg,#203a30f7,#101e19fa);
+}
+#settings .sheet-head,#settings .settings-actions{flex:none;margin:0;padding:10px 17px}
+#settings .sheet-head{border-bottom:1px solid #f3e7c829}
+#settings .sheet-head h3{font-size:22px}
+#settings .sheet-x{min-width:40px;min-height:40px}
+#settings .settings-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:0 17px 14px;scrollbar-color:#cda865 #0000;scrollbar-width:thin}
+#settings .settings-scroll:focus-visible{outline:1px solid #d9be8277;outline-offset:-1px}
+#settings .settings-actions{border-top:1px solid #f3e7c829}
+#settings .btn,#settings .segm button{min-height:40px}
+#settings #homeBtn{min-height:44px;font-weight:650}
+#settings #resetBtn{color:#f5c8ab}
+#settings .support30{padding:10px 12px}
+@media(min-width:861px){#settings:not([hidden]){width:344px}}
+@media(max-height:500px){
+ #settings:not([hidden]){--gap-top:var(--xhs-top-inset,12px);left:auto;right:10px;width:min(96%,400px)}
+ #settings .sheet-head,#settings .settings-actions{padding:5px 13px}
+}
+#trail30 #tr-river{background:#175756;color:#dcfff5;border-color:#9ddfd395}
+@media(max-width:860px),(pointer:coarse){
+ #trail30 #tr-river{position:absolute;right:0;bottom:51px}
+ #trail30 #tr-down{position:absolute;right:0;bottom:153px}
+}
+@media(max-height:480px) and (min-width:550px){
+ #trail30 #tr-river,#trail30 #tr-down{position:static}
+ .trpill,.tract{max-width:75vw}
+ #tr-memo{top:calc(58px + var(--xhs-top-inset,0px))}
+}

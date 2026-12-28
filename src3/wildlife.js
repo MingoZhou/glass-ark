@@ -1,7 +1,7 @@
 // Field encounters are attached to the tank. One indexed surface per moving part.
 // All positions are tank space. An isolated PRNG keeps population spawns deterministic.
-function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water}) {
- const items=[], forest=mode==='jungle', desert=mode==='desert', lite=window.RangerMesh.helmet[1].length<5000;
+function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim}) {
+ const items=[], forest=mode==='jungle', desert=mode==='desert', lite=window.RangerMesh.helmet[1].length<6500;
  if(!forest&&!desert)return {items,tick(){}};
  let seed=1234567, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const V=T.Vector3, sin=Math.sin, cos=Math.cos, dayMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.53,side:T.DoubleSide});
@@ -17,6 +17,17 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    };
    return {
      oval(c,x,y,z,w,h,d,r=0,fine=true){add(fine?ball:small,c,v=>{v.set(v.x*w,v.y*h,v.z*d);let a=v.x;v.x=x+a*cos(r)-v.y*sin(r);v.y=y+a*sin(r)+v.y*cos(r);v.z+=z})},
+     limb(c,points,radii){
+       const curve=new T.CatmullRomCurve3(points.map(p=>new V(...p)));
+       const tube=new T.TubeGeometry(curve,lite?10:22,1,lite?8:14);
+       const u=tube.attributes.uv;
+       let i=0;
+       add(tube,c,v=>{
+         const t=u.getX(i++),q=t*(radii.length-1),j=Math.min(radii.length-2,Math.floor(q));
+         const r=radii[j]+(radii[j+1]-radii[j])*(q-j),center=curve.getPointAt(t);
+         v.sub(center).multiplyScalar(r).add(center);
+       });tube.dispose();
+     },
      tendon(c,r,points){const curve=new T.CatmullRomCurve3(points.map(p=>new V(...p)));let geo=new T.TubeGeometry(curve,lite?5:10,r,lite?5:8);add(geo,c,()=>{});geo.dispose()},
      mesh(parent,mat=dayMat){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();let m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
    }
@@ -74,12 +85,12 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    const g=new T.CircleGeometry(1,28),m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x191307,transparent:true,opacity:.23,depthWrite:false}));
    m.scale.set(w,d,1);m.rotation.x=-Math.PI/2;m.position.y=.012;parent.add(m)
  }
+ const frogLegs=[];
  let frog,throat,school=[],river,bridge,glints,gecko,tails=[],limbs=[],frogHome,geckoHome;
  if(forest){
    river=new T.SplineCurve(path);
    // A fallen log spans a shallow reach. The same endpoints define the walking surface.
-   let x=-6.95,z1=-1.65,z2=3.2,y1=terrain(x,z1)+.12,y2=terrain(x,z2)+.12;
-   let h=Math.max(y1,y2);
+   const x=-6.95,z1=-1.65,z2=3.2,y1=.76,y2=.65,h=.65;
    const log=shape();
    log.tendon(0x754326,.215,[[x,y1,z1],[x,h+.05,.7],[x,y2,z2]]);
    for(let j=0;j<22;j++){
@@ -88,6 +99,15 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
        [[x+off,y1+dy,z1],[x+off,h+dy+.05,.7],[x+off,y2+dy,z2]])
    }
    log.tendon(0x57391e,.09,[[x,h,.4],[x-.24,h+.27,.62],[x-.58,h+.5,1.03]]);
+   // Close each end and expose the rings just above the surrounding bank.
+   for(const [z,y,sign] of [[z1,y1,-1],[z2,y2,1]]){
+     log.oval(0x65381e,x,y,z,.22,.22,.023);
+     log.oval(0xbd8b56,x,y,z+sign*.014,.186,.186,.013);
+     for(const r of [.045,.085,.134,.17]){
+       const ring=Array.from({length:21},(_,i)=>[x+r*cos(i*Math.PI/10),y+r*.95*sin(i*Math.PI/10),z+sign*.026]);
+       log.tendon(0x85532e,.004,ring);
+     }
+   }
    log.mesh(tank);
    bridge={x,z1,z2,y1,y2,h};
    const stones=shape();
@@ -100,56 +120,61 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    frog=group(tank);frogHome=new V(-5.18,0,2.63);
    const f=shape();
    skin(frog,[[-.39,.135,0,0],[-.34,.155,.088,.1],[-.22,.18,.143,.163],[-.06,.2,.154,.18],[.055,.228,.153,.173],[.164,.25,.142,.19],[.269,.248,.108,.16],[.349,.237,.072,.093],[.394,.229,.025,.043],[.396,.228,0,0]],true);
+   const legs=[];
    for(const s of [-1,1]){
      f.oval(0x1c76ec,.183,.326,s*.123,.094,.086,.081);
 
 
-     f.oval(blue,-.216,.146,s*.17,.215,.103,.087,.46);
-     f.tendon(0x1067ad,.048,[[-.09,.186,s*.194],[-.37,.067,s*.237],[-.177,.044,s*.266]]);
-     f.tendon(blue,.041,[[.125,.206,s*.147],[.08,.113,s*.205],[.196,.051,s*.248]]);
-     for(const x of [-.15,.22])for(let i=-1;i<=1;i++){
-       const xx=x+.11+i*.05,zz=s*(.33-.053*i);
-       f.tendon(0x1983d9,.01,[[x-.042,.043,s*.25],[x+.045,.02,s*.288],[xx,.015,zz]]);
-       f.oval(0x20a8dd,xx,.018,zz,.024,.012,.02,0,false)
+     const leg=shape();
+     leg.oval(0x106ad4,-.205,.151,s*.17,.195,.101,.088,.43);
+     leg.limb(0x1658b5,[[-.086,.178,s*.18],[-.226,.09,s*.24],[-.356,.066,s*.25],[-.173,.04,s*.277]],[.044,.052,.032,.02]);
+     leg.limb(0x146bc9,[[.143,.213,s*.138],[.089,.144,s*.198],[.106,.103,s*.229],[.21,.036,s*.26]],[.043,.052,.036,.026]);
+     for(const x of [-.17,.21]){
+       leg.oval(0x118be5,x,.036,s*.265,.048,.028,.032,-.2);
+       for(let i=0;i<(x<0?5:4);i++){
+         const theta=-.7+i*(x<0?.43:.56),len=.148-.018*Math.abs(i-1.7);
+         const xx=x+len*cos(theta),zz=s*(.27+len*sin(theta));
+         leg.limb(0x187cdb,[[x,.036,s*.266],[x+.047,.018,s*(.276+.048*sin(theta))],[xx,.014,zz]],[.014,.009,.006]);
+         leg.oval(0x3cb8ed,xx,.014,zz,.015,.008,.014,0,false);
+       }
      }
+     for(let i=0;i<14;i++){
+       const t=i/14;
+       leg.oval(0x0c2950,.109+.084*t+.013*sin(i*2.31),.143-.097*t,s*(.232+.055*t),.004+.006*cos(i)**2,.007,.005,0,false);
+     }
+     legs.push(leg);
      f.tendon(dark,.005,[[.396,.219,0],[.351,.22,s*.092],[.272,.207,s*.149],[.2,.211,s*.179]]);
    }
    for(const side of [-1,1]) {
      f.oval(0x214367,.32,.287,side*.079,.014,.011,.009);
-     f.oval(0x5d824f,.213,.345,side*.164,.064,.059,.045);
-     f.oval(0x101b21,.224,.352,side*.172,.053,.046,.044);
-     f.oval(0xaff8ff,.24,.372,side*.213,.011,.01,.006);
+     f.oval(0x122339,.208,.343,side*.164,.064,.06,.048);
+     f.oval(0x8d995d,.221,.349,side*.171,.057,.053,.046);
+     f.oval(0x071019,.226,.352,side*.181,.046,.041,.044);
+     f.oval(0xd6ffff,.24,.372,side*.221,.009,.008,.004);
      for(let j=0;j<32;j++){
        const b=rand()*2-1,d=rand()*1.9-.95,r=Math.sqrt(Math.max(0,1-b*b-d*d));
        if(!r)continue;
-       f.oval(dark,-.216+.193*b-.046*d,.146+.095*b+.092*d,side*(.17+.086*r),.013,.012,.009,0,false)
+       legs[side<0?0:1].oval(dark,-.205+.176*b-.042*d,.151+.081*b+.092*d,side*(.17+.087*r),.011,.011,.006,0,false)
      }
    }
    f.mesh(frog);frog.scale.setScalar(1.52);
+   for(const leg of legs)frogLegs.push(leg.mesh(frog));
    const g=shape();g.oval(0x81dbea,0,0,0,.102,.072,.116);throat=g.mesh(frog);throat.position.set(.22,.158,0);
    shadow(frog,.35,.19);
    note(frog,'蓝色箭毒蛙','留意下颌的起伏。喷淋时，它会沿着河岸跳动。')
    const size=lite?10:21;
-   const fish=shape();
-   fish.oval(0x6a9f8a,0,0,0,.28,.078,.051);
-   fish.oval(0xd6e5d0,.043,-.023,0,.225,.064,.047);
-   fish.oval(0xf74329,-.147,-.02,0,.137,.049,.047);
-   fish.oval(0x80bdc0,-.076,.082,0,.084,.04,.006,-.35);
-   for(const s of [-1,1]){
-     fish.oval(0x1ceffa,-.009,.011,s*.043,.225,.019,.012);
-     fish.oval(gold,.188,.012,s*.041,.023,.024,.01);
-     fish.oval(dark,.19,.012,s*.05,.016,.016,.008)
-   }
-   const fin=shape();
-   for(const s of [-1,1])fin.oval(0xf99063,-.057,s*.032,0,.09,.034,.007,-s*.56);
-   const template=group(tank), shimmering=dayMat.clone();shimmering.metalness=.24;shimmering.roughness=.24;
-   fish.mesh(template,shimmering);let tail=fin.mesh(template);tail.position.x=-.228;
+   const spawn=tetraModel(T,lite,shape);
    for(let j=0;j<size;j++){
-      const m=j===0?template:template.clone();if(j)tank.add(m);
-      m.scale.setScalar(.76+rand()*.31);school.push(m);note(m,'霓虹灯鱼','水泵启动时，鱼群会逆流游动。潜到水线下观察它们的蓝色侧带。')
+      const m=spawn();tank.add(m);
+      m.scale.setScalar(.81+rand()*.21);school.push(m);
+      note(m,'霓虹灯鱼','看它转弯时闪动的蓝色侧带。打开水泵，鱼群会加快巡游。')
    }
    const p=new T.BufferGeometry();p.setAttribute('position',new T.BufferAttribute(new Float32Array(3*(lite?54:124)),3));
-   glints=new T.Points(p,new T.PointsMaterial({color:0xdeffff,transparent:true,opacity:.61,size:.031,depthWrite:false}));glints.frustumCulled=false;tank.add(glints)
+   const dot=document.createElement('canvas');dot.width=dot.height=32;
+   const g2=dot.getContext('2d'),halo=g2.createRadialGradient(16,16,0,16,16,16);
+   halo.addColorStop(0,'white');halo.addColorStop(.32,'#e7ffff99');halo.addColorStop(1,'#ffffff00');
+   g2.fillStyle=halo;g2.fillRect(0,0,32,32);
+   glints=new T.Points(p,new T.PointsMaterial({map:new T.CanvasTexture(dot),color:0xdeffff,transparent:true,opacity:.6,size:.043,depthWrite:false}));glints.frustumCulled=false;tank.add(glints)
  }
  if(desert){
    gecko=group(tank);geckoHome=new V(-3,0,3);
@@ -185,18 +210,17 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
   if(forest){
     const v=(env.pump?1:.23),rain=weather.intensity,hop=Math.max(0,sin(time*1.4))*rain;
     const fx=frogHome.x+.32*sin(time*.52)*rain;
-    frog.position.set(fx,terrain(fx,frogHome.z)+.02+hop*.29,frogHome.z);
+    frog.position.set(fx,terrain(fx,frogHome.z)+.014+hop*.29,frogHome.z);
     frog.rotation.set(0,-.72+.24*sin(.83*time),.08*hop);
-    throat.scale.y=1+.22*sin(5*time)+rain*.19;
-    for(let i=0;i<school.length;i++){
-     let f=school[i],p=i*2.4,base=i%3===0?.285:i%3===1?.59:.804;
-     const u=base+.061*sin(.45*time+p)+.031*sin(.6*time+p*1.3),q=river.getPointAt(u),dir=river.getTangentAt(u),offset=.46*sin(i*1.73+.73*time);
-     let x=q.x-dir.y*offset,z=q.y+dir.x*offset;
-     let y=Math.max(terrain(x,z)+.15,level(u)-.27-.11*cos(p+time));
-     f.position.set(x,y,z);f.visible=y<level(u)-.071;
-     f.rotation.y=Math.atan2(dir.y,-dir.x)+.11*sin(time*7+p);
-     f.children[1].rotation.y=.6*sin(time*(6+v*5)+i)
+    for(const [i,leg] of frogLegs.entries()){
+      const side=i?1:-1,angle=frog.rotation.y;
+      const x=fx+sin(angle)*side*.38,z=frogHome.z+cos(angle)*side*.38;
+      leg.position.y=Math.max(-.058,Math.min(.058,(terrain(x,z)-frog.position.y)/1.52))*(1-hop);
+      leg.rotation.z=-.25*hop; leg.rotation.x=side*.16*hop;
     }
+    throat.scale.y=1+.22*sin(5*time)+rain*.19;
+    swimClock+=delta*(.64+.36*v);
+    swimSchool(school,river,swim,water,swimClock,observer);
     const a=glints.geometry.attributes.position;
     for(let j=0;j<a.count;j++){
       const u=(j*.618+flowClock)%1,d=river.getPointAt(u);
@@ -213,6 +237,6 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
     tails.forEach((m,i)=>m.rotation.y=.098*sin(time*1.95-i*.5)+.045)
    }
  }
- let flowClock=0;
+ let flowClock=0,swimClock=0;
  return {items,tick,bridge}
 }

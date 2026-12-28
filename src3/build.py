@@ -5,10 +5,10 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','入缸探险 3.0').replace('V2.1.0 · 方舟栖境','3.0 · 入缸探险')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','入缸探险 3.1').replace('V2.1.0 · 方舟栖境','3.1 · 入缸探险')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('wildlife.js')+read('trail.js')
+ extras=read('swimming.js')+read('wildlife.js')+read('trail.js')
  css=read('base.css')+read('trail.css')
  model=read('art/desktop.js' if pc else 'art/mobile.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
@@ -18,7 +18,7 @@ def build(pc):
   html=html.replace('本机小红书中','当前设备上').replace('退出小工具','关闭窗口').replace('小工具','游戏')
   extras+=read('desktop-storage.js')
   credit='<section class="support30"><strong>一起养大这个世界</strong><p>计划登陆 Steam、TapTap 等平台，具体时间待定。社区版会继续开放源码。量力而行，来 GitHub 点颗星、反馈一次体验，也是在支持开发。</p><a href="https://github.com/MingoZhou/glass-ark" target="_blank" rel="noopener noreferrer">GitHub · 开源与赞助 ↗</a></section>'
-  html=html.replace('</footer><div class="rewardRow21"', '</footer>'+credit+'<div class="rewardRow21"').replace('<button class="btn" id="homeBtn"',credit+'<button class="btn" id="homeBtn"')
+  html=html.replace('</footer><div class="rewardRow21"', '</footer>'+credit+'<div class="rewardRow21"').replace('<button class="btn" id="resetBtn"',credit+'<button class="btn" id="resetBtn"')
   css+='#homeShareBtn,#xhsNoteBtn,#rankOpen,[data-postnote]{display:none!important}'
   js=js.replace('分享 · 第 ', '预览 · 第 ')
   code=model+'\n;(function(){\n'+extras+'\n'+js+'\n})();'

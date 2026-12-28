@@ -91,8 +91,9 @@
   <aside class="hud panel inspect live" id="inspect" hidden></aside>
   <button class="hud panel insp-pill live" id="inspPill" type="button" hidden title="展开面板"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span id="inspPillName"></span><em>展开</em></button>
   <div class="scrim" id="scrim" hidden></div>
-  <aside class="hud panel settings live" id="settings" hidden>
+  <aside class="hud panel settings live" id="settings" aria-label="设置" hidden>
     <div class="sheet-head"><h3>设置</h3><button class="sheet-x" type="button" data-close="settings" aria-label="关闭">×</button></div>
+    <div class="settings-scroll" tabindex="0">
     <h4>语言</h4>
     <div class="segm langSeg"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div>
     <h4>画质</h4>
@@ -108,8 +109,10 @@
     <p>G 隐藏玻璃 · B 背景板 · H 沉浸模式 · W S 朝视线方向前进后退（可以一直飞进缸里）· A D 横移 · 空格 上升 · Ctrl 下降 · Q E 旋转 · R F 缩放 · Shift 加速 · 1–8 切换工具 · Esc 取消</p>
     <h4>存档</h4>
     <p>每只缸单独自动保存：每 30 秒一次，切到后台或返回首页时也会保存。存档保存在本机小红书中。</p>
-    <div class="rewardRow21" hidden><button class="give21" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>赞赏作者</button><small role="status">自愿支持，不影响游戏进度</small></div><button class="btn" id="homeBtn" style="width:100%">保存并返回首页</button>
+    <div class="rewardRow21" hidden><button class="give21" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>赞赏作者</button><small role="status">自愿支持，不影响游戏进度</small></div>
     <button class="btn" id="resetBtn" style="width:100%;margin-top:8px">重新开始这只缸</button>
+    </div>
+    <div class="settings-actions"><button class="btn pri" id="homeBtn" style="width:100%">保存并返回首页</button></div>
   </aside>
 
   <div class="hud dock">
