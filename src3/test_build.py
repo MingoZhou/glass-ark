@@ -1,0 +1,64 @@
+"""Check both products locally after building. Usage: python src3/test_build.py out/xhs"""
+import json, subprocess, sys, re, tempfile
+from pathlib import Path
+from html.parser import HTMLParser
+
+src = Path(__file__).resolve().parent
+root = src.parent
+mobile = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.ids = set()
+        self.duplicates = set()
+        self.feed(path.read_text(encoding='utf8'))
+    def handle_starttag(self, tag, attrs):
+        fields = dict(attrs)
+        if 'id' in fields:
+            if fields['id'] in self.ids:
+                self.duplicates.add(fields['id'])
+            self.ids.add(fields['id'])
+
+def check_model(platform):
+    data = (src / 'art' / (platform + '.js')).read_text().split('=',1)[1].strip().rstrip(';')
+    mesh = json.loads(data)
+    count = 0
+    for name,(joint,vertices,indices,colors) in mesh.items():
+        assert len(joint)==3 and len(vertices)%3==len(indices)%3==0, name
+        assert max(map(abs, vertices)) < 760, name
+        if name.startswith("arm"): assert max(map(abs, vertices)) < 320, name
+        assert min(indices)>=0 and max(indices)*3<len(vertices), name
+        assert sum(colors[::2])*3==len(vertices), name
+        count += len(indices)//3
+    print(platform,count,'triangles')
+    return count
+
+def check_page(path):
+    page = Page(path)
+    assert not page.duplicates, page.duplicates
+    assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
+    text = path.read_text(encoding='utf8')
+    assert '养一缸世界' in text and '玻璃方舟' not in text
+    return text
+
+assert check_model('desktop')>check_model('mobile')>0
+html = check_page(root/'index.html')
+assert 'https://github.com/MingoZhou/glass-ark' in html and 'desktopStorage()' in html
+assert not re.findall(r'<(?:img|script|link)\b[^>]*?\s(?:src|href)="(?!data:)[^"]+"',html.split("<script>",1)[0])
+with tempfile.TemporaryDirectory() as d:
+    p = Path(d)/'game.js'
+    p.write_text(html.rsplit('<script>',1)[-1].split('</script>',1)[0],encoding='utf8')
+    subprocess.run(['node','--check',str(p)],check=True)
+print('PC page OK')
+if mobile:
+    check_page(mobile/'index.html')
+    for f in mobile.rglob('*'):
+        if f.is_file(): assert f.suffix in {'.js','.css','.webp','.html'},f
+    code = (mobile/'game.js').read_text(encoding='utf8')
+    text = code + (mobile/'index.html').read_text(encoding='utf8')
+    for blocked in ['github.com','https://','saveImageToPhotosAlbum','saveMediaToPhotosAlbum','XMLHttpRequest','小红书搜']:
+        assert blocked not in text,blocked
+    assert 'rewardAuthor' in code and 'saveToAlbum:!1' in code
+    subprocess.run(['node','--check',str(mobile/'game.js')],check=True)
+    print('Mini tool files OK')

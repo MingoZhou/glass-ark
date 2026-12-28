@@ -1,4 +1,4 @@
-/* 玻璃方舟 桌面版 / Glass Ark desktop shell (Electron).
+/* 养一缸世界 桌面版 / A World in a Tank desktop shell (Electron).
    - Serves the game from app://ark/ so ES modules and saves (localStorage) work without a local server.
    - Two window shapes, never open together so they share one save:
        full   : the normal game window
@@ -7,6 +7,9 @@
 const { app, BrowserWindow, ipcMain, protocol, net, screen, Tray, Menu, nativeImage, shell } = require('electron');
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 
+// Use the legacy product directory so existing Electron saves stay available.
+const legacyDir=path.join(app.getPath('appData'),'Glass Ark');
+if (fs.existsSync(legacyDir)) app.setPath('userData',legacyDir);
 const GAME = fs.existsSync(path.join(__dirname, 'game', 'index.html')) ? path.join(__dirname, 'game') : path.join(__dirname, '..');
 const ICON = path.join(__dirname, 'icon.png');
 const SIZES = { s: [360, 270], m: [480, 360], l: [680, 510] };
@@ -31,7 +34,7 @@ function serve() {
   protocol.handle('app', req => {
     const u = new URL(req.url); let rel = decodeURIComponent(u.pathname); if (rel === '/' || rel === '') rel = '/index.html';
     const file = path.normalize(path.join(GAME, rel));
-    if (!file.startsWith(GAME)) return new Response('forbidden', { status: 403 });
+    if (u.hostname!=="ark" || file!==path.join(GAME,"index.html")) return new Response('forbidden', { status: 403 });
     return net.fetch(pathToFileURL(file).toString());
   });
 }
@@ -40,8 +43,9 @@ const pageURL = q => 'app://ark/index.html' + (q ? '?' + new URLSearchParams(q).
 /* ---------- windows ---------- */
 function common(w) {
   w.setMenuBarVisibility(false);
-  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://ark/')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
+  w.webContents.session.setPermissionRequestHandler((_wc,_perm,answer)=>answer(false));
+  w.webContents.setWindowOpenHandler(({ url }) => { if (url==="https://github.com/MingoZhou/glass-ark") shell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://ark/')) { e.preventDefault(); if (url==="https://github.com/MingoZhou/glass-ark") shell.openExternal(url); } });
   w.on('closed', () => { if (win === w) { win = null; kind = null; } });
 }
 function swap(make) { const old = win; win = null; make(); if (old && !old.isDestroyed()) { old.removeAllListeners('close'); old.destroy(); } }
@@ -49,8 +53,8 @@ function swap(make) { const old = win; win = null; make(); if (old && !old.isDes
 function openFull(resume) {
   swap(() => {
     const b = onScreen(cfg.full) ? cfg.full : null;
-    const w = new BrowserWindow({ width: 1280, height: 800, ...(b || {}), minWidth: 900, minHeight: 600, backgroundColor: '#0b0f0c', icon: ICON, title: T('玻璃方舟', 'Glass Ark'), autoHideMenuBar: true,
-      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
+    const w = new BrowserWindow({ width: 1280, height: 800, ...(b || {}), minWidth: 900, minHeight: 600, backgroundColor: '#0b0f0c', icon: ICON, title: T('养一缸世界', 'A World in a Tank'), autoHideMenuBar: true,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
     win = w; kind = 'full'; common(w);
     const keep = () => { if (!w.isDestroyed() && !w.isFullScreen() && !w.isMaximized() && !w.isMinimized()) { cfg.full = w.getBounds(); saveCfg(); } };
     w.on('resize', keep); w.on('move', keep);
@@ -66,8 +70,8 @@ function openWidget(mode) {
   if (MODES.includes(mode)) cfg.mode = mode;
   swap(() => {
     const w = new BrowserWindow({ ...widgetBounds(), minWidth: 240, minHeight: 180, frame: false, resizable: true, maximizable: false, fullscreenable: false, hasShadow: true, backgroundColor: '#0b0f0c', icon: ICON,
-      title: T('玻璃方舟', 'Glass Ark'), alwaysOnTop: !!cfg.widget.pin, skipTaskbar: false,
-      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
+      title: T('养一缸世界', 'A World in a Tank'), alwaysOnTop: !!cfg.widget.pin, skipTaskbar: false,
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
     win = w; kind = 'widget'; common(w);
     if (cfg.widget.pin) w.setAlwaysOnTop(true, 'floating');
     try { w.setOpacity(cfg.widget.opacity || 1); } catch (e) {}
@@ -81,7 +85,7 @@ function openWidget(mode) {
 /* ---------- tray ---------- */
 function buildTray() {
   try {
-    if (!tray) { tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 18, height: 18 })); tray.setToolTip(T('玻璃方舟', 'Glass Ark')); tray.on('click', () => { if (win) { win.show(); win.focus(); } else openFull(cfg.mode); }); }
+    if (!tray) { tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 18, height: 18 })); tray.setToolTip(T('养一缸世界', 'A World in a Tank')); tray.on('click', () => { if (win) { win.show(); win.focus(); } else openFull(cfg.mode); }); }
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: T('完整窗口', 'Full window'), type: 'radio', checked: kind !== 'widget', click: () => { if (kind !== 'full') leaveWidget(); else if (win) { win.show(); win.focus(); } } },
       { label: T('桌面摸鱼模式', 'Desktop mode'), type: 'radio', checked: kind === 'widget', click: () => { if (kind !== 'widget') askPageThen('widget'); } },

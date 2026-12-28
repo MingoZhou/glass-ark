@@ -1,0 +1,52 @@
+#home .start21 #trailLaunch{width:auto;white-space:nowrap;letter-spacing:.06em;padding:0 1.12em;background:#ffcf76;color:#30270f;font-weight:700;border-radius:40px;border:1px solid #eeae51;font-size:16px;box-shadow:0 4px 15px #5a401c20}
+#home .start21 #trailLaunch[hidden]{display:none}
+.support30{font-size:13px;line-height:1.6;text-align:left;border:1px solid #9c8a592e;padding:14px 16px;border-radius:14px;margin:12px 0}.support30 p{margin:5px 0}.support30 a{color:inherit;font-weight:700}
+@media(max-width:660px){#home .start21 #trailLaunch{font-size:13px;padding:0 11px}#home .start21 #launch21{padding:0 13px}#home .start21 button+button{margin-left:5px}}
+#home .start21 #trailLaunch{aspect-ratio:auto;height:50px;flex-shrink:0}
+#home .start21 #prev21,#home .start21 #next21{flex-shrink:0}
+#reef>div{display:flex;justify-content:center}
+#reef button#tr-enter{color:#271f12;background:linear-gradient(#ffe3a0,#f5b449);white-space:nowrap;font-weight:700}
+body.walking30 #app>:not(canvas),body.walking30 #reef,body.walking30 #moreTools,body.walking30 #introSkip,body.walking30 #directorCap{display:none!important}
+#trail30[hidden],#trail30 [hidden]{display:none!important}
+#trail30{position:fixed;top:0;left:0;right:0;bottom:0;z-index:94;color:#fff9df;touch-action:none;user-select:none;font:14px 'Noto Sans SC',sans-serif}
+#tr-look{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
+#tr-look:active{cursor:grabbing}
+#trail30 button,.trplace,#tr-memo:not(:empty),#tr-hint,.trpad{border:1px solid #e9ebbf52;border-radius:24px;background:rgba(12,39,31,.86);color:#fff8dc;box-shadow:0 4px 16px #1e291927;backdrop-filter:blur(8px)}
+#trail30 button{padding:0 16px;min-height:44px;font-weight:600;cursor:pointer;font-size:14px;touch-action:manipulation;white-space:nowrap}
+#trail30 button+button{margin-left:6px}
+#trail30 button:hover,#trail30 button[aria-pressed=true]{background:#356348}
+#trail30 #tr-scan,#trail30 #tr-leave{background:#ffcf7a;color:#292819}
+.trtop,.tract,.trpill,.trpad,#tr-memo,#tr-hint{position:absolute;display:flex;align-items:center}
+.trtop{top:calc(12px + var(--xhs-top-inset,0px));left:20px;right:20px;justify-content:space-between;pointer-events:none}
+.trtop button{pointer-events:auto}
+.trplace{padding:9px 18px;border-radius:18px}
+.trplace strong{font:700 19px var(--display);letter-spacing:.1em}
+.trplace small{display:block;margin-top:3px;font-size:12px;color:#e0d9ae}
+#tr-memo,#tr-hint{left:50%;transform:translateX(-50%);font-size:13px;line-height:1.6;text-align:center;pointer-events:none}
+#tr-memo{top:calc(24px + var(--xhs-top-inset,0px));max-width:45vw}
+#tr-memo:not(:empty){padding:8px 16px}
+#tr-hint{bottom:calc(14px + var(--safe-area-inset-bottom,0px));padding:6px 16px;white-space:nowrap}
+.tract,.trpill{bottom:calc(56px + var(--safe-area-inset-bottom,0px))}
+.tract{right:18px}.trpill{left:18px}
+.trpad{display:none;bottom:calc(39px + var(--safe-area-inset-bottom,0px));left:22px;width:106px;height:106px;background:#182b266b;justify-content:center;border-radius:60px;touch-action:none}
+.trpad i{background:#fff4d4a6;width:45px;height:45px;border-radius:50%;pointer-events:none;box-shadow:0 2px 9px #19383177}
+@media(max-width:860px),(pointer:coarse){
+ .trpad{display:flex}
+ #trail30 button{padding:0 12px;font-size:13px}
+ .trtop{left:12px;right:12px;top:calc(var(--xhs-top-inset,0px) + 6px)}
+ .trplace{padding:8px 11px}.trplace strong{font-size:16px}.trplace small{font-size:11px}
+ #tr-memo{top:calc(73px + var(--xhs-top-inset,0px));width:max-content;max-width:88vw}
+ .tract,.trpill{left:auto;right:12px;bottom:calc(49px + var(--safe-area-inset-bottom,0px))}
+ .trpill{bottom:calc(100px + var(--safe-area-inset-bottom,0px))}
+ #tr-hint{font-size:11px;bottom:calc(6px + var(--safe-area-inset-bottom,0px))}
+ .tract,.trpill{max-width:63vw;flex-wrap:wrap;justify-content:flex-end}
+ #trail30 button+button{margin-left:3px}
+ #trail30 button{padding:0 9px}
+ #home .start21 #trailLaunch{height:44px}
+}
+@media(max-width:420px){
+ #reef>div button{font-size:11px;padding:7px 4px}
+ #reef>div button:nth-last-child(2){display:none}
+ #trail30 #tr-down{position:absolute;right:0;bottom:102px}
+}
+@media(max-width:355px){#trail30 button{padding:0 6px;font-size:12px}.trpad{left:10px;width:93px;height:93px}}

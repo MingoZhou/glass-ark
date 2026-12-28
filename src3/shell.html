@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>玻璃方舟 · 方舟栖境 2.1</title>
+
+
+
+<link rel="stylesheet" href="./style.css">
+<script defer src="./game.js"></script></head>
+<body>
+<section id="startup21" role="status"><img src="./images/hero-tank.webp" alt="混合生态缸"><h1>玻璃方舟</h1>正在准备七种生态缸，读取本机进度…<small>若长时间停在此处，请退出小工具后重新打开。</small></section>
+<div id="app" aria-busy="true">
+  <canvas id="c" aria-label="生态缸三维视图" tabindex="0"></canvas>
+  <div id="wbar" hidden>
+    <span class="wb-t">玻璃方舟</span>
+    <button data-w="pin" aria-pressed="true" title="置顶：始终显示在其它窗口上面"><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6"/></svg></button>
+    <button data-w="size" title="窗口大小"><svg viewBox="0 0 24 24"><path d="M4 10V4h6M20 14v6h-6M4 4l7 7M20 20l-7-7"/></svg><span>中</span></button>
+    <button data-w="opacity" title="透明度"><svg viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg><span>100%</span></button>
+    <button data-w="exit" title="回到完整窗口"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button data-w="close" title="保存并退出">×</button>
+  </div>
+  <div class="vignette"></div>
+  <div id="labels"></div>
+  <button class="zen-exit" id="zenExit" aria-label="退出沉浸模式"><svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>退出沉浸</button>
+  <div class="director" id="directorCap"></div>
+  <div class="intro-cap" id="introCap" aria-live="polite"><div class="t" id="introTitle"></div><div class="s" id="introLine"></div></div>
+  <button class="intro-skip" id="introSkip">跳过 ›</button>
+
+  <div class="hud top">
+    <div class="brand">
+      <h1>玻璃方舟</h1>
+      <div class="clock"><span id="clock">第 1 天 · 07:12</span><span class="pill" id="phase"><i></i>白昼</span><span class="pill" id="weather">晴</span></div>
+      <button class="tut-chip live" id="tutHint" hidden title="打开委托面板"></button>
+    </div>
+    <div class="controls live">
+      <div class="chip panel" title="孢子：由观赏值持续产出，用来买植物和动物"><b id="coins">150</b><span>孢子 <em id="income" style="font-style:normal">+0/天</em></span></div>
+      <div class="chip panel score" title="观赏值：物种多样性、生态平衡和精彩瞬间综合打分"><b id="score">0</b><span>观赏值</span></div>
+      <div class="seg panel" role="group" aria-label="时间流速">
+        <button data-speed="0" aria-pressed="false" title="暂停：时间停止，动物不动" aria-label="暂停">Ⅱ</button>
+        <button data-speed="1" aria-pressed="true" title="1 倍速：正常速度">1×</button>
+        <button data-speed="3" aria-pressed="false" title="3 倍速：快进，适合看一天过去">3×</button>
+        <button data-speed="8" aria-pressed="false" title="8 倍速：极速快进">8×</button>
+      </div>
+      <button class="iconbtn panel" id="dirBtn" aria-pressed="false" title="导演模式：镜头自动追踪捕猎、羽化、孵化等精彩瞬间" aria-label="导演模式"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></button>
+      <button class="iconbtn panel" id="soundBtn" aria-pressed="false" title="声音开关：雨声、蛙鸣、蟋蟀振翅" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <button class="iconbtn panel" id="glassBtn" aria-pressed="false" title="隐藏玻璃和缸架（G）：去掉遮挡，看缸内更清楚" aria-label="隐藏玻璃"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8l3-3M8 13l8-8M13 19l6-6" opacity=".7"/><path d="M3 21 21 3" class="slash"/></svg></button>
+      <button class="iconbtn panel" id="deskBtn" hidden title="桌面摸鱼模式：缩成一个小窗口留在桌面上，生态缸继续运转" aria-label="桌面摸鱼模式"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><rect x="12.5" y="9.5" width="6" height="5" rx="1" fill="currentColor" stroke="none"/></svg></button>
+      <button class="iconbtn panel" id="zenBtn" aria-pressed="false" title="沉浸模式：隐藏所有界面，只留下方工具栏（H），适合挂机观赏" aria-label="沉浸模式"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="iconbtn panel" id="camBtn" title="拍照（P）：刚发生的见闻还在画面里时拍下，可以升级为金星" aria-label="拍照"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg></button>
+      <button class="iconbtn panel" id="guideHelpBtn" title="操作手势引导" aria-label="操作手势引导"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.4M12 17.2h.01"/></svg></button>
+      <button class="iconbtn panel xhs-note-btn" id="xhsNoteBtn" title="用生态缸照片编辑笔记" aria-label="晒缸发笔记"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></button>
+      <button class="iconbtn panel jr-btn" id="jrBtn" title="缸中见闻录（J）" aria-label="缸中见闻录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span class="jr-badge" id="jrBadge" hidden></span></button>
+      <button class="iconbtn panel" id="setBtn" aria-pressed="false" title="设置：画质（低/中/高）、冷凝水效果" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M4 7h8M17 7h3M4 17h3M12 17h8"/><circle cx="14.5" cy="7" r="2.2"/><circle cx="9.5" cy="17" r="2.2"/></svg></button>
+      <button class="iconbtn panel" id="leftToggle" aria-pressed="false" title="委托与生态日志" aria-label="委托与日志"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></button>
+      <button class="iconbtn panel" id="rightToggle" aria-pressed="false" title="缸况与食物网" aria-label="缸况与物种"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg></button>
+    </div>
+  </div>
+
+  <aside class="hud panel side left live" id="left">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="contracts" aria-selected="true">委托<small id="ctCount"></small></button>
+      <button role="tab" data-tab="log" aria-selected="false">生态日志</button>
+      <button class="sheet-x" type="button" data-close="left" aria-label="关闭">×</button>
+    </div>
+    <div class="tabbody" id="tab-contracts"></div>
+    <div class="tabbody" id="tab-log" hidden><ul class="log" id="logList"></ul></div>
+  </aside>
+
+  <aside class="hud panel side right live" id="right">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="env" aria-selected="true">缸况</button>
+      <button role="tab" data-tab="species" aria-selected="false">食物网<small id="spCount"></small></button>
+      <button class="sheet-x" type="button" data-close="right" aria-label="关闭">×</button>
+    </div>
+    <div class="tabbody" id="tab-env">
+      <div class="gas">
+        <div class="g"><div class="k">氧气 O₂</div><div class="v" id="o2">20.9<small>%</small></div><div class="d" id="o2d">±0.00 /时</div></div>
+        <div class="g"><div class="k">二氧化碳 CO₂</div><div class="v" id="co2">480<small>ppm</small></div><div class="d" id="co2d">±0 /时</div></div>
+      </div>
+      <canvas id="spark" width="560" height="84" aria-label="近几天的氧气曲线"></canvas>
+      <div class="flow"><span>光合 <b class="up" id="pOut">+0</b></span><span>呼吸 <b class="dn" id="rOut">−0</b></span><span>光照 <b id="lightOut">0%</b></span></div>
+      <table class="zones"><thead><tr><th>区域</th><th>土壤</th><th>空气</th><th style="text-align:right">温度</th></tr></thead><tbody id="zoneRows"></tbody></table>
+      <div class="alerts" id="alerts"></div>
+    </div>
+    <div class="tabbody" id="tab-species" hidden></div>
+  </aside>
+
+  <div class="hud toasts" id="toasts" aria-live="polite"></div>
+  <aside class="hud panel inspect live" id="inspect" hidden></aside>
+  <button class="hud panel insp-pill live" id="inspPill" type="button" hidden title="展开面板"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><span id="inspPillName"></span><em>展开</em></button>
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="hud panel settings live" id="settings" hidden>
+    <div class="sheet-head"><h3>设置</h3><button class="sheet-x" type="button" data-close="settings" aria-label="关闭">×</button></div>
+    <h4>语言</h4>
+    <div class="segm langSeg"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div>
+    <h4>画质</h4>
+    <div class="segm" id="qualSeg"><button data-q="low">低</button><button data-q="mid">中</button><button data-q="high">高</button></div>
+    <p>手机默认“低”：关闭实时阴影和后期，草的密度降到三成。高画质开启泛光和高分辨率阴影。</p>
+    <h4>玻璃水汽</h4>
+    <div class="segm" id="condSeg"><button data-c="0">关</button><button data-c="1">少量</button><button data-c="2">真实</button></div>
+    <p>湿润的缸壁会结水珠。“少量”只在玻璃上沿和边角结露，不挡视线。</p>
+    <h4>音量</h4>
+    <input type="range" id="vol" min="0" max="100" value="70" aria-label="音量">
+    <p>声音来自具体的动物：雨蛙在水边鸣叫，蟋蟀在夜里的草丛里叫。镜头离得越近越响。</p>
+    <h4>键盘</h4>
+    <p>G 隐藏玻璃 · B 背景板 · H 沉浸模式 · W S 朝视线方向前进后退（可以一直飞进缸里）· A D 横移 · 空格 上升 · Ctrl 下降 · Q E 旋转 · R F 缩放 · Shift 加速 · 1–8 切换工具 · Esc 取消</p>
+    <h4>存档</h4>
+    <p>每只缸单独自动保存：每 30 秒一次，切到后台或返回首页时也会保存。存档保存在本机小红书中。</p>
+    <div class="rewardRow21" hidden><button class="give21" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>赞赏作者</button><small role="status">自愿支持，不影响游戏进度</small></div><button class="btn" id="homeBtn" style="width:100%">保存并返回首页</button>
+    <button class="btn" id="resetBtn" style="width:100%;margin-top:8px">重新开始这只缸</button>
+  </aside>
+
+  <div class="hud dock">
+    <div class="hint" id="hint">拖动旋转 · 滚轮/双指缩放 · 右键或双指拖动平移 · 点击生物查看并跟随</div>
+    <div class="panel decor-edit" id="decorEdit" hidden role="toolbar" aria-label="调整布景"><b id="deName">布景</b>
+      <button class="de-b" data-de="left" type="button" title="向左转（,）" aria-label="向左转"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4.5h4.5"/></svg></button><button class="de-b" data-de="right" type="button" title="向右转（.）" aria-label="向右转"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg></button>
+      <span class="de-sep"></span><button class="de-b" data-de="smaller" type="button" title="缩小（-）" aria-label="缩小">−</button><span class="de-scale" id="deScale">100%</span><button class="de-b" data-de="bigger" type="button" title="放大（+）" aria-label="放大">＋</button>
+      <span class="de-sep"></span><button class="de-b de-w" data-de="copy" type="button" title="在旁边放一个一样的">复制</button><button class="de-b de-w" data-de="move" type="button" title="点击新位置挪过去，也可以直接按住拖动">移动</button><button class="de-b de-w" data-de="remove" type="button" title="移除（Delete）">移除</button><button class="de-b" data-de="close" type="button" aria-label="关闭">×</button></div>
+    <div class="panel pal-lay live" id="layBar" hidden><span>按住已摆放的布景可以直接拖动，点一下可以旋转、缩放、复制</span><button type="button" data-lay="copy">查看布局码</button><button type="button" data-lay="import">导入布局</button><button type="button" data-lay="reset">恢复默认</button></div>
+    <div class="panel palette live" id="palette" hidden></div><div class="panel buildbar" id="buildbar" hidden role="toolbar" aria-label="造景工具">
+      <div class="bb-row bb-mats" id="bbMats"></div>
+      <div class="bb-row"><button class="bb-b" data-brush="raise" type="button" title="按住拖动抬高地面">抬高</button><button class="bb-b" data-brush="lower" type="button" title="按住拖动挖低地面">挖低</button><button class="bb-b" data-brush="smooth" type="button" title="按住拖动抹平">抹平</button><button class="bb-b bb-water" data-brush="water" type="button" title="点一下低洼处，水会涨到坑边为止">注水</button><button class="bb-b" data-brush="drain" type="button" title="点一下水面，把这片水抽干">抽水</button>
+        <span class="bb-sep"></span><button class="bb-b" data-btool="decor" type="button">布景</button><button class="bb-b" data-btool="plant" type="button">种植</button><button class="bb-b" data-btool="remove" type="button">铲除</button><button class="bb-b" data-btool="observe" type="button" title="拖动旋转镜头">镜头</button>
+        <span class="bb-sep"></span><label class="bb-size">笔刷<input type="range" id="bbSize" min="0.4" max="3" step="0.1" value="1.2" aria-label="笔刷大小"></label><button class="bb-b" id="bbUndo" type="button" title="撤销（Ctrl+Z）">撤销</button><button class="bb-go" id="bbOpen" type="button">开缸</button></div>
+    </div>
+    <div class="toolbar-wrap"><button class="tb-cue tb-cue-l" id="tbScrollLeft" type="button" hidden aria-label="向左滑动工具栏"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button><nav class="panel toolbar live" id="toolbar" aria-label="工具">
+      <button class="tool" data-tool="observe" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>观察</button>
+      <button class="tool" data-tool="rain" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 14.5a4 4 0 0 1-.6-7.95A5.8 5.8 0 0 1 17.6 7.2 3.7 3.7 0 0 1 17.5 14.5z"/><path d="M8.5 17.5 7.5 20M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></svg>降雨</button>
+      <button class="tool" data-tool="plant" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4.2 3-6.5 7.5-6.5 0 4.2-3 6.5-7.5 6.5z"/><path d="M12 14.5c0-3.2-2.4-5.2-6.2-5.2 0 3.2 2.4 5.2 6.2 5.2z"/></svg>种植</button>
+      <button class="tool" data-tool="animal" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13.5" rx="4" ry="5.8"/><path d="M12 7.7V6M9.2 3.8l1.6 2.3M14.8 3.8l-1.6 2.3M8 11.5H4.2M8 15.5H4.6M16 11.5h3.8M16 15.5h3.4"/></svg>投放</button>
+      <button class="tool" data-tool="feed" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 11h14l-1.4 7.6a2 2 0 0 1-2 1.6H8.4a2 2 0 0 1-2-1.6z"/><circle cx="9" cy="7" r="1.3"/><circle cx="12.8" cy="5.3" r="1.3"/><circle cx="15.6" cy="8" r="1.3"/></svg>喂食</button>
+      <button class="tool" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.6 0-4-1.3-5.5-3.5L3.8 13.8a1.4 1.4 0 0 1 2.3-1.6L8 14"/></svg>搬运</button>
+      <button class="tool" data-tool="shovel" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M14.5 3.5l6 6M17.5 6.5 10 14"/><path d="M10 14l-2.2-2.2a1.5 1.5 0 0 0-2.1 0L3.5 14c-1 1-1 4.5 1.5 6.5 2 2.5 5.5 2.5 6.5 1.5l2.2-2.2a1.5 1.5 0 0 0 0-2.1z"/></svg>铲除</button>
+      <button class="tool" data-tool="decor" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 19h18"/><path d="M5 19c0-3 1.8-5.5 4.5-5.5S14 16 14 19"/><path d="M11.5 14.5c.6-3.4 2.8-6 5.5-6 2.5 0 4 2.6 4 5.5V19"/><circle cx="7" cy="7" r="2.2"/></svg>布景</button>
+      <span class="sep"></span>
+      <button class="tool act" id="ventBtn" aria-pressed="false" title="通风：打开顶盖，让气体与室内交换，降低湿度和 CO₂（海洋缸：换水，重置盐度和营养盐）"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C12 6 14 3.5 16.5 4.5S17 10 12 10.4zM13.6 12c4.4 0 6.9 2 5.9 4.5S14 17 13.6 12zM12 13.6c0 4.4-2 6.9-4.5 5.9S7 14 12 13.6zM10.4 12C6 12 3.5 10 4.5 7.5S10 7 10.4 12z"/></svg>通风</button>
+      <button class="tool act" id="lampBtn" aria-pressed="false" title="补光灯：夜里也能光合作用，沙蜥和蝴蝶不再休息。每天约 −14 孢子"><svg viewBox="0 0 24 24"><path d="M3 5h18l-2.2 4H5.2z"/><path d="M8 12.5l-1.6 3.2M12 12.5v4M16 12.5l1.6 3.2"/></svg>补光灯</button>
+      <button class="tool act" id="pumpBtn" aria-pressed="true" title="水泵：瀑布和溪流恢复，雨林和溪沼更湿润，藻类减少。每天约 −5 孢子（海洋缸：造浪泵，水流带来氧气）"><svg viewBox="0 0 24 24"><path d="M5 4v6a4 4 0 0 0 4 4h6"/><path d="M13 11l3 3-3 3"/><path d="M18 20c-1.7 0-3-1.2-3-2.7 0-1.8 3-4.8 3-4.8s3 3 3 4.8c0 1.5-1.3 2.7-3 2.7z"/></svg>水泵</button>
+      <button class="tool act" id="bgBtn" aria-pressed="true" title="背景板：白天自动亮起，天黑后换成夜景。点击开关（B）"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.6"/></svg>背景板</button>
+    </nav><button class="tb-cue tb-cue-r" id="tbScrollRight" type="button" hidden aria-label="向右滑动查看更多工具"><span>右滑</span><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+  <dialog class="saves layoutdlg" id="layoutDlg" aria-labelledby="layoutTitle"><div class="saves-head"><h3 id="layoutTitle">导入布局</h3><button class="sheet-x" type="button" data-close-dlg="layoutDlg" aria-label="关闭">×</button></div>
+    <p class="oc-p">把“查看布局码”得到的整段文字粘贴到下面。现在缸里的布景会被换掉。</p><textarea id="layoutText" rows="7" spellcheck="false" placeholder='{"game":"glass-ark","kind":"layout",…}'></textarea><p class="lay-err" id="layoutErr"></p>
+    <div class="oc-row"><button class="bb-b" type="button" data-close-dlg="layoutDlg">取消</button><button class="bb-go" id="layoutGo" type="button">导入</button></div></dialog>
+  <dialog class="saves opencheck" id="openDlg" aria-labelledby="openTitle"><div class="saves-head"><h3 id="openTitle">开缸？</h3></div>
+    <p class="oc-p">开缸后时间开始流动，可以投放动物。之后地形和底材不能再改，布景和种植恢复正常价格。</p><p class="oc-p oc-sum" id="openSum"></p>
+    <div class="oc-row"><button class="bb-b" id="openNo" type="button">再改改</button><button class="bb-go" id="openYes" type="button">开缸</button></div></dialog>
+  <dialog class="saves journal" id="journal" aria-labelledby="jrTitle">
+    <div class="jr-vine jr-vine-l" aria-hidden="true"></div><div class="jr-vine jr-vine-r" aria-hidden="true"></div>
+    <div class="jr-head"><svg class="jr-book" viewBox="0 0 64 64" aria-hidden="true"><path class="pg" d="M6 20c9-3 18-2 26 3 8-5 17-6 26-3v32c-9-3-18-2-26 3-8-5-17-6-26-3z"/><path class="ln" d="M32 23v32M11 27c6-1.5 11-1 16 1M11 33c6-1.5 11-1 16 1M11 39c6-1.5 11-1 16 1M37 28c5-2 10-2.5 16-1M37 34c5-2 10-2.5 16-1M37 40c5-2 10-2.5 16-1"/><path class="lf" d="M32 22c-1-6 1-11 6-14 1 6-1 11-6 14zM32 22c-3-4-8-5-12-3 3 4 8 5 12 3z"/></svg><div class="jr-ht"><h3 id="jrTitle">缸中见闻录</h3><p>记录你在缸里亲眼看到的每一次发现</p></div><button class="saves-x jr-x" id="jrClose" type="button" aria-label="关闭">×</button></div>
+    <div class="jr-stat"><div class="jr-nums" id="jrProg"></div><i class="jr-bar"><b id="jrBar"></b></i></div>
+    <div class="jr-tabs" id="jrTabs" role="group" aria-label="筛选"><button data-t="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span>全部</span></button><button data-t="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 12c-3 0-5.5 4-5.5 6 0 1.5 1.3 2 2.5 2 1.4 0 2-.7 3-.7s1.6.7 3 .7c1.2 0 2.5-.5 2.5-2 0-2-2.5-6-5.5-6z"/></svg><span>常见</span></button><button data-t="2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/></svg><span>少见</span></button><button data-t="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9zM3 9h18M9 4l3 16 3-16"/></svg><span>罕见</span></button><button data-t="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>传说</span></button><button data-t="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 16.5l9 5 9-5"/></svg><span>稀有变异</span></button></div>
+    <ul class="jr-list" id="jrList"></ul>
+    <div class="jr-foot"><p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/></svg><span>只记录你亲眼看到的瞬间：事情发生时，主角要在画面里。趁它还在画面里按相机拍下来，可以升级为金星。整座方舟共用一本见闻录。</span></p><button class="jr-web" id="jrWeb" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a2 2 0 1 0 0 .1zM5.5 17a2 2 0 1 0 0 .1zM18.5 17a2 2 0 1 0 0 .1zM11 6.5l-4.5 8.5M13 6.5l4.5 8.5M7.5 17h9"/></svg><span>查看食物链关系</span><b>›</b></button></div>
+  </dialog>
+
+  <dialog class="saves rankdlg ap-light" id="rankDlg" aria-labelledby="rankTitle">
+    <div class="saves-head"><h3 id="rankTitle">全服排行榜</h3><button class="saves-x" type="button" data-close-dlg="rankDlg" aria-label="关闭">×</button></div>
+    <div class="rk-tabs" id="rankTabs" role="group" aria-label="榜单切换">
+      <button type="button" data-board="1" aria-pressed="true">最高观赏值</button>
+      <button type="button" data-board="2" aria-pressed="false">最长存活天数</button>
+    </div>
+    <div class="rk-period" id="rankPeriod" role="group" aria-label="榜单周期">
+      <button type="button" data-period="all" aria-pressed="true">总榜</button>
+      <button type="button" data-period="week" aria-pressed="false">本周</button>
+      <button type="button" data-period="day" aria-pressed="false">今日</button>
+    </div>
+    <p class="rk-status" id="rankStatus" role="status" aria-live="polite"></p>
+    <ul class="rk-list" id="rankList"></ul>
+    <div class="rk-foot">
+      <div class="rk-me" id="rankMeLine"></div>
+      <div class="rk-act-row">
+        <button id="rankInviteBtn" type="button">邀请好友来玩</button>
+        <button id="rankRecBtn" type="button">晒榜发笔记</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="guide-ov" id="gestureGuide" hidden role="region" aria-label="生态缸操作引导">
+    <div class="gd-stage" id="gdStage" aria-hidden="true"></div>
+    <div class="gd-card" id="gdCard">
+      <div class="gd-title" id="gdTitle">单指拖动 · 旋转视角</div>
+      <p class="gd-desc" id="gdDesc">按住屏幕左右拖动，绕着缸转一圈看看</p>
+      <div class="gd-menu-box" id="gdMenuBox" hidden></div>
+      <p class="gd-status" id="gdStatus"></p>
+      <div class="gd-foot">
+        <span class="gd-step" id="gdStep">1/4</span>
+        <div class="gd-btns">
+          <button class="gd-btn" id="gdSkip" type="button">跳过</button>
+          <button class="gd-btn pri" id="gdNext" type="button">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="saves layoutdlg" id="saveCodeDlg" aria-labelledby="saveCodeTitle">
+    <div class="saves-head"><h3 id="saveCodeTitle">存档数据</h3><button class="sheet-x" type="button" data-close-dlg="saveCodeDlg" aria-label="关闭">×</button></div>
+    <p class="oc-p" id="saveCodeHint">复制或粘贴存档 JSON 数据：</p>
+    <textarea id="saveCodeText" rows="6" spellcheck="false" placeholder='{"format":"glass-ark-saves","v":1,...}'></textarea>
+    <p class="lay-err" id="saveCodeErr"></p>
+    <div class="oc-row"><button class="bb-b" type="button" data-close-dlg="saveCodeDlg">关闭</button><button class="bb-go" id="saveCodeGo" type="button">确定</button></div>
+  </dialog>
+  <dialog class="saves layoutdlg" id="photoPreviewDlg" aria-labelledby="photoPreviewTitle">
+    <div class="saves-head"><h3 id="photoPreviewTitle">生态缸照片预览</h3><button class="sheet-x" type="button" data-close-dlg="photoPreviewDlg" aria-label="关闭">×</button></div>
+    <p class="oc-p">可截屏留念，或编辑下方的照片说明。</p>
+    <img class="xhs-PhotoImg" id="photoPreviewImg" alt="生态缸分享预览图">
+    <textarea id="photoPreviewNote" rows="3" spellcheck="false"></textarea>
+    <div class="oc-row"><button class="bb-b" type="button" data-close-dlg="photoPreviewDlg">关闭</button><button class="bb-go" id="photoPreviewCopy" type="button">选中文案</button></div>
+  </dialog>
+<svg class="lp-ring" id="longPressRing" viewBox="0 0 62 62" hidden aria-hidden="true"><circle cx="31" cy="31" r="26"/></svg>
+  <div class="home lobby21" id="home">
+    <div class="hero" aria-hidden="true">
+     <div class="wash21"></div>
+     <div class="art21"><img id="art21" src="./images/hero-tank.webp" data-art="hero-tank" alt=""></div>
+     <canvas id="homeBg"></canvas>
+    </div>
+    <div class="nav21">
+     <div class="mark21">
+      <svg viewBox="0 0 54 58" class="emblem21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9">
+      <path d="M27 2 51 15v28L27 56 3 43V15zM3 15l24 13 24-13M27 28v28M4 36c9-6 15 1 23 3 10 3 15-7 24-5M4 41c10-6 13 1 23 3 9 2 16-6 23-5"/>
+      <path fill="currentColor" stroke="none" d="M27 25C15 23 13 17 13 12q12 1 14 13m2 0c-1-9 5-15 15-15q-2 12-15 15"/>
+      </svg>
+      <div><b>玻璃方舟</b><small>GLASS ARK</small></div>
+     </div>
+     <nav>
+       <button class="tool21" id="daily21"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18m-12 5 2 2 4-4"/></svg>今日</button>
+       <button class="tool21" id="rankOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>排行榜</button><button class="tool21" data-open-journal type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg>见闻录</button><button class="tool21" id="saveOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>存档</button>
+       <button class="tool21" id="options21" title="设置" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h11m4 0h3M3 18h5m4 0h9"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button>
+     </nav>
+    </div>
+    <main class="focus21">
+     <div class="lead21"><span id="seq21">01 / 07</span><i></i><span id="biome21">四境共生</span></div>
+     <h1 id="name21">混合生态缸</h1>
+     <p id="story21"></p>
+     <div id="spec21"></div>
+     <div class="start21">
+      <button id="launch21"><svg viewBox="0 0 20 20"><path d="M5 3 17 10 5 17Z"/></svg><span id="go21">进入生态缸</span></button>
+      <button id="prev21" aria-label="上一只缸"><svg viewBox="0 0 20 20"><path d="M12 4 6 10l6 6"/></svg></button>
+      <button id="next21" aria-label="下一只缸"><svg viewBox="0 0 20 20"><path d="m8 4 6 6-6 6"/></svg></button>
+     </div>
+    </main>
+    <div id="rail21" aria-label="选择生态缸"><div class="modes">
+        <button class="mode" data-mode="mixed">
+          <span class="mode-img"><img src="./images/card-mixed.webp" data-art="card-mixed" alt="玻璃缸里四种气候连成一片：沙漠、开花的草甸、睡莲水塘和带瀑布的雨林" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">混合生态缸<span class="mode-no">No.01</span></span><span class="mode-desc">沙漠、草甸、溪沼、雨林连成一片，瀑布从岩壁落下。四级食物链，最适合第一次玩。</span><span class="mode-spec">22–30°C · 4 个气候区 · 11 种动物</span></span>
+        </button>
+        <button class="mode" data-mode="desert">
+          <span class="mode-img"><img src="./images/card-desert.webp" data-art="card-desert" alt="沙漠缸：沙丘、仙人掌、红色岩石，一只沙蜥趴在加热灯下的岩石上" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">沙漠缸<span class="mode-no">No.02</span></span><span class="mode-desc">沙丘、仙人掌和晒太阳的沙蜥。清晨沙蜥会爬上加热岩晒背。</span><span class="mode-spec">30°C · 湿度 22% · 7 种动物</span></span>
+        </button>
+        <button class="mode" data-mode="meadow">
+          <span class="mode-img"><img src="./images/card-meadow.webp" data-art="card-meadow" alt="草甸缸：野花、狗尾草和小水塘，几只蝴蝶在飞，叶子上有毛毛虫和蛹" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">草甸缸<span class="mode-no">No.03</span></span><span class="mode-desc">野花与蟋蟀。毛毛虫在寄主植物上长大，化蛹，再羽化成蝴蝶。</span><span class="mode-spec">24°C · 湿度 48% · 10 种动物</span></span>
+        </button>
+        <button class="mode" data-mode="marsh">
+          <span class="mode-img"><img src="./images/card-marsh.webp" data-art="card-marsh" alt="溪沼缸：睡莲水塘、香蒲和小溪，几只雨蛙，水里漂着卵块" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">溪沼缸<span class="mode-no">No.04</span></span><span class="mode-desc">大水塘、香蒲和合唱的雨蛙。卵块孵出蝌蚪，蝌蚪长出四肢爬上岸。</span><span class="mode-spec">22°C · 湿度 74% · 10 种动物</span></span>
+        </button>
+        <button class="mode" data-mode="jungle">
+          <span class="mode-img"><img src="./images/card-jungle.webp" data-art="card-jungle" alt="雨林缸：夜晚的雨林，瀑布、龟背竹、凤梨和蘑菇，萤火虫在发光" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">雨林缸<span class="mode-no">No.05</span></span><span class="mode-desc">瀑布、雾气、蕨类和夜里的萤火虫。雨林最湿润，蘑菇从腐殖质里长出来。</span><span class="mode-spec">25°C · 湿度 82% · 11 种动物</span></span>
+        </button>
+        <button class="mode" data-mode="ocean">
+          <span class="mode-img"><img src="./images/card-ocean.webp" data-art="card-ocean" alt="海洋缸：珊瑚礁、海葵里的小丑鱼、蓝色鱼群、水母、螃蟹和海星" width="960" height="640" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">海洋缸 <em class="new">新</em><span class="mode-no">No.06</span></span><span class="mode-desc">珊瑚礁、小丑鱼、螃蟹和伏击的海鳗。要管水温、盐度和营养盐。</span><span class="mode-spec">25°C · 盐度 35‰ · 9 种动物</span></span>
+        </button>
+        <button class="mode mode-create" data-mode="create">
+          <span class="mode-img"><img src="./images/card-create.webp" data-art="card-create" alt="创造缸：做到一半的生态缸，左边是刚铺好的沙子和砾石，中间一汪浅水，右边是长满苔藓和蕨的小山，旁边放着镊子和小铲子" width="1440" height="810" loading="lazy" decoding="async"></span>
+          <span class="mode-body"><span class="mode-name">创造缸 <em class="new">新</em><span class="mode-no">No.07</span></span><span class="mode-desc">从一只空缸开始：按住拖动铺沙子、砾石、泥土、草皮、苔藓和落叶，抬高山坡、挖坑注水，再摆石头、种植物。造景阶段一切免费，满意了再开缸放动物。</span><span class="mode-spec">7 种底材 · 你铺什么，就长什么</span></span>
+        </button>
+      </div>
+    </div>
+    <dialog class="modal21" id="today21"><div class="row21"><b>今日养缸</b><button aria-label="关闭">×</button></div><section class="ap-hub" id="apHub" aria-label="今日养缸" hidden></section>
+    </dialog>
+    <dialog class="modal21" id="config21"><div class="row21"><b>设置</b><button aria-label="关闭">×</button></div><footer class="home-foot">
+      <div class="qual"><span>语言</span><div class="segm langSeg"><button data-l="zh" lang="zh-CN">中文</button><button data-l="en" lang="en">English</button></div></div><div class="qual"><span>画质</span><div class="segm" id="homeQual"><button data-q="low">低</button><button data-q="mid">中</button><button data-q="high">高</button></div></div>
+      <button class="gh" id="homeShareBtn" type="button" aria-label="晒笔记分享玻璃方舟" title="晒笔记分享"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>晒笔记</span></button>
+      <div class="keys keys-desk">W A S D 飞行 · Q E 旋转 · 滚轮缩放 · 点击生物跟随</div><div class="keys keys-touch">单指转动 · 双指缩放平移 · 点击生物跟随</div>
+    </footer><div class="rewardRow21" hidden><button class="give21" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21C9 18 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>赞赏作者</button><small role="status">自愿支持，不影响游戏进度</small></div></dialog>
+    <dialog class="saves" id="saves" aria-labelledby="savesTitle">
+      <div class="saves-head"><h3 id="savesTitle">存档管理</h3><button class="saves-x" id="savesClose" type="button" aria-label="关闭">×</button></div>
+      <p class="saves-note">每只缸单独保存在本机小红书中。可导出存档文本备份，换设备后再手动导入。</p>
+      <ul class="saves-list" id="savesList"></ul>
+      <div class="saves-foot"><button class="btn" id="saveImport" type="button">导入存档…</button><button class="btn" id="saveExportAll" type="button">导出全部</button></div>
+      <p class="saves-msg" id="savesMsg" role="status" aria-live="polite"></p>
+    </dialog>
+  </div>
+  <div class="loading gone" id="loading">
+    <div class="ld-top">
+      <div class="lt">玻璃方舟</div>
+      <div class="ld-sub">GLASS ARK V2.1.0 · 方舟栖境 · 微缩生态模拟</div>
+    </div>
+    <div class="ld-art" aria-hidden="true">
+      <img src="./images/hero-tank.webp" data-art="hero-tank" alt="">
+    </div>
+    <div class="ld-bot">
+      <div class="ld-track"><div class="ld-bar" id="loadBar"></div></div>
+      <div class="ld-meta"><span id="loadMsg">正在加载生态缸…</span><span id="loadPct">8%</span></div>
+      <p class="ld-tip" id="loadTip">小贴士：点一只动物，镜头会一直跟着它</p>
+      <p class="ld-notice">抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。<br>适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

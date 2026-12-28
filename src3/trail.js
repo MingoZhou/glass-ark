@@ -1,0 +1,251 @@
+// All controls and actors operate on the active game scene, without a second renderer.
+function startTrail(ctx) {
+ const {THREE:T,mode,tank,scene,camera,env,terrain,water,obstacles,store,listen,weather,animals}=ctx;
+ const wildlife=fieldAnimals(ctx),V=T.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const hero=new T.Group(),parts={};
+ const suitMaterial=new T.MeshStandardMaterial({roughness:.51,metalness:.11,vertexColors:true});
+ for(const [name,[joint,verts,index,colors]] of Object.entries(window.RangerMesh)){
+    const geo=new T.BufferGeometry(),rgb=[],tint=new T.Color();
+    for(let k=0;k<colors.length;k+=2){
+      tint.setHex(colors[k+1]);
+      for(let n=0;n<colors[k];n++)rgb.push(tint.r,tint.g,tint.b)
+    }
+    geo.setAttribute('position',new T.Float32BufferAttribute(verts.map(v=>v/1000),3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals();
+    const mesh=parts[name]=new T.Mesh(geo,suitMaterial);
+    mesh.position.fromArray(joint).multiplyScalar(.001);mesh.castShadow=true;hero.add(mesh)
+ }
+ const scale=.30;
+ hero.scale.setScalar(scale);hero.visible=false;tank.add(hero);
+ const shadow=new T.Mesh(new T.CircleGeometry(.093,18),new T.MeshBasicMaterial({color:0x0e160b,opacity:.3,transparent:true,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.visible=false;tank.add(shadow);
+ const torch=new T.PointLight(0xffebc0,0,3.6,1.6);tank.add(torch);
+ const ambient=new T.HemisphereLight(0xe1f5ff,0xffc780,0);scene.add(ambient);
+ const forest=mode==='jungle',desert=mode==='desert',sea=mode==='ocean',english=ctx.lang==='en';
+ const label=(zh,en)=>english?en:zh;
+ const names={jungle:'雨林河谷',desert:'沙丘营地',ocean:'浅海珊瑚',marsh:'睡莲湿地',meadow:'草甸花径',mixed:'四境小径',create:'我的造景'};
+ const round=x=>Math.round(x*100)/100;
+ const ui=document.createElement('section');ui.id='trail30';ui.hidden=true;
+ const button=(id,title)=>'<button type="button" id="tr-'+id+'">'+title+'</button>';
+ ui.innerHTML='<div id="tr-look"></div><div class="trtop"><div class="trplace"><strong>'+label(names[mode],mode.toUpperCase())+'</strong><small id="tr-detail"></small></div><div>'+button('view',label('第一人称','POV'))+button('leave',label('回到缸外','Exit'))+'</div></div>'+
+ '<div id="tr-memo" role="status"></div><div class="trpad" id="tr-pad"><i></i></div>'+
+ '<div class="tract">'+button('scan',label('观察','Observe'))+button('snap',label('拍照','Photo'))+button('jump',label('跳跃','Jump'))+button('down',label('下潜','Dive'))+'</div>'+
+ '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+'</div><div id="tr-hint"></div>';
+ document.body.appendChild(ui);
+ const $=id=>ui.querySelector('#tr-'+id);
+ let began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
+ let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
+ let camDist=1.04,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
+ const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
+ const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
+ const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
+ function surface(x,z){
+   let h=terrain(x,z),b=wildlife.bridge;
+   if(b&&Math.abs(x-b.x)<.23&&z>=b.z1&&z<=b.z2){
+      const y=z<.7?b.y1+(b.h+.05-b.y1)*(z-b.z1)/(.7-b.z1):b.y2+(b.h+.05-b.y2)*(b.z2-z)/(b.z2-.7);
+      h=Math.max(h,y+.216)
+   }
+   return h
+ }
+ function can(x,z){
+   if(Math.abs(x)>17.81||Math.abs(z)>10.81)return false;
+   for(const o of obstacles)if((x-o.x)**2+(z-o.z)**2<(o.r+.052)**2&&py<(o.top==null?terrain(o.x,o.z)+o.r*.93:o.top)-.02)return false;
+   return true
+ }
+ function reset(here=start){
+   [px,pz,heading]=here;
+   dive=0;pitch=.105;vy=0;dir=Math.PI-heading;
+   for(let i=0;i<100;i++){
+     const x=here[0]+.145*Math.sqrt(i)*Math.sin(i*2.4),z=here[1]+.145*Math.sqrt(i)*Math.cos(i*2.4);
+     py=surface(x,z);
+     if(can(x,z)&&(sea||water(x,z)-py<.09)){px=x;pz=z;break}
+   }
+   py=surface(px,pz)+(sea?.8:0);wet=sea;
+   if(sea)dive=Math.max(0,water(px,pz)-py-.207);
+   hero.position.set(px,py,pz);
+ }
+ function say(txt,dt=4){$('memo').textContent=txt;notice=dt}
+
+ function read(){try{const v=ctx.ledger.field;if(v&&Array.isArray(v.seen))return v}catch(e){}return {seen:[]}}
+ let diary=read(),camp=null;
+ function persist(){try{ctx.ledger.field=diary;if(!ctx.save())say(label("进度未确认，请检查存储空间","Check storage"))}catch(e){say(label('空间不足，营地暂未保存','Storage full'))}}
+ function makeCamp(){
+   if(camp)tank.remove(camp);
+   if(!diary.camp)return;
+   camp=new T.Group();tank.add(camp);
+   let [x,z]=diary.camp;camp.position.set(x,surface(x,z),z);
+   const body=new T.Mesh(new T.CylinderGeometry(.009,.31,.395,6),new T.MeshStandardMaterial({color:0xe49742,flatShading:true}));
+   body.castShadow=true;body.position.y=.2;camp.add(body);
+   const door=new T.Mesh(new T.ConeGeometry(.13,.24,3),new T.MeshStandardMaterial({color:0x4b3725}));door.position.set(0,.124,.21);camp.add(door);
+   const flag=new T.Mesh(new T.CylinderGeometry(.009,.009,.54,6),new T.MeshStandardMaterial({color:0x9f734f}));
+   flag.position.y=.27;camp.add(flag);
+   const fabric=new T.Mesh(new T.BoxGeometry(.16,.096,.013),new T.MeshStandardMaterial({color:0x0d786b}));fabric.position.set(.079,.49,0);camp.add(fabric);
+   ctx.scene.updateMatrixWorld()
+ }
+ if(diary.camp&&diary.camp.length===3&&diary.camp.every(Number.isFinite))makeCamp();
+ function enter(){
+   if(active||document.body.classList.contains('widget'))return;
+   ctx.stopTour();active=true;ui.hidden=false;document.body.classList.add('walking30');
+   began=performance.now();savedFog=scene.fog;transition=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
+   startPos.copy(camera.position);startQ.copy(camera.quaternion);
+   reset(camp?[diary.camp[0],diary.camp[1]+.68,diary.camp[2]]:start);
+   $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label('WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
+   say(label(forest?'沿河寻找蓝色箭毒蛙，靠近后点「观察」':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
+   update(0,0)
+ }
+ function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
+ function leave(){
+   active=false;ui.hidden=true;document.body.classList.remove('walking30');
+   clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
+   ctx.save()
+ }
+ function toggle(){first=!first;$('view').textContent=first?label('第三人称','Chase'):label('第一人称','POV')}
+ function nearest(){
+   let dist=3.4,subject=null;
+   function check(x,y,z,name,tip){
+    const d=Math.hypot(px-x,py+.16-y,pz-z),front=(x-px)*Math.sin(heading)-(z-pz)*Math.cos(heading);
+    if(d<dist&&front>-.14){subject={name,tip};dist=d}
+   }
+   for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
+   if(subject)return subject;
+   for(const list of Object.values(animals))for(const a of list){
+     if(!a.alive||a.hidden||!a.S)continue;
+     check(a.x,a.y||terrain(a.x,a.z),a.z,a.S.name,label('已在实地观察到这位居民。可以为它拍张照片。','Resident spotted. Take a photo.'))
+   }
+   return subject
+ }
+ function scan(){
+   const a=nearest();
+   if(!a)return say(label('往前走近一些，面向一只动物再试。','Move closer and face an animal.'));
+   let suffix='';
+   if(!diary.seen.includes(a.name)){
+     diary.seen.push(a.name);let before=env.coins;env.coins+=8;
+     suffix='  ·  '+label('首次观察','New')+' +'+Math.round(env.coins-before)+label(' 孢子',' spores');persist()
+   }
+   say(a.name+'  '+a.tip+suffix,5)
+ }
+ function jump(){if(wet)dive=Math.max(0,dive-.4);else if(py<=surface(px,pz)+.026){vy=1.72;leap=true}}
+ function lower(){if(wet)dive+=.38}
+ function photo(){
+   ctx.cameraShot();say(label('已拍摄 · 在方舟手记的「作品」中查看','Saved to Field Journal'),3)
+ }
+ $('snap').onclick=photo;$('scan').onclick=scan;$('view').onclick=toggle;$('leave').onclick=leave;
+ $('jump').onclick=jump;$('down').onclick=lower;
+ $('home').onclick=()=>{reset();say(label('回到了探险起点','At the trailhead'))};
+ $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
+ $('camp').onclick=()=>{
+    if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
+    let x=px+.51*Math.cos(heading),z=pz+.51*Math.sin(heading);
+    if(!can(x,z)||water(x,z)>terrain(x,z)||Math.abs(terrain(x,z)-py)>.22)return say(label('这里太挤或坡太陡，换块平地吧','Move to level ground'));
+    diary.camp=[x,z,heading];makeCamp();say(label('营地已扎好 · 下次入缸会从这里出发','Next visit starts at camp'));persist()
+ };
+ $('camp').hidden=sea;
+ const stick=$('pad'),touch=$('look');
+ function stickMove(e){
+  let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.max(r.width*.365,Math.hypot(x,y));
+  padX=x/m;padY=-y/m;stick.firstChild.style.transform='translate('+padX*31+'px,'+(-padY*31)+'px)'
+ }
+ stick.onpointerdown=e=>{joy=e.pointerId;stick.setPointerCapture(joy);stickMove(e)};
+ stick.onpointermove=e=>{if(joy===e.pointerId)stickMove(e)};
+ stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(e.pointerId===joy){joy=null;padX=padY=0;stick.firstChild.style.transform=''}};
+ touch.onpointerdown=e=>{pan=[e.pointerId,e.clientX,e.clientY];touch.setPointerCapture(e.pointerId)};
+ touch.onpointermove=e=>{
+    if(!pan||pan[0]!==e.pointerId)return;
+    heading+=(e.clientX-pan[1])*.006;
+    pitch=clamp(pitch+(e.clientY-pan[2])*.005,-1.2,1.15);pan[1]=e.clientX;pan[2]=e.clientY
+ };
+ touch.onlostpointercapture=touch.onpointerup=touch.onpointercancel=e=>{if(pan&&pan[0]===e.pointerId)pan=null};
+ touch.onwheel=e=>{camDist=clamp(camDist+e.deltaY*.001,.52,2.2)};
+ listen(window,'blur',clear);
+ listen(window,'keydown',e=>{
+  if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Tab')return;
+  e.stopImmediatePropagation();e.preventDefault();keys.add(e.code);
+  if(!e.repeat){const act={Escape:leave,KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
+ },true);
+ listen(window,'keyup',e=>{if(active){keys.delete(e.code);e.stopImmediatePropagation()}},true);
+ const down=k=>keys.has(k)?1:0;
+ function move(x,z){
+   if(!can(x,z))return;
+   if(Math.abs(x)>17.78||Math.abs(z)>10.78)return;
+   if(surface(x,z)-py>(wet?.26:.16))return;
+   px=x;pz=z
+ }
+ function update(dt,sim){
+   wildlife.tick(sim,hero.position);
+   if(!active)return;
+   dt=Math.min(.055,dt);time+=dt;
+   heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
+   pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
+   let forward=down('KeyW')-down('KeyS')+padY,side=down('KeyD')-down('KeyA')+padX;
+   const mag=Math.hypot(forward,side),speed=(wet?.93:down('ShiftLeft')?2.4:1.33)*dt/Math.max(mag,1);
+   let dx=Math.sin(heading)*forward+Math.cos(heading)*side,dz=-Math.cos(heading)*forward+Math.sin(heading)*side;
+   if(mag>.03){
+     const angle=Math.atan2(dx,dz)-dir;
+     dir+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*13);
+     move(px+dx*speed,pz);move(px,pz+dz*speed);walk+=mag*speed*11
+   }
+   const h=surface(px,pz),level=water(px,pz);
+   wet=level-h>.2&&py<level+.08;
+   if(wet){
+     dive=clamp(dive+dt*1.35*(down('KeyC')-down('Space')),0,Math.max(0,level-h-.205));
+     py+=(Math.max(h,level-.19-dive)-py)*Math.min(1,dt*9);vy=0
+   }else{
+     dive=0;vy-=4.7*dt;py+=vy*dt;if(py<=h){py=h;vy=0;leap=false}
+   }
+   py=Math.max(h,py);
+   const swing=mag>.03?Math.sin(walk)*.63:0;
+   hero.position.set(px,py+.006+.0025*Math.sin(time*3),pz);hero.rotation.y=dir;
+   parts.helmet.rotation.y=.07*Math.sin(time*1.6);
+   for(const i of [-1,1]){
+      parts['leg'+i].rotation.x=i*swing+(leap?.52:wet?.9:0);
+      parts['arm'+i].rotation.x=-i*swing-(wet?1.16:.06);
+      parts['arm'+i].rotation.z=i*(leap?.96:wet?.8:.09)
+   }
+   shadow.position.set(px,h+.008,pz);shadow.visible=!wet&&py-h<.22;
+   const sin=Math.sin(heading),cos=Math.cos(heading);
+   dirVec.set(sin*Math.cos(pitch),-Math.sin(pitch),-cos*Math.cos(pitch));
+   look.set(px,py+(first?.258:.237),pz);
+   next.copy(look);
+   if(!first){
+      // Pull the camera forward before it crosses solid terrain or the tank wall.
+      let limit=0;
+      for(let n=1;n<=12;n++){
+        const d=camDist*n/12,x=px-dirVec.x*d,z=pz-dirVec.z*d;
+        if(Math.abs(x)>17.96||Math.abs(z)>10.96||terrain(x,z)>look.y-dirVec.y*d+.065)break;
+        limit=d
+      }
+      next.addScaledVector(dirVec,-limit);next.y+=.098;
+      next.y=Math.max(next.y,surface(next.x,next.z)+.045);
+      hero.visible=limit>.19
+   }else hero.visible=false;
+   transition=Math.min(transition,Math.max(0,1-(performance.now()-began)/1120));
+   const ease=transition*transition*(3-2*transition);
+   target.copy(look).addScaledVector(dirVec,first?1:.42);
+   camera.position.copy(next);camera.lookAt(target);
+   if(ease>0){camera.position.lerp(startPos,ease);camera.quaternion.slerp(startQ,ease)}
+   const fov=(camera.aspect<.82?78:65)-ease*26;
+   if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
+   under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
+   groundFog.density=.026*(1-ease);if(under){pondFog.density=sea?.102:.23;scene.fog=pondFog}else scene.fog=groundFog;
+   ambient.intensity=under?1.06:.44+env.daylight*.3;
+   torch.position.copy(next);torch.position.y+=.26;
+   torch.intensity=flash?1.65:env.daylight<.34?.28:.14;
+   if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
+   $('down').hidden=!wet;
+   $('jump').textContent=wet?label('上浮','Up'):label('跳跃','Jump');
+   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
+ }
+ function bind(){
+   if(document.querySelector('#tr-enter'))return;
+   const rail=document.querySelector('#reef>div');if(!rail)return;
+   let btn=document.createElement('button');btn.textContent=label('入缸探险','Explore');btn.id='tr-enter';
+   btn.onclick=enter;rail.appendChild(btn);
+ }
+ const pending=!!window.trailPending;window.trailPending=false;
+ ctx.defer(()=>{bind();if(pending)enter()},360);
+ const watcher=new MutationObserver(()=>{bind();if(document.querySelector("#tr-enter"))watcher.disconnect()});if(!document.querySelector("#reef"))watcher.observe(document.body,{childList:true});
+ bind();
+ return {update,get active(){return active}}
+}
