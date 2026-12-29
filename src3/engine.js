@@ -47953,6 +47953,12 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
   D("水蚤被吃 "+r.grazed+" 只 · 短鲷猎鱼 "+r.hunts+" 次 · 孵化 "+r.born+" 尾 · 长成 "+r.grown+" 尾");
   for(const entry of r.log)D(entry);
 }
+if(Yt==='jungle'&&An.outpost33?.built){
+  const camp=An.outpost33;
+  z("雨林河谷 · 河湾营地");
+  D([["house","榕树屋"],["span","绳桥"],["boat","独木舟"],["fire","篝火营地"]].filter(([k])=>camp.built[k]).map(([,name])=>name).join(" · ")||"入缸探险后，点「营地建设」搭起第一座树屋。");
+  D("河谷印记 "+[1,2,4].filter(i=>camp.flags&i).length+"/3"+(camp.flags===7?" · 已升起探险旗":" · 登树屋、过绳桥、到睡莲湾"));
+}
 if(An.field&&Array.isArray(An.field.seen)){
   z("入缸探险 · 实地见闻");
   D(An.field.seen.length?An.field.seen.join(" · "):"进入缸内，靠近居民点「观察」。");

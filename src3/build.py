@@ -5,11 +5,11 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','河流生态 3.2').replace('V2.1.0 · 方舟栖境','3.2 · 河流生态')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','河湾营地 3.3').replace('V2.1.0 · 方舟栖境','3.3 · 河湾营地')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('trail.js')
- css=read('base.css')+read('trail.css')+read('river.css')
+ extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('trail.js')
+ css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')
  model=read('art/desktop.js' if pc else 'art/mobile.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
  if pc:

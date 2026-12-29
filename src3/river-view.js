@@ -92,8 +92,8 @@ function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledge
     '#include <begin_vertex>','#include <begin_vertex>\nleaf=uv;transformed.x-=sway*arkFlow*(.7+sin(arkTime*2.2+position.z*3.+position.x));')
  };
  const leaves=new T.Mesh(g,foliage);leaves.receiveShadow=true;tank.add(leaves);
- // Thin rippling underside, only seen through the water. Leave the top of
- // the existing stream untouched. An additive layer follows the river bed.
+ // Render a clear, lightly tinted surface viewed from a canoe and a
+ // denser rippling underside when diving. Caustics follow the bed.
  function ribbon(floor){
    const v=[],ix=[],uv=[],n=lite?130:215,m=floor?(lite?10:16):2;
    for(let j=0;j<=n;j++){
@@ -111,7 +111,7 @@ function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledge
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);
    const mat=new T.ShaderMaterial({
     uniforms:{t:time,day:sun},transparent:true,depthWrite:false,
-    blending:floor?T.AdditiveBlending:T.NormalBlending,side:floor?T.DoubleSide:T.FrontSide,
+    blending:floor?T.AdditiveBlending:T.NormalBlending,side:T.DoubleSide,
     vertexShader:'varying vec2 q; varying float dist;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=length(p.xyz);gl_Position=projectionMatrix*p;}',
     fragmentShader:`uniform float t,day;varying vec2 q;varying float dist;
      void main(){
@@ -123,7 +123,7 @@ function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledge
       float al=(1.-smoothstep(2.,8.,dist))*day;
       `+(floor?
        'gl_FragColor=vec4(.62,1.,.68,al*(.16*edge+.053*light));':
-       'gl_FragColor=vec4(mix(vec3(.04,.33,.35),vec3(.60,.98,.81),light*.8+.2*edge)*(.56+.44*day),.90);')+'}'
+       'if(gl_FrontFacing)gl_FragColor=vec4(mix(vec3(.04,.33,.35),vec3(.60,.98,.81),light*.8+.2*edge)*(.56+.44*day),.90);else gl_FragColor=vec4(mix(vec3(.035,.47,.51),vec3(.77,1.,.89),edge*.54+.17*light)*(.50+.50*day),.38+.17*edge);')+'}'
    });
    tank.add(new T.Mesh(geo,mat))
  }

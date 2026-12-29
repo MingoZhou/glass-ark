@@ -203,7 +203,10 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
   time+=delta;
   if(forest){
     const v=(env.pump?1:.23),rain=weather.intensity,hop=Math.max(0,sin(time*1.4))*rain;
-    const fx=frogHome.x+.32*sin(time*.52)*rain;
+    // Keep the frog clear of the corner post after the deck goes up.
+    const camp=ledger.outpost33?.built?.house;
+    const fx=camp?-5.61+.11*sin(time*.52)*rain:frogHome.x+.32*sin(time*.52)*rain;
+    frogHome.z=camp?2.98:2.63;
     frog.position.set(fx,terrain(fx,frogHome.z)+.014+hop*.29,frogHome.z);
     frog.rotation.set(0,-.72+.24*sin(.83*time),.08*hop);
     for(const [i,leg] of frogLegs.entries()){

@@ -1,0 +1,80 @@
+/* Keep the map and binoculars beside the camera controls, within the mini tool safe area. */
+#trail30.has-exp #tr-camp,#exp33 #ex-act,#exp33 .ex-gold{background:#ffd181;color:#30270f;border-color:#ffe7b1}
+#exp33 *{box-sizing:border-box}
+#exp33 button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#exp33 svg{color:#8be8cf;flex:none}
+#exp33 .ex-kit,#ex-action,#ex-marker{position:absolute;display:flex;align-items:center}
+#exp33 .ex-kit{right:20px;top:calc(93px + var(--xhs-top-inset,0px))}
+#exp33 .ex-kit button{min-height:42px;padding:0 13px;background:#092e2be8}
+#ex-action,#ex-marker{left:50%;transform:translateX(-50%)}
+#ex-action{bottom:calc(56px + var(--safe-area-inset-bottom,0px))}
+#ex-marker{top:calc(92px + var(--xhs-top-inset,0px));border:1px solid #fff1bd5c;pointer-events:none;border-radius:24px;padding:8px 15px;background:#133733e3;color:#ffda91;white-space:nowrap}
+#ex-shade{position:absolute;inset:0;background:linear-gradient(90deg,#061e1e77,#0416130d)}
+#ex-sheet{position:absolute;display:flex;flex-direction:column;overflow:hidden;left:20px;top:calc(17px + var(--xhs-top-inset,0px));width:min(375px,calc(100vw - 32px));max-height:calc(100% - 34px - var(--xhs-top-inset,0px) - var(--safe-area-inset-bottom,0px));background:linear-gradient(145deg,#174443fa,#0c2a25fa 75%);box-shadow:0 16px 58px #071b206b;border-radius:23px;border:1px solid #c4ffeb42;backdrop-filter:blur(13px);line-height:1.48}
+#ex-sheet button{border-radius:12px;box-shadow:none;background:#175149;backdrop-filter:none;min-height:41px;margin:0;font:600 13px sans-serif;border-color:#d0ffeb33;padding:0 9px}
+#ex-sheet button:disabled{opacity:.45;cursor:default}
+#ex-sheet button:enabled:hover,#exp33 :is(.ex-kit,#ex-action) button:hover{filter:brightness(1.12)}
+#ex-sheet .ex-title{display:flex;align-items:center;gap:12px;padding:14px 15px 10px 20px}
+#ex-sheet .ex-title strong{font:700 22px var(--display);letter-spacing:.09em}
+#ex-money{margin-left:auto;color:#ffda92;font-size:13px;font-weight:600}
+#ex-sheet #ex-close{border-radius:50%;width:40px;font-size:23px}
+#ex-sheet .ex-tabs,#ex-sheet .ex-grid{display:flex;gap:7px}
+#ex-sheet :is(.ex-tabs,.ex-grid) button{flex:1}
+#ex-sheet .ex-tabs{margin:0 15px 4px;padding:4px;background:#001b195e;border-radius:15px}
+#ex-sheet .ex-tabs button{border:0;background:transparent;color:#bdded1}
+#ex-sheet .ex-tabs button[aria-pressed=true]{color:#fff9e5;background:#32736a}
+#ex-sheet .ex-scroll{padding:0 15px 13px;flex:auto;overflow:auto;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#74a193 #0000}
+#ex-sheet .ex-plan{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #c9ffe022}
+#ex-sheet .ex-plan i{display:grid;place-items:center;width:39px;height:39px;background:#71dfc41b;border-radius:50%;flex:none}
+#ex-sheet .ex-plan div{flex:1}
+#ex-sheet .ex-plan b{font-size:15px;letter-spacing:.045em}
+#ex-sheet small{display:block;color:#b5d6c9;margin-top:2px;font-size:12px}
+#ex-sheet .ex-plan button{min-width:80px;color:#ffe2a4;border-color:#ffdf9254;background:#614925a8}
+#ex-sheet .ex-plan button.done{background:#265f55;color:#bcffe6;border-color:#a9efd048}
+#ex-sheet .ex-grid{margin-top:10px}
+#ex-sheet #ex-pan{background:#ffd181}
+#ex-canvas{position:static;display:block;width:100%;height:auto;margin:12px 0 8px;border-radius:14px;cursor:crosshair;touch-action:manipulation}
+#ex-badges{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:12px;margin:14px 0 8px;padding-top:12px;border-top:1px solid #c9ffe022;color:#accac5}
+#ex-badges strong{color:#ffedc9}
+#ex-badges .earned{color:#86f8d1}
+#ex-feedback{color:#ffdb97;font-size:12px;margin:4px 0}
+#ex-focus{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;background:radial-gradient(circle,#020e0b00 34vmin,#04110fa8 36vmin,#051311e0 60vmin)}
+#ex-focus div{width:69vmin;height:69vmin;border:1px solid #fff3bd91;border-radius:50%;display:grid;place-items:center}
+#ex-focus div:before{content:"";width:26px;height:26px;border-radius:50%;border:1px solid #fff6cd;box-shadow:0 0 2px #0009}
+#ex-focus span{position:absolute;top:calc(50% + 21vmin);padding:7px 14px;border-radius:20px;background:#0f3029df;font-weight:600;color:#ffedba}
+#trail30:is(.watching,.log-open) #exp33,#trail30:is(.exp-sail,.exp-high,.exp-climb,.exp-lens,.exp-tour) :is(#river32,#tr-river,#tr-jump,#tr-down),
+#trail30:is(.exp-lens,.exp-tour,.exp-climb) :is(.trpad,.trpill,#tr-hint,.ex-kit,.trtop),
+#trail30.exp-tour #tr-scan,#trail30.exp-climb .tract{display:none}
+#trail30.exp-open :is(.trtop,.tract,.trpad,.trpill,#tr-memo,#tr-hint,#river32,.ex-kit,#ex-action,#ex-marker){visibility:hidden}
+#trail30.exp-lens :is(.tract,#tr-memo){z-index:1}
+@media(max-width:1120px){#trail30.has-exp #ex-action{bottom:calc(111px + var(--safe-area-inset-bottom,0px))}}
+@media(max-width:860px),(pointer:coarse){
+ #exp33 .ex-kit{right:12px;top:calc(71px + var(--xhs-top-inset,0px))}
+ #exp33 .ex-kit button{padding:0 9px;font-size:12px}
+ #exp33 .ex-kit svg{width:18px}
+ #ex-marker{top:calc(167px + var(--xhs-top-inset,0px));font-size:12px}
+ #trail30.has-exp #ex-action{bottom:calc(151px + var(--safe-area-inset-bottom,0px));left:auto;right:12px;transform:none}
+ #trail30:is(.exp-tour,.exp-lens) #ex-action{left:12px;right:auto;bottom:calc(49px + var(--safe-area-inset-bottom,0px))}
+ #trail30.has-exp .trpill button{font-size:12px;padding:0 8px}
+ #trail30.has-exp #tr-river{right:0}
+ #trail30.has-exp:not(.exp-sail,.exp-high,.exp-tour,.exp-lens) #ex-action{bottom:calc(202px + var(--safe-area-inset-bottom,0px))}
+ #ex-sheet{left:50%;transform:translateX(-50%);top:calc(9px + var(--xhs-top-inset,0px));max-height:calc(100% - 18px - var(--xhs-top-inset,0px) - var(--safe-area-inset-bottom,0px))}
+}
+@media(max-width:379px){
+ #ex-sheet{width:calc(100vw - 16px)}
+ #ex-sheet .ex-plan i{width:28px;height:28px}
+ #ex-sheet .ex-plan{gap:6px}
+ #ex-sheet .ex-grid button{padding:0 5px;font-size:12px}
+ #exp33 .ex-kit button{padding:0 7px}
+ #trail30.has-exp .trpill button{padding:0 6px}
+ #trail30.has-exp .trpill{max-width:66vw}
+ #trail30.exp-lens #ex-action{bottom:calc(103px + var(--safe-area-inset-bottom,0px))}
+}
+@media(max-height:480px) and (min-width:550px){
+ #exp33 .ex-kit{top:calc(56px + var(--xhs-top-inset,0px))}
+ #trail30.has-exp #ex-action,#trail30.has-exp:not(.exp-sail,.exp-high,.exp-tour,.exp-lens) #ex-action{right:auto;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-area-inset-bottom,0px))}
+ #trail30.has-exp #tr-hint{display:none}
+ #trail30.has-exp .tract{bottom:calc(6px + var(--safe-area-inset-bottom,0px))}
+ #trail30.has-exp .trpill{bottom:calc(60px + var(--safe-area-inset-bottom,0px))}
+ #ex-marker{top:calc(48px + var(--xhs-top-inset,0px))}
+}

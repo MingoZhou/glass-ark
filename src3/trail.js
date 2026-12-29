@@ -45,7 +45,7 @@ function startTrail(ctx) {
  '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+(forest?button('river',label('潜看鱼群','River')):'')+'</div><div id="tr-hint"></div>';
  document.body.appendChild(ui);
  const $=id=>ui.querySelector('#tr-'+id);
- let began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
+ let exp=null,began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
  let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
@@ -53,7 +53,10 @@ function startTrail(ctx) {
  const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
  const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
  function surface(x,z){
+   if(exp?.layer==='deck')return bridgeLevel(z);
    let h=terrain(x,z),b=wildlife.bridge;
+   if(exp?.plan.s.built.boat&&Math.abs(x+6.06)<.334&&z>=1.30&&z<2.53)
+     h=Math.max(h,.482+.268*(z-1.35));
    if(b&&Math.abs(x-b.x)<.23&&z>=b.z1&&z<=b.z2){
       const y=z<.7?b.y1+(b.h+.05-b.y1)*(z-b.z1)/(.7-b.z1):b.y2+(b.h+.05-b.y2)*(b.z2-z)/(b.z2-.7);
       const top=y+Math.sqrt(Math.max(0,.224**2-(x-b.x)**2));
@@ -62,6 +65,8 @@ function startTrail(ctx) {
    return h
  }
  function can(x,z){
+   if(exp?.layer==='deck')return deckAllows(x,z,exp.plan.s.built);
+   if(exp&&campBlocks(x,z,exp.plan.s.built))return false;
    if(Math.abs(x)>17.81||Math.abs(z)>10.81)return false;
    for(const o of obstacles)if((x-o.x)**2+(z-o.z)**2<(o.r+.052)**2&&py<(o.top==null?terrain(o.x,o.z)+o.r*.93:o.top)-.02)return false;
    return true
@@ -103,27 +108,42 @@ function startTrail(ctx) {
    began=performance.now();savedFog=scene.fog;transition=matchMedia('(prefers-reduced-motion: reduce)').matches?0:1;
    startPos.copy(camera.position);startQ.copy(camera.quaternion);
    reset(camp?[diary.camp[0],diary.camp[1]+.68,diary.camp[2]]:start);
-   $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label('WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
-   say(label(forest?'沿河寻找蓝色箭毒蛙，靠近后点「观察」':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
+   $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label(forest?'WASD 移动 · B 建设 · F 交互 · M 地图 · Z 望远镜 · V 视角':'WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
+   say(label(forest?'点「营地建设」搭树屋、架桥或划独木舟':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
    update(0,0)
  }
  function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
    active=false;ui.hidden=true;document.body.classList.remove('walking30');
-   stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
    ctx.save()
  }
  function toggle(){first=!first;$('view').textContent=first?label('第三人称','Chase'):label('第一人称','POV')}
  function nearest(){
    let dist=3.4,subject=null;
+   const lens=exp?.lens,screen=lens?new V():null;
+   if(lens)camera.updateMatrixWorld(true);
    function check(x,y,z,name,tip){
     const d=Math.hypot(px-x,py+.16-y,pz-z),front=(x-px)*Math.sin(heading)-(z-pz)*Math.cos(heading);
+    if(lens){
+      if(front<0||d>14)return;
+      screen.set(x,y,z).project(camera);
+      const radius=Math.hypot(screen.x*camera.aspect,screen.y);
+      if(radius>.64||screen.z>1||screen.z< -1)return;
+      const score=radius+d*.008;
+      if(score>=dist)return;
+      for(let i=1;i<16;i++){
+        const k=i/16;
+        if(terrain(px+(x-px)*k,pz+(z-pz)*k)>camera.position.y+(y-camera.position.y)*k+.03)return
+      }
+      dist=score;subject={name,tip,dist:d};return
+    }
     const egg=name==='霓虹灯鱼卵'&&d<1.1&&front>.38;
     if((egg||d<dist)&&front>-.14&&subject?.name!=='霓虹灯鱼卵'){subject={name,tip};dist=d}
    }
    for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
-   if(subject)return subject;
+   if(subject&&!lens)return subject;
    for(const list of Object.values(animals))for(const a of list){
      if(!a.alive||a.hidden||!a.S||a.m?.root?.visible===false)continue;
      check(a.x,a.y||terrain(a.x,a.z),a.z,a.S.name,label('已在实地观察到这位居民。可以为它拍张照片。','Resident spotted. Take a photo.'))
@@ -140,7 +160,7 @@ function startTrail(ctx) {
    }
    say(a.name+'  '+a.tip+suffix,5)
  }
- function jump(){if(wet)dive=Math.max(0,dive-.4);else if(py<=surface(px,pz)+.026){vy=1.72;leap=true}}
+ function jump(){if(exp&&exp.layer!=='ground')return;if(wet)dive=Math.max(0,dive-.4);else if(py<=surface(px,pz)+.026){vy=1.72;leap=true}}
  function lower(){if(wet)dive+=.38}
  function photo(){
    ctx.cameraShot();say(label('已拍摄 · 在方舟手记的「作品」中查看','Saved to Field Journal'),3)
@@ -157,6 +177,8 @@ function startTrail(ctx) {
  }
  function visitRiver(p){
    stopWatch();
+   if(exp&&exp.layer!=='ground')return false;
+   exp?.exit();
    if(!p||!can(p.x,p.z)||water(p.x,p.z)-terrain(p.x,p.z)<.45)return false;
    const w=water(p.x,p.z);
    clear();px=p.x;pz=p.z;py=Math.max(terrain(px,pz)+.025,p.y-.252);
@@ -178,7 +200,7 @@ function startTrail(ctx) {
      else book.close();
    };
  }
- $('home').onclick=()=>{stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
+ $('home').onclick=()=>{exp?.exit();stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -187,6 +209,16 @@ function startTrail(ctx) {
     diary.camp=[x,z,heading];makeCamp();say(label('营地已扎好 · 下次入缸会从这里出发','Next visit starts at camp'));persist()
  };
  $('camp').hidden=sea;
+ if(forest)exp=fieldKit33(ctx,ui,{
+   read:()=>({x:px,y:py,z:pz,wet,heading}),clear,say,pitchTent:$('camp').onclick,
+   closeRiver:()=>{book?.close();stopWatch()},
+   set(x,y,z,a,p){
+     clear();px=x;py=y;pz=z;heading=a;pitch=p;dir=Math.PI-a;
+     vy=dive=gait=0;wet=leap=false;transition=0;
+     if(first)toggle();
+     hero.position.set(x,y,z)
+   }
+ });
  const stick=$('pad'),touch=$('look');
  function stickMove(e){
   let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.max(r.width*.365,Math.hypot(x,y));
@@ -198,15 +230,23 @@ function startTrail(ctx) {
  touch.onpointerdown=e=>{pan=[e.pointerId,e.clientX,e.clientY];touch.setPointerCapture(e.pointerId)};
  touch.onpointermove=e=>{
     if(!pan||pan[0]!==e.pointerId)return;
-    heading+=(e.clientX-pan[1])*.006;
-    pitch=clamp(pitch+(e.clientY-pan[2])*.005,-1.2,1.15);pan[1]=e.clientX;pan[2]=e.clientY
+    const dx=e.clientX-pan[1],dy=e.clientY-pan[2],scale=exp?.lens||1;
+    if(!exp?.rotate(dx,dy)){
+      heading+=dx*.006/scale;
+      pitch=clamp(pitch+dy*.005/scale,-1.2,1.15)
+    }
+    pan[1]=e.clientX;pan[2]=e.clientY
  };
  touch.onlostpointercapture=touch.onpointerup=touch.onpointercancel=e=>{if(pan&&pan[0]===e.pointerId)pan=null};
- touch.onwheel=e=>{camDist=clamp(camDist+e.deltaY*.001,.52,2.2)};
+ touch.onwheel=e=>{if(exp?.wheel(e.deltaY))return;camDist=clamp(camDist+e.deltaY*.001,.52,2.2)};
  listen(window,'blur',clear);
  listen(window,'keydown',e=>{
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
+  if(exp&&!watching&&!book?.open){
+    if((e.code==='Space'||e.code==='Enter')&&e.target.closest?.('#exp33 button')&&exp.open){e.stopImmediatePropagation();return}
+    if((!e.repeat&&exp.hotkey(e.code))||exp.open){e.preventDefault();e.stopImmediatePropagation();return}
+  }
   if(book?.open){
     if(e.key==='Escape'){book.close();e.preventDefault()}
     e.stopImmediatePropagation();return
@@ -216,7 +256,7 @@ function startTrail(ctx) {
   }
   if((e.code==='Space'||e.code==='Enter')&&e.target===document.querySelector('#rv-open'))return;
   e.stopImmediatePropagation();e.preventDefault();keys.add(e.code);
-  if(!e.repeat){const act={Escape:leave,KeyR:()=>{if(book)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
+  if(!e.repeat){const act={Escape:leave,KeyR:()=>{if(book&&exp?.layer==='ground'&&!exp?.lens)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
  },true);
  listen(window,'keyup',e=>{if(active){keys.delete(e.code);e.stopImmediatePropagation()}},true);
  const down=k=>keys.has(k)?1:0;
@@ -228,29 +268,44 @@ function startTrail(ctx) {
  }
  function update(dt,sim){
    wildlife.tick(sim,active&&!watching?hero.position:null);
-   if(!active)return;
+   if(!active){exp?.idle(dt);return}
    book?.refresh();
    dt=Math.min(.055,dt);time+=dt;
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
    pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
    let forward=down('KeyW')-down('KeyS')+padY,side=down('KeyD')-down('KeyA')+padX;
+   if(exp?.frozen)forward=side=0;
+   const force=exp?.advance(dt,forward,side),layer=exp?.layer;
+   const aboard=layer==='boat',high=layer==='deck',climbing=layer==='climb';
+   if(force){
+     px=force.x;py=force.y;pz=force.z;dir=force.dir;
+     if(!exp.lens){
+       if(aboard)heading+=force.turn;
+       else heading=force.angle
+     }
+     wet=leap=false;vy=0
+   }
    const mag=Math.hypot(forward,side),speed=(wet?.93:down('ShiftLeft')?2.4:1.33)*dt/Math.max(mag,1);
    let dx=Math.sin(heading)*forward+Math.cos(heading)*side,dz=-Math.cos(heading)*forward+Math.sin(heading)*side;
-   if(mag>.03){
+   if(mag>.03&&!force&&!aboard){
      const angle=Math.atan2(dx,dz)-dir;
      dir+=Math.atan2(Math.sin(angle),Math.cos(angle))*Math.min(1,dt*13);
      move(px+dx*speed,pz);move(px,pz+dz*speed);walk+=Math.min(1,mag)*dt*(wet?5.5:down('ShiftLeft')?14.6:10.4)
    }
    const h=surface(px,pz),level=water(px,pz);
-   wet=level-h>.2&&py<level+.08;
-   if(wet){
+   wet=!force&&!high&&level-h>.2&&py<level+.08;
+   if(force||high){
+     if(!force)py=h;
+     if(!aboard&&force)walk+=dt*8;
+     dive=vy=0
+   }else if(wet){
      dive=clamp(dive+dt*1.35*(down('KeyC')-down('Space')),0,Math.max(0,level-h-.205));
      py+=(Math.max(h,level-.19-dive)-py)*Math.min(1,dt*9);vy=0
    }else{
      dive=0;vy-=4.7*dt;py+=vy*dt;if(py<=h){py=h;vy=0;leap=false}
    }
-   py=Math.max(h,py);
-   gait+=(Math.min(1,mag)-gait)*(1-Math.exp(-dt*14));
+   if(!force)py=Math.max(h,py);
+   gait+=((aboard?0:force?1:Math.min(1,mag))-gait)*(1-Math.exp(-dt*14));
    const swim=wet&&!leap, bob=gait*Math.sin(walk*2);
    hero.position.set(px,py+.001+.003*gait,pz);hero.rotation.y=dir;
    const torso=parts.suit;
@@ -279,29 +334,42 @@ function startTrail(ctx) {
       parts['arm'+i].rotation.x=swim?-1.45+.42*step:.5*step-.06;
       parts['forearm'+i].rotation.x=-.23-.35*lift-(swim?.36:0);
       parts['arm'+i].rotation.z=i*(leap?.99:swim?.8+.36*Math.cos(walk):.1);
+      if(aboard){
+        thigh.rotation.x=-1.48;knee.rotation.x=1.19;boot.rotation.x=.36;
+        parts['arm'+i].rotation.x=-.95+i*.45*exp.arm;
+        parts['forearm'+i].rotation.x=-.53
+      }else if(climbing){
+        parts['arm'+i].rotation.x=-2.21+.59*step;
+        thigh.rotation.x=-.73-.43*step;knee.rotation.x=1.1
+      }
    }
    shadow.rotation.set(-Math.PI/2-Math.atan2(surface(px,pz+.05)-surface(px,pz-.05),.1),0,
      Math.atan2(surface(px+.05,pz)-surface(px-.05,pz),.1),'ZXY');
-   shadow.position.set(px,h+.008,pz);shadow.visible=!wet&&py-h<.22;
+   shadow.position.set(px,h+.008,pz);shadow.visible=!wet&&!aboard&&!climbing&&py-h<.22;
    const sin=Math.sin(heading),cos=Math.cos(heading);
    dirVec.set(sin*Math.cos(pitch),-Math.sin(pitch),-cos*Math.cos(pitch));
    look.set(px,py+(first?.252:.222),pz);
    next.copy(look);
-   if(!first){
+   if(!first&&!exp?.lens){
+      const porch=high&&pz>2.14&&pz<2.74&&px> -4.44;
+      const fireside=exp?.plan.s.built.fire&&Math.hypot(px+6.44,pz-4.31)<1.1;
+      const distance=camDist*(aboard?1.11:climbing?1.36:high?1.16:1);
       // Pull the camera forward before it crosses solid terrain or the tank wall.
       let limit=0;
       for(let n=1;n<=12;n++){
-        const d=camDist*n/12,x=px-dirVec.x*d,z=pz-dirVec.z*d;
+        const d=distance*n/12,x=px-dirVec.x*d,z=pz-dirVec.z*d;
+        if(high&&x> -4.56&&x< -3.22&&z>2.69&&z<3.94&&
+           (x< -4.4||x> -3.36||z>3.79||z<2.84&&Math.abs(x+3.865)>.15))break;
         if(Math.abs(x)>17.96||Math.abs(z)>10.96||terrain(x,z)>look.y-dirVec.y*d+.065)break;
         limit=d
       }
-      next.addScaledVector(dirVec,-limit);next.y+=.098;
+      next.addScaledVector(dirVec,-limit);next.y+=aboard?.68:porch?.54:fireside?.288:high?.15:.098;
       next.y=Math.max(next.y,surface(next.x,next.z)+.045);
       hero.visible=limit>.20
    }else hero.visible=false;
    transition=Math.min(transition,Math.max(0,1-(performance.now()-began)/1120));
    const ease=transition*transition*(3-2*transition);
-   target.copy(look).addScaledVector(dirVec,first?1:.42);
+   target.copy(look).addScaledVector(dirVec,first?1:aboard?.064:.42);
    camera.position.copy(next);camera.lookAt(target);
    if(ease>0){camera.position.lerp(startPos,ease);camera.quaternion.slerp(startQ,ease)}
    if(watching){
@@ -319,8 +387,10 @@ function startTrail(ctx) {
        $('unwatch').textContent=label('金眼短鲷 · '+shot.state+'　结束追踪 ×','Cichlid · End tracking ×');
      }
    }
-   const fov=(camera.aspect<.82?78:65)-ease*26;
+   if(exp?.tour)exp.overview(camera,target);
+   const fov=exp?.tour?(camera.aspect<.82?73:54):exp?.lens?52/exp.lens:(camera.aspect<.82?78:65)-ease*26;
    if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
+   if(exp?.lens)exp.focus(nearest());
    under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
    groundFog.density=.026*(1-ease);if(under){pondFog.density=sea?.102:.23;scene.fog=pondFog}else scene.fog=groundFog;
    ambient.intensity=under?1.06:.44+env.daylight*.3;
@@ -329,7 +399,7 @@ function startTrail(ctx) {
    if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
    $('down').hidden=!wet;
    $('jump').textContent=wet?label('上浮','Up'):label('跳跃','Jump');
-   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
+   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(exp?.tour?'营地全景':aboard?'独木舟':high?(pz<2.14?'绳桥':'树屋'):climbing?'攀爬':under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
  }
  function bind(){
    if(document.querySelector('#tr-enter'))return;
