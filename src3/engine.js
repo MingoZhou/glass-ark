@@ -30766,7 +30766,7 @@ const de = ie("#art21"),
               }));
             try {
               if (!window.WebGL2RenderingContext) throw Error("WebGL 2 unavailable");
-              mo = new P.WebGLRenderer({ canvas: ni, antialias: Si !== "low" || !Ic, powerPreference: "default" });
+              mo = new P.WebGLRenderer({ canvas: ni, antialias: Si !== "low", powerPreference: "default" });
             } catch (t) {
               Vl("当前设备无法启动 WebGL 2。可返回首页浏览生态缸、管理存档，或更新小红书和系统后重试。");
               return;
@@ -47952,6 +47952,12 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
   z("雨林河谷 · 河流手记");
   D("水蚤被吃 "+r.grazed+" 只 · 短鲷猎鱼 "+r.hunts+" 次 · 孵化 "+r.born+" 尾 · 长成 "+r.grown+" 尾");
   for(const entry of r.log)D(entry);
+}
+if(Yt==='jungle'&&An.bloom35){
+  const f=An.bloom35;
+  z("林间伙伴 · 一粒种子的旅行");
+  if(f.best)D("穿花试飞 · 最佳 "+(f.best/1000).toFixed(2)+" 秒");
+  D("花圃开花 "+f.runs+" 次 · "+["去松果坡搬种","回到树下播种","飞到北岸采粉","回花圃授粉","已解锁琥珀蝶翼"][f.step])
 }
 if(Yt==='jungle'&&An.outpost33?.built){
   const camp=An.outpost33;

@@ -41,7 +41,7 @@ def check_page(path):
     assert not page.duplicates, page.duplicates
     assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
     text = path.read_text(encoding='utf8')
-    assert 'settings-scroll' in text and 'settings-actions' in text and '林间手作 3.4' in text
+    assert 'settings-scroll' in text and 'settings-actions' in text and '林间伙伴 3.5' in text
     assert '养一缸世界' in text and '玻璃方舟' not in text
     return text
 
@@ -56,6 +56,7 @@ with tempfile.TemporaryDirectory() as d:
 subprocess.run(['node',str(src/'test_swimming.cjs')],check=True)
 subprocess.run(['node',str(src/'test_river.cjs')],check=True)
 subprocess.run(['node',str(src/'test_camp.cjs')],check=True)
+subprocess.run(['node',str(src/'test_companions.cjs')],check=True)
 print('PC page OK')
 if mobile:
     check_page(mobile/'index.html')

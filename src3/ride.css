@@ -1,0 +1,72 @@
+/* Companions use the existing trail joystick and the same safe area. */
+#trail30.has-exp{--sea:#103836;--ink:#142c20;--gold:#ffda89;--top:var(--xhs-top-inset,0px);--bottom:var(--safe-area-inset-bottom,0px)}
+#rides35 *{box-sizing:border-box}
+#rides35 button{display:inline-flex;gap:7px;align-items:center;justify-content:center;touch-action:manipulation}
+#rides35 button:hover{filter:brightness(1.11)}
+#rides35 svg{width:38px;height:34px;flex:none}
+#rides35 #rd-call{position:absolute;top:calc(var(--top) + 145px);left:20px;min-height:44px;padding:0 15px 0 8px;background:linear-gradient(110deg,#12453f,#11434bf2);border-color:#83e0c477}
+#rd-shade{position:absolute;inset:0;background:linear-gradient(105deg,#03251d55,#06131122)}
+#rd-panel{position:absolute;left:22px;top:calc(var(--top) + 30px);width:min(372px,calc(100vw - 30px));max-height:calc(100% - 54px - var(--top) - var(--bottom));display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(145deg,#1b4b44fb,#092e2afb);box-shadow:0 17px 68px #02170e70;border:1px solid #b6ffe541;border-radius:24px;backdrop-filter:blur(12px)}
+#rd-panel .rd-title,.rd-story,.rd-row,#rd-steps{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rd-title{padding:13px 16px 10px 20px;border-bottom:1px solid #b9f3d620}
+.rd-title strong{font:700 23px var(--display);letter-spacing:.12em}
+#rd-panel #rd-close{padding:0;width:39px;min-height:39px;font-size:23px;box-shadow:none}
+.rd-body{padding:18px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.rd-story b{font-size:16px;color:#fff1d2}
+#rd-count{color:#b5e1ce;font-size:12px}
+#rd-steps{margin:13px 0}
+#rd-steps span{background:#061d1c70;color:#b2cac1;font-size:12px;padding:7px 2px;text-align:center;flex:1;border-radius:7px}
+#rd-steps .current{background:#ffda89;color:#362c19;font-weight:700}
+#rd-steps .done{background:#295d4e;color:#bafce0}
+#rd-prompt,#rd-tip{color:#ffdb9e;font-size:13px;line-height:1.6;margin:0 0 15px}
+#rd-tip{color:#b0d3c6;margin:14px 0 0}
+#rd-panel :is(#rd-ant,#rd-fly){display:flex;text-align:left;justify-content:flex-start;width:100%;min-height:88px;padding:8px 13px;margin:9px 0 0;border-radius:17px;background:linear-gradient(110deg,#574331,#2f4135);border-color:#ffd0835e}
+#rd-panel #rd-fly{background:linear-gradient(110deg,#154355,#153b3c);border-color:#91dcf855}
+#rd-panel svg{width:67px;height:60px;margin-right:4px}
+#rd-panel button b{font-size:17px;color:#fff6db}
+#rd-panel button small{display:block;color:#e2e3ca;font-weight:400;white-space:normal;margin-top:5px;font-size:12px}
+#rd-panel em{margin-left:auto;font-style:normal;font-size:26px}
+#rd-panel .rd-row button{border-radius:13px;flex:1;margin:12px 0 0;background:#30654f}
+#trail30:is(.watching,.log-open,.exp-open,.exp-tour,.exp-lens,.exp-climb) #rides35,
+#trail30.on-ride :is(#river32,#exp33,.trpill,#tr-view,#tr-jump,#tr-down),
+#trail30:not(.on-wing) :is(#rd-up,#rd-down){display:none}
+#trail30.ride-menu :is(.trtop,#tr-memo,.trpad,.tract,.trpill,#tr-hint,#rd-call,#exp33,#river32,#rd-live){visibility:hidden}
+#rd-goal,#rd-controls,#rd-extra{position:absolute;display:flex;align-items:center}
+#rd-goal,#rd-controls{left:50%;transform:translateX(-50%)}
+#rd-goal{top:calc(var(--top) + 25px);color:#ffedbd;font-size:14px;font-weight:600;line-height:1.55;text-align:center;white-space:nowrap;pointer-events:none;padding:10px 18px;background:#0a302cea;box-shadow:0 4px 18px #0b291d33;border:1px solid #a8ecca57;border-radius:25px}
+#trail30.on-ride #rd-call{top:calc(var(--top) + 95px)}
+#trail30.on-ride #tr-memo{top:calc(var(--top) + 78px)}
+#rd-controls{bottom:calc(var(--bottom) + 56px)}
+#rd-extra{right:18px;bottom:calc(var(--bottom) + 109px)}
+#rd-extra button{background:#143a37e8}
+#rides35 #rd-act{background:var(--gold);color:var(--ink);min-width:95px}
+#rides35 :is(#rd-up,#rd-down){touch-action:none;background:#134b50e8}
+#rides35 button[aria-pressed=true]{background:#35795b}
+@media(max-width:860px),(pointer:coarse){
+ #rides35 #rd-call{top:auto;left:14px;bottom:calc(var(--bottom) + 154px);padding:0 11px 0 6px}
+ #tr-hint{max-width:96vw}
+ #rd-panel{top:calc(var(--top) + 14px);left:50%;transform:translateX(-50%);max-height:calc(100% - 28px - var(--top) - var(--bottom))}
+ #trail30.on-ride #rd-call{top:calc(var(--top) + 74px);bottom:auto;left:12px}
+ #rd-goal{top:calc(var(--top) + 76px);right:12px;left:auto;transform:none;padding:10px 11px;font-size:12px}
+ #trail30.on-ride #tr-memo{top:calc(var(--top) + 126px)}
+ #rd-controls,#rd-extra{right:12px;left:auto;transform:none;bottom:calc(var(--bottom) + 100px)}
+ #rd-extra{bottom:calc(var(--bottom) + 151px)}
+ #rd-extra button{padding:0 10px;font-size:12px}
+ #trail30.on-ride .tract{bottom:calc(var(--bottom) + 49px)}
+}
+@media(max-width:376px){
+ #rd-goal{font-size:11px;right:9px;padding:10px 8px}
+ #trail30.on-ride #rd-call{font-size:12px;gap:3px;left:9px;padding-right:7px}
+ #rd-panel svg{width:47px}
+ .rd-body{padding:13px}
+}
+@media(max-height:480px) and (min-width:550px){
+ #trail30.on-ride #tr-memo{top:calc(var(--top) + 108px)}
+ #rd-goal{top:calc(var(--top) + 5px);right:50%;transform:translateX(50%)}
+ #rd-controls{bottom:calc(var(--bottom) + 15px);right:50%;transform:translateX(50%)}
+ #rd-extra{bottom:calc(var(--bottom) + 62px)}
+ #trail30.on-ride .tract{bottom:calc(var(--bottom) + 10px)}
+ #trail30:not(.on-ride) #rd-call{top:calc(var(--top) + 114px);bottom:auto}
+}
+#rd-panel #rd-race{margin:10px 0 0;background:#2b574c;box-shadow:none;border-radius:14px;width:100%;display:flex;justify-content:space-between;padding:0 15px;min-height:51px;color:#ffe2a5}
+#rd-panel #rd-race b{font-size:15px}#rd-panel #rd-best{margin:0;color:#dfebcc}

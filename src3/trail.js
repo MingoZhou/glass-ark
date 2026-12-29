@@ -57,7 +57,7 @@ function startTrail(ctx) {
  '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+(forest?button('river',label('潜看鱼群','River')):'')+'</div><div id="tr-hint"></div>';
  document.body.appendChild(ui);
  const $=id=>ui.querySelector('#tr-'+id);
- let exp=null,began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
+ let exp=null,rides=null,began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
  let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
@@ -121,13 +121,13 @@ function startTrail(ctx) {
    startPos.copy(camera.position);startQ.copy(camera.quaternion);
    reset(camp?[diary.camp[0],diary.camp[1]+.68,diary.camp[2]]:start);
    $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label(forest?'WASD 移动 · B 建设 · F 交互 · M 地图 · Z 望远镜 · V 视角':'WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
-   say(label(forest?'点「营地建设」搭树屋、架桥或划独木舟':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
+   say(label(forest?'点「林间伙伴」骑蚂蚁、乘蝶飞行，或去营地建设':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
    update(0,0)
  }
  function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
    active=false;ui.hidden=true;document.body.classList.remove('walking30');
-   exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   rides?.end();exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
    ctx.save()
  }
@@ -212,7 +212,7 @@ function startTrail(ctx) {
      else book.close();
    };
  }
- $('home').onclick=()=>{exp?.exit();stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
+ $('home').onclick=()=>{rides?.end();exp?.exit();stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -221,7 +221,8 @@ function startTrail(ctx) {
     diary.camp=[x,z,heading];makeCamp();say(label('营地已扎好 · 下次入缸会从这里出发','Next visit starts at camp'));persist()
  };
  $('camp').hidden=sea;
- if(forest)exp=fieldKit33(ctx,ui,{
+ if(forest){
+ const kit={
    read:()=>({x:px,y:py,z:pz,wet,heading}),clear,say,pitchTent:$('camp').onclick,
    closeRiver:()=>{book?.close();stopWatch()},
    set(x,y,z,a,p){
@@ -230,7 +231,10 @@ function startTrail(ctx) {
      if(first)toggle();
      hero.position.set(x,y,z)
    }
- });
+ };
+ exp=fieldKit33(ctx,ui,kit);
+ rides=fieldRides(ctx,ui,{...kit,exp,parts,hero})
+ }
  const stick=$('pad'),touch=$('look');
  function stickMove(e){
   let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.max(r.width*.365,Math.hypot(x,y));
@@ -251,11 +255,15 @@ function startTrail(ctx) {
  };
  touch.onlostpointercapture=touch.onpointerup=touch.onpointercancel=e=>{if(pan&&pan[0]===e.pointerId)pan=null};
  touch.onwheel=e=>{if(exp?.wheel(e.deltaY))return;camDist=clamp(camDist+e.deltaY*.001,.52,2.2)};
- listen(window,'blur',clear);
+ listen(window,'blur',()=>{clear();rides?.blur()});
  listen(window,'keydown',e=>{
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
-  if(exp&&!watching&&!book?.open){
+  if(rides&&!watching&&!book?.open&&!exp?.frozen){
+    if(rides.open&&e.target.closest?.('#rd-panel button')&&['Enter','Space'].includes(e.code)){e.stopImmediatePropagation();return}
+    if(rides.key(e.code,e.repeat)){e.preventDefault();e.stopImmediatePropagation();return}
+  }
+  if(exp&&!watching&&!book?.open&&!rides?.a.kind){
     if((e.code==='Space'||e.code==='Enter')&&e.target.closest?.('#exp33 button')&&exp.open){e.stopImmediatePropagation();return}
     if((!e.repeat&&exp.hotkey(e.code))||exp.open){e.preventDefault();e.stopImmediatePropagation();return}
   }
@@ -268,7 +276,7 @@ function startTrail(ctx) {
   }
   if((e.code==='Space'||e.code==='Enter')&&e.target===document.querySelector('#rv-open'))return;
   e.stopImmediatePropagation();e.preventDefault();keys.add(e.code);
-  if(!e.repeat){const act={Escape:leave,KeyR:()=>{if(book&&exp?.layer==='ground'&&!exp?.lens)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
+  if(!e.repeat&&!(rides?.a.kind&&['Space','KeyC'].includes(e.code))){const act={Escape:leave,KeyR:()=>{if(book&&exp?.layer==='ground'&&!exp?.lens)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
  },true);
  listen(window,'keyup',e=>{if(active){keys.delete(e.code);e.stopImmediatePropagation()}},true);
  const down=k=>keys.has(k)?1:0;
@@ -286,8 +294,11 @@ function startTrail(ctx) {
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
    pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
    let forward=down('KeyW')-down('KeyS')+padY,side=down('KeyD')-down('KeyA')+padX;
-   if(exp?.frozen)forward=side=0;
-   const force=exp?.advance(dt,forward,side),layer=exp?.layer;
+   if(exp?.frozen||rides?.open)forward=side=0;
+   const ridden=rides?.step(dt,forward,side,heading,down('Space')-down('KeyC'),down('ShiftLeft'));
+   const ride=rides?.a.kind,mounted=!!ridden;
+   const force=ridden||exp?.advance(dt,forward,side),layer=exp?.layer;
+   if(mounted)exp.idle(dt);
    const aboard=layer==='boat',high=layer==='deck',climbing=layer==='climb';
    if(force){
      px=force.x;py=force.y;pz=force.z;dir=force.dir;
@@ -317,7 +328,7 @@ function startTrail(ctx) {
      dive=0;vy-=4.7*dt;py+=vy*dt;if(py<=h){py=h;vy=0;leap=false}
    }
    if(!force)py=Math.max(h,py);
-   gait+=((aboard?0:force?1:Math.min(1,mag))-gait)*(1-Math.exp(-dt*14));
+   gait+=((aboard||mounted?0:force?1:Math.min(1,mag))-gait)*(1-Math.exp(-dt*14));
    const swim=wet&&!leap, bob=gait*Math.sin(walk*2);
    hero.position.set(px,py+.001+.003*gait,pz);hero.rotation.y=dir;
    const torso=parts.suit;
@@ -355,33 +366,45 @@ function startTrail(ctx) {
         thigh.rotation.x=-.73-.43*step;knee.rotation.x=1.1
       }
    }
+   rides?.pose(true,dt);
    shadow.rotation.set(-Math.PI/2-Math.atan2(surface(px,pz+.05)-surface(px,pz-.05),.1),0,
      Math.atan2(surface(px+.05,pz)-surface(px-.05,pz),.1),'ZXY');
-   shadow.position.set(px,h+.008,pz);shadow.visible=!wet&&!aboard&&!climbing&&py-h<.22;
-   const sin=Math.sin(heading),cos=Math.cos(heading);
+   shadow.position.set(px,h+.008,pz);shadow.visible=!mounted&&!wet&&!aboard&&!climbing&&py-h<.22;
+   const aimHeading=heading+(mounted?rides.angle:0);
+   const sin=Math.sin(aimHeading),cos=Math.cos(aimHeading);
    dirVec.set(sin*Math.cos(pitch),-Math.sin(pitch),-cos*Math.cos(pitch));
-   look.set(px,py+(first?.252:.222),pz);
+   look.set(px,py+(mounted?ride==='fly'?.433:.074:first?.252:.222),pz);
    next.copy(look);
    if(!first&&!exp?.lens){
       const porch=high&&pz>2.14&&pz<2.74&&px> -4.44;
       const fireside=exp?.plan.s.built.fire&&Math.hypot(px+6.44,pz-4.31)<1.1;
-      const distance=camDist*(aboard?1.11:climbing?1.36:high?1.16:1);
+      const distance=camDist*(mounted?(ride==='fly'?(camera.aspect<.8?3.40:2.25):(camera.aspect<.8?2.86:1.90)):aboard?1.11:climbing?1.36:high?1.16:1);
       // Pull the camera forward before it crosses solid terrain or the tank wall.
       let limit=0;
       for(let n=1;n<=12;n++){
         const d=distance*n/12,x=px-dirVec.x*d,z=pz-dirVec.z*d;
         if(high&&x> -4.56&&x< -3.22&&z>2.69&&z<3.94&&
            (x< -4.4||x> -3.36||z>3.79||z<2.84&&Math.abs(x+3.865)>.15))break;
-        if(Math.abs(x)>17.96||Math.abs(z)>10.96||terrain(x,z)>look.y-dirVec.y*d+.065)break;
+        if(Math.abs(x)>17.96||Math.abs(z)>10.96||terrain(x,z)>look.y-dirVec.y*d+(mounted?.70*n/12:.065))break;
         limit=d
       }
-      next.addScaledVector(dirVec,-limit);next.y+=aboard?.68:porch?.54:fireside?.288:high?.15:.098;
+      next.addScaledVector(dirVec,-limit);next.y+=mounted?(ride==='fly'?.406:.32):aboard?.68:porch?.54:fireside?.288:high?.15:.098;
       next.y=Math.max(next.y,surface(next.x,next.z)+.045);
-      hero.visible=limit>.20
+      if(mounted){
+        // Lift the chase camera up steep banks, leaving the full wingspan visible.
+        next.copy(look).addScaledVector(dirVec,-distance);
+        next.y+=ride==='fly'?.56:.46;
+        for(let j=3;j<=10;j++){
+          const k=j/10,x=px+(next.x-px)*k,z=pz+(next.z-pz)*k;
+          const ground=terrain(clamp(x,-17.96,17.96),clamp(z,-10.96,10.96));
+          next.y=Math.max(next.y,look.y+(ground+.15-look.y)/k)
+        }
+      }
+      hero.visible=mounted||limit>.20
    }else hero.visible=false;
    transition=Math.min(transition,Math.max(0,1-(performance.now()-began)/1120));
    const ease=transition*transition*(3-2*transition);
-   target.copy(look).addScaledVector(dirVec,first?1:aboard?.064:.42);
+   target.copy(look).addScaledVector(dirVec,mounted?.075:first?1:aboard?.064:.42);
    camera.position.copy(next);camera.lookAt(target);
    if(ease>0){camera.position.lerp(startPos,ease);camera.quaternion.slerp(startQ,ease)}
    if(watching){
@@ -400,7 +423,7 @@ function startTrail(ctx) {
      }
    }
    if(exp?.tour)exp.overview(camera,target);
-   const fov=exp?.tour?(camera.aspect<.82?73:54):exp?.lens?52/exp.lens:(camera.aspect<.82?78:65)-ease*26;
+   const fov=mounted?(camera.aspect<.82?69:54):exp?.tour?(camera.aspect<.82?73:54):exp?.lens?52/exp.lens:(camera.aspect<.82?78:65)-ease*26;
    if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
    if(exp?.lens)exp.focus(nearest());
    under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
@@ -411,7 +434,13 @@ function startTrail(ctx) {
    if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
    $('down').hidden=!wet;
    $('jump').textContent=wet?label('上浮','Up'):label('跳跃','Jump');
-   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(exp?.tour?'营地全景':aboard?'独木舟':high?(pz<2.14?'绳桥':'树屋'):climbing?'攀爬':under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
+   if(forest){
+     const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=860;
+     const hint=mounted?(touch?'摇杆移动 · 滑动转向 · 点循香可领路':'WASD 移动 · F 交互 · V 镜头 · Shift 加速'+(ride==='fly'?' · 空格升 C 降':'')+' · X 落地'):
+       touch?'左侧摇杆移动 · 右侧滑动转向':'WASD 移动 · G 伙伴 · B 营地 · F 交互 · M 地图 · Z 望远镜';
+     if($('hint').textContent!==hint)$('hint').textContent=hint
+   }
+   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(ride==='ant'?'骑蚁':ride==='fly'?'蝶飞':exp?.tour?'营地全景':aboard?'独木舟':high?(pz<2.14?'绳桥':'树屋'):climbing?'攀爬':under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
  }
  function bind(){
    if(document.querySelector('#tr-enter'))return;

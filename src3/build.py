@@ -5,12 +5,12 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','林间手作 3.4').replace('V2.1.0 · 方舟栖境','3.4 · 林间手作')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','林间伙伴 3.5').replace('V2.1.0 · 方舟栖境','3.5 · 林间伙伴')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('trail.js')
- css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')
- model=read('art/desktop.js' if pc else 'art/mobile.js')
+ extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('companions.js')+read('ride-art.js')+read('ride-ui.js')+read('trail.js')
+ css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')+read('ride.css')
+ model=read('art/desktop.js' if pc else 'art/mobile.js')+read('art/fauna.js' if pc else 'art/fauna-lite.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
  if pc:
   js=js.replace('/* STORAGE */ TC()', 'desktopStorage()').replace('const Ls = null;', 'const Ls = window.arkDesktop || null; window.saveNow=()=>wr(true);').replace('window.arkDesktop && Te &&','Te &&').replace('var Wo = 30;', 'var Wo = 60;').replace('return t === "high" ? "mid" : t;', 'return t;').replace('return "low";\n              })(),','return Ic ? "low":"high";\n              })(),').replace('high: { pr: 1.5, shadow: 1024','high: { pr: 2, shadow: 2048').replace('Math.min($i.pr, 1.5)','Math.min($i.pr, 2)').replace('Si === "low" ? 1e6 : 2e6','Si === "low" ? 2e6 : Si==="high"?8.4e6:4e6').replace('powerPreference: "default"', 'powerPreference:"high-performance"').replace('In.setProperty("--xhs-top-inset", "48px")','In.setProperty("--xhs-top-inset", "0px")')
