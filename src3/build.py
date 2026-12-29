@@ -5,7 +5,7 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','河湾营地 3.3').replace('V2.1.0 · 方舟栖境','3.3 · 河湾营地')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','林间手作 3.4').replace('V2.1.0 · 方舟栖境','3.4 · 林间手作')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
  extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('trail.js')

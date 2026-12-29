@@ -6,7 +6,22 @@ function buildOutpost(ctx,plan,route){
  const timber=0x824126,bark=0x593326,cedar=0xbc6a38,plank=0xd79354,oak=0xe9ab65,
        straw=0xf2c979,dark=0x372421,iron=0x263e42,glass=0x163f4a,brass=0xe2a74d,cream=0xffe0a4,
        red=0xce4932,rope=0xce9c5b,pine=0x116868,mint=0x42b5a0;
- const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.81,flatShading:true});
+ // One four-quadrant atlas. Each part has its own local grain orientation.
+ const atlas=new T.TextureLoader().load("./assets/grove.webp");
+ atlas.anisotropy=lite?2:6;
+ const mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.74,map:atlas});
+ if(!lite){mat.bumpMap=atlas;mat.bumpScale=.018}
+ mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+     vec3 texel=texture2D(map,vMapUv).rgb;
+     float raw=dot(texel,vec3(.36,.54,.10));
+     bool wood=vMapUv.y>.5, rightSide=vMapUv.x>.5;
+     float center=wood?(rightSide?.37:.56):(rightSide?.78:.49);
+     float strength=wood?(rightSide?1.75:2.15):(rightSide?1.35:1.55);
+     vec3 tint=texel-vec3(raw);
+     diffuseColor.rgb*=clamp(1.+strength*(raw-center),.31,1.52)*(1.+tint*.32);
+   `)
+ };
  const glow=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
  const land=new T.Group(),canoe=new T.Group(),paddle=new T.Group(),fire=new T.Group();
  tank.add(land,canoe,fire);canoe.add(paddle);
@@ -16,10 +31,12 @@ function buildOutpost(ctx,plan,route){
  let seed=31337;
  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  function pack(){
-   const pos=[],rgb=[],ix=[];
-   return {pos,rgb,ix,finish(group,material){
+   const pos=[],rgb=[],ix=[],uv=[],normal=[];
+   return {pos,rgb,ix,uv,normal,finish(group,material){
      if(!ix.length)return;
-     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(ix);g.computeVertexNormals();
+     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(ix);
+     g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+     g.setAttribute('normal',new T.Float32BufferAttribute(normal,3));
      const m=new T.Mesh(g,material);m.receiveShadow=true;m.castShadow=!lite&&material===mat;group.add(m)
    }}
  }
@@ -28,9 +45,26 @@ function buildOutpost(ctx,plan,route){
    batch.finish(group,mat);lights.finish(group,glow);batch=pack();lights=pack()
  }
  function clean(group){while(group.children.length){const m=group.children[0];group.remove(m);m.geometry?.dispose()}}
- function face(c,a,b,d,e=null,k=1,shine=false){
-   const {pos,rgb,ix}=shine?lights:batch,n=pos.length/3,col=new T.Color(c);
-   for(const p of e?[a,b,d,e]:[a,b,d]){pos.push(...p);rgb.push(col.r*k,col.g*k,col.b*k)}
+ // Tile 0 ash, 1 bark, 2 leaf, 3 canvas. Inset UVs keep mipmaps inside each tile.
+ const delta=(a,b)=>new V(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ function face(c,a,b,d,e=null,k=1,shine=false,tile=-1,st=null,normals=null){
+   const {pos,rgb,ix,uv,normal}=shine?lights:batch,n=pos.length/3,col=new T.Color(c);
+   const ab=delta(b,a),ad=delta(e||d,a);
+   if(tile<0)tile=c===bark?1:[rope,cream,red,straw,brass,iron].includes(c)?3:0;
+   if(!st){
+     const w=ab.length(),h=ad.length(),seed=Math.abs(sin(a[0]*61+a[1]*27+a[2]*51));
+     const u=Math.min(1,Math.max(w,h)*(tile===3?2.5:1.12)+.06);
+     const v=Math.min(1,Math.min(w,h)*(tile===3?2.7:1.32)+.008);
+     const x=(1-u)*seed,y=(1-v)*(1-seed);
+     st=w>=h?[[x,y],[x+u,y],[x+u,y+v],[x,y+v]]:[[x,y],[x,y+v],[x+u,y+v],[x+u,y]];
+   }
+   const flat=ab.cross(ad).normalize();
+   for(const [j,p] of (e?[a,b,d,e]:[a,b,d]).entries()){
+     pos.push(...p);rgb.push(col.r*k,col.g*k,col.b*k);
+     uv.push((tile%2)*.5+.016+.468*st[j][0],(tile<2?.5:0)+.016+.468*st[j][1]);
+     const g=normals?normals[j]:flat;
+     normal.push(g.x,g.y,g.z);
+   }
    ix.push(n,n+1,n+2);if(e)ix.push(n,n+2,n+3)
  }
  // Rotate around z and then y.
@@ -40,29 +74,65 @@ function buildOutpost(ctx,plan,route){
      const a=(i&1?.5:-.5)*w,b=(i&2?.5:-.5)*h,q=(i&4?.5:-.5)*d,l=a*cos(rot)-b*sin(rot);
      p.push([x+l*cos(yaw)+q*sin(yaw),y+b*cos(rot)+a*sin(rot),z+q*cos(yaw)-l*sin(yaw)])
    }
-   for(const [a,b,j,k,v] of [[0,2,3,1,.95],[4,5,7,6,1],[0,4,6,2,.81],[5,1,3,7,.84],[2,6,7,3,1.09],[0,1,5,4,.55]])
-     face(c,p[a],p[b],p[j],p[k],v,on)
+   // Chamfer every exposed edge on joinery rather than rounding in screen space.
+   const cut=!on&&Math.max(w,h,d)>.10&&Math.min(w,h,d)>(lite?.035:.009)?Math.min(.010,Math.min(w,h,d)*.19):0;
+   const rings=cut?p.map((v,j)=>[0,1,2].map(axis=>{
+     const a=v.slice();
+     for(let u=0;u<3;u++)if(u!==axis){
+       const other=p[j^(1<<u)],f=cut/[w,h,d][u];
+       for(let k=0;k<3;k++)a[k]+=(other[k]-v[k])*f
+     }
+     return a
+   })):null;
+   for(const [a,b,j,k,v,ax] of [[0,2,3,1,.95,2],[4,5,7,6,1,2],[0,4,6,2,.81,0],[5,1,3,7,.84,0],[2,6,7,3,1.09,1],[0,1,5,4,.55,1]]){
+     const q=i=>cut?rings[i][ax]:p[i];
+     face(c,q(a),q(b),q(j),q(k),v,on)
+   }
+   if(!cut)return;
+   for(let i=0;i<8;i++){
+     const q=rings[i];
+     face(c,q[0],q[1],q[2],null,1.06);
+     for(let ax=0;ax<3;ax++)if(!(i&(1<<ax))){
+       const j=rings[i^(1<<ax)],a=(ax+1)%3,b=(ax+2)%3;
+       face(c,q[a],q[b],j[b],j[a],1.11)
+     }
+   }
  }
  function beam(c,a,b,r,t=r,n=lite?5:7,on=false){
    const u=new V(...b).sub(new V(...a)).normalize();
    const v=new V().crossVectors(u,Math.abs(u.y)>.94?new V(1,0,0):new V(0,1,0)).normalize();
    const w=new V().crossVectors(u,v);
-   let prev,next;
+   let prev,next,old;
+   if(r>.026)n=Math.max(n,lite?10:16);
+   const len=delta(a,b).length(),long=Math.min(.96,len*1.5+.03);
+   const base=Math.abs(sin(a[1]*31+a[0]*21))*(1-long);
+   const tile=c===bark||r>.15?1:c===rope||on||c===iron||c===brass?3:0;
    for(let j=0;j<=n;j++){
      const angle=2*pi*j/n,d=v.clone().multiplyScalar(cos(angle)).addScaledVector(w,sin(angle));
      const one=a.map((x,k)=>x+r*d.getComponent(k)),two=b.map((x,k)=>x+t*d.getComponent(k));
      if(j){
-       face(c,prev,one,two,next,.85+.15*cos(angle),on);
+       const f=base+long,v0=(j-1)/n,v1=j/n;
+       face(c,prev,one,two,next,.98,on,tile,[[base,v0],[base,v1],[f,v1],[f,v0]],[old,d,d,old]);
        if(!lite||r>.03){face(c,a,one,prev,null,.78,on);face(c,b,next,two,null,1.12,on)}
      }
-     prev=one;next=two
+     prev=one;next=two;old=d
    }
  }
  function wire(c,a,b,sag,r,n=10){
    const points=[a];
    for(let j=1;j<=n;j++){
      const u=j/n,d=a.map((x,k)=>x+(b[k]-x)*u-(k===1?4*sag*u*(1-u):0));
-     beam(c,points[j-1],d,r,r,5);points.push(d)
+     const prev=points[j-1];beam(c,prev,d,r,r,7);points.push(d);
+     if(c===rope&&r>.012&&!lite){
+       const axis=delta(d,prev).normalize(),x=new V(1,0,0),up=new V().crossVectors(axis,x);
+       let last;
+       for(let f=0;f<=8;f++){
+         const angle=(j-1+f/8)*pi*3;
+         const v=new V(...prev).lerp(new V(...d),f/8).addScaledVector(x,.91*r*cos(angle)).addScaledVector(up,.91*r*sin(angle)).toArray();
+         if(last)beam(straw,last,v,r*.21,r*.21,4);
+         last=v
+       }
+     }
    }
    return points
  }
@@ -86,15 +156,39 @@ function buildOutpost(ctx,plan,route){
      prev=p
    }
  }
+ // Folded leaves with a raised midrib, drooping tips and matching vein coordinates.
+ function leaf(base,tip,w,arch,fold,c,n,root=.03){
+   const axis=delta(tip,base),cross=new V(axis.z,0,-axis.x).normalize();
+   let prev;
+   for(let i=0;i<=n;i++){
+     const u=i/n,h=sin(u*pi),width=w*(root*(1-u)+.01+Math.pow(h,.71));
+     const mid=new V(...base).addScaledVector(axis,u);mid.y+=arch*h;
+     const row=[-1,0,1].map(k=>{
+       const q=mid.clone().addScaledVector(cross,width*k);
+       q.y-=Math.abs(k)*fold*h;return q.toArray()
+     });
+     if(prev)for(let k=0;k<2;k++){
+       const left=k*.5,right=left+.5,t=(i-1)/n;
+       face(c,prev[k],row[k],row[k+1],prev[k+1],(.74+.34*u)*(k?1:.92),false,2,[[t,left],[u,left],[u,right],[t,right]])
+     }
+     prev=row
+   }
+ }
  function leafy(x,y,z,size,pal,n){
    for(let i=0;i<n;i++){
-     const a=i*2.4,len=(.49+.63*random())*size,w=.18*len,u=.45*len*random();
-     const end=[x+len*cos(a),y+u-.25*len,z+len*sin(a)];
-     const high=[x+.41*len*cos(a),y+u+.12*len,z+.41*len*sin(a)],start=[x,y,z];
-     for(const side of [-1,1]){
-       const corner=[high[0]-w*side*sin(a),high[1]-w*.48,high[2]+w*side*cos(a)];
-       face(pal[i%pal.length],start,corner,end,high,side===1?1:.74)
-     }
+     const a=i*2.4,len=(.56+.59*random())*size,w=.21*len,u=.47*len*random();
+     leaf([x,y,z],[x+len*cos(a),y+u-.39*len,z+len*sin(a)],w,.29*len,w*.36,pal[i%pal.length],lite?4:7)
+   }
+ }
+ function trailing(x,y,z,length){
+   const count=Math.ceil(length/.088);
+   let a=[x,y,z];
+   for(let j=1;j<=count;j++){
+     const b=[x+.043*sin(j*.8),y-j*length/count,z+.052*cos(j*.82)];
+     beam(0x56672d,a,b,.007,.006,5);
+     const k=j%2?-1:1,t=.126*(1-.4*j/count);
+     leaf(b,[b[0]+k*t,b[1]-.1,b[2]-.073],.054,.046,.016,j%3?0x5c8d39:0xa6b749,lite?3:5,.18);
+     a=b
    }
  }
  function planter(x,y,z){
@@ -130,7 +224,7 @@ function buildOutpost(ctx,plan,route){
      beam(i%2?0x6b3b29:0x4d3223,[x+.2*cos(a),1.9,z+.2*sin(a)],[k,terrain(k,l)-.05,l],.108,.045);
      const b=[x+1.1*cos(a),4.68+random()*.65,z+.92*sin(a)];
      beam(bark,[x,4.16,z],b,.13,.047);
-     for(let j=0;j<(lite?2:4);j++){
+     for(let j=0;j<(lite?2:3);j++){
        const d=[b[0]+.45*cos(j*1.66),b[1]+random()*.24,b[2]+.45*sin(j*1.66)];
        beam(bark,b,d,.045,.017);
        leafy(...d,.68,[0x217259,0x468539,0x75a43c,0x3a854a],lite?8:13);
@@ -191,15 +285,15 @@ function buildOutpost(ctx,plan,route){
      beam(0xffd478,[cx,y+.826,z+side*.026],[cx,y+.826,z+side*.034],.105,.105,20,true);
      for(const a of [0,pi/2])box(bark,cx,y+.826,z+side*.04,.218,.014,.018,a);
    }
-   // Shingle rows, alternating lengths and tones, overhanging both gables.
-   const colors=s.roof?[0xbb4624,0xe77636,0xc4552c,0xea8744]:[0x0f565c,0x15747a,0x258981,0x135e6a];
+   // A continuous roof beneath overlapping scalloped leaf scales.
    for(const q of [-1,1]){
-     for(let i=0;i<7;i++){
-       const k=(i+.5)/7;
-       for(let j=0;j<10;j++){
-         const x=cx+q*.724*k,h=y+1.246-.637*k+.027*sin(pi*k);
-         box(colors[(i+j*3+(i%2))%4],x,h,2.642+j*.15,.164,.039,.146,-q*.71)
-       }
+     const c=s.roof?0xad4525:0x124a43;
+     face(c,[cx,y+1.22,2.56],[cx+q*.735,y+.58,2.56],[cx+q*.735,y+.58,4.08],[cx,y+1.22,4.08]);
+     const colors=s.roof?[0xb85029,0xce612c,0xbb5228,0xe0773b]:[0x17695a,0x208672,0x2b806b,0x337e58];
+     for(let i=0;i<6;i++)for(let j=0;j<9;j++){
+       const k=i/6,z=2.64+j*.17+.018*(i%2),l=.165+random()*.023;
+       const x=cx+q*.716*k,h=y+1.26-.634*k+.03*sin(pi*k);
+       leaf([x,h,z],[x+q*l,h-.88*l+.027,z+.02*sin(i+j)],.102,.024,.022,colors[Math.floor(random()*4)],lite?5:8,.78)
      }
      for(const z of [2.553,4.083]){
        box(timber,cx+q*.366,y+.939,z,.995,.092,.071,-q*.71);
@@ -212,6 +306,15 @@ function buildOutpost(ctx,plan,route){
    bunting([-4.57,y+.57,2.59],[-3.17,y+.57,2.59],.076,12);
    for(const x of [-4.17,-3.57])bulb(x,y+.48,2.735,.044);
    planter(-3.23,y,2.4);planter(-4.33,y,2.62);
+   // Ferns growing out of the frame and two strings of shelter ivy.
+   for(const [a,b,len] of [[-3.1,2.17,.87],[-3.3,2.17,.54],[-5.21,3.07,1.12],[-5.21,3.23,.65],[-4.37,2.14,.51],[-3.27,3.48,.46]]){
+     trailing(a,y+.07,b,len);leafy(a,y+.066,b,.174,[0x668639,0x869934,0x36703e],8)
+   }
+   for(const q of [-1,1]){
+     const x=cx+.256*q;
+     beam(brass,[x,y+.04,2.74],[x,y+.4,2.74],.009);
+     beam(brass,[x,y+.385,2.74],[cx+.128*q,y+.495,2.74],.009);
+   }
    // Walk-in room with bed, desk, stool, lamp, and folded blanket.
    box(timber,-4.215,y+.067,3.576,.305,.135,.47);
    box(cream,-4.215,y+.15,3.576,.31,.062,.472);
@@ -322,6 +425,13 @@ function buildOutpost(ctx,plan,route){
    }
    for(const z of [-.31,0,.33])box(cedar,0,.062,z,z===0?.312:.213,.028,.095);
    box(0x985836,0,.123,-.302,.144,.101,.146);
+   for(let k=0;k<4;k++){
+     const r=.018+k*.011;
+     for(let i=0;i<18;i++){
+       const f=pi*i/9,a=pi*(i+1)/9;
+       beam(rope,[r*cos(f),.086,-.178+r*sin(f)],[r*cos(a),.086,-.178+r*sin(a)],.005,.005,5)
+     }
+   }
    for(const q of [-1,1])box(cream,q*.046,.126,-.302,.017,.106,.15);
    post(0,.16,.494,.118,.012);bulb(0,.31,.494,.028);
    finish(canoe);
@@ -350,11 +460,21 @@ function buildOutpost(ctx,plan,route){
    glow.color.setHex(s.lamp?0xffffff:0x543a30);
  }
  makeBoat();
- for(let i=0;i<11;i++){
-   const a=i*2.399;
-   beam(i%3?0xff8c22:0xffdb50,[.082*cos(a),0,.079*sin(a)],[.027*cos(a),.16+.17*random(),.036*sin(a)],.06,.002,6,true)
+ for(let i=0;i<13;i++){
+   const a=i*2.399,r=.113*(1-i/15),h=.18+.133*random(),x=r*cos(a),z=r*sin(a);
+   let last=[x,0,z],rad=.036;
+   for(let k=1;k<=6;k++){
+     const f=k/6,next=[x*(1-f)+.046*f*sin(a+4*f),f*h,z*(1-f)+.027*f*cos(a+6*f)];
+     const w=(.049+.016*sin(f*5))*(1-f)+.001;
+     beam(k<2?0xf75a19:k<4?0xff9922:0xffdf71,last,next,rad,w,7,true);
+     last=next;rad=w
+   }
  }
  finish(fire);fire.position.set(-6.44,terrain(-6.44,4.31)+.04,4.31);
+ const sparks=new T.BufferGeometry(),sp=new T.BufferAttribute(new Float32Array(54),3);
+ sparks.setAttribute('position',sp);
+ const embers=new T.Points(sparks,new T.PointsMaterial({color:0xffbc50,size:.012,transparent:true,opacity:.87,depthWrite:false}));
+ embers.frustumCulled=false;fire.add(embers);
  rebuild();
  function animate(t,aboard,phase,rowing){
    const {at,side}=route.state,b=s.built;
@@ -374,6 +494,13 @@ function buildOutpost(ctx,plan,route){
      paddle.rotation.set(aboard?.41*sin(phase+.76)*rowing:pi/2,0,aboard?.39+.17*cos(phase)*rowing:0);
    }
    fire.visible=!!(b.fire&&s.lamp);fire.scale.y=.91+.12*sin(t*14)+.043*sin(t*31);
+   if(fire.visible){
+     fire.rotation.y=.18*sin(t*11)+.19*cos(t*6);
+     for(let j=0;j<sp.count;j++){
+       const u=(t*.68+j*.618)%1;sp.setXYZ(j,.083*sin(3*j+u*4)+u*u*.17,.092+u*.44,.104*cos(2*j+2*u))
+     }
+     sp.needsUpdate=true
+   }
    campLight.intensity=fire.visible?.48+.08*sin(t*9):0;
    lamp.intensity=b.house&&s.lamp?.32+.32*(1-env.daylight):0;
  }

@@ -25,7 +25,7 @@ for low in (False,True):
   a.data.materials.append(mats[c]); groups.setdefault(group,[]).append(a)
   return a
  def oval(x,y,z,w,d,h,c,name='Contour',rot=0,big=False):
-  n=(14 if low else 24) if big else (7 if low else 12)
+  n=(18 if low else 32) if big else (8 if low else 14)
   b.ops.mesh.primitive_uv_sphere_add(segments=n,ring_count=n//2+1,location=(x,y,z))
   a=finish(b.context.object,c,name);a.scale=(w,d,h);a.rotation_euler.y=rot
   for p in a.data.polygons:p.use_smooth=True
@@ -47,7 +47,7 @@ for low in (False,True):
   return a
  def loft(rows,c,name,wave=0):
   # Rings follow the body's silhouette. Varying the brim height curls up both sides.
-  n=14 if low else 32; pts=[]; faces=[]
+  n=22 if low else 48; pts=[]; faces=[]
   for j,(z,w,d,y) in enumerate(rows):
    for k in range(n):
     an=math.tau*k/n
@@ -75,6 +75,10 @@ for low in (False,True):
  box(0,-.134,.532,.136,.049,.015,steel)
  for y,r,c in [(-.159,.037,brown),(-.168,.033,steel),(-.18,.028,ink),(-.189,.019,teal)]:
   rod((0,y+.012,.492),(0,y-.003,.492),r,c)
+ # Tailored jacket, lapels and contrast buttons.
+ for q in (-1,1):
+  for j in range(3):oval(.018*q,-.096,.465+j*.039,.007,.005,.007,brass,'Jacket snap')
+  rod((.047*q,-.109,.564),(.094*q,-.072,.602),.008,cream,.004,'Collar piping')
  # Canvas pack with a rolled blanket, climbing rope, metal flask and mountain badge
  box(0,.111,.485,.237,.125,.263,brown,.036,'Leather back plate')
  box(0,.14,.489,.232,.132,.238,pine,.036,'Canvas pack')
@@ -104,6 +108,20 @@ for low in (False,True):
  oval(0,0,.617,.134,.115,.054,scarf,'Scarf')
  oval(0,-.008,.642,.122,.108,.036,coral)
  oval(-.088,-.096,.594,.031,.021,.068,scarf,'Knot',.4)
+ for sign in (-1,1):
+  # Brass keepers with doubled stitching, lash points and little pack straps.
+  x=.079*sign
+  for d in (-1,1):
+   box(x,.225,.497+d*.015,.035,.009,.005,brass,.002,'Pack buckle')
+   box(x+d*.015,.225,.497,.005,.009,.03,brass,.002,'Pack buckle')
+  for j in range(5 if low else 9):
+   rod((x,.225,.518+j*.007),(x,.225,.522+j*.007),.0017,honey,name='Flax stitch')
+  if not low:
+   for v in range(2):
+    for j in range(16):
+     a=math.tau*j/16
+     def ring(d):return (sign*(.114+.012*v),.155+.044*math.sin(d),.613+.044*math.cos(d))
+     rod(ring(a),ring(a+.4),.0031,tan,name='Bedroll cord')
  joint('helmet',(0,0,.646),'suit')
  oval(0,.016,.789,.157,.144,.166,hair,'Hair',big=True)
  oval(0,-.031,.775,.144,.139,.147,skin,'Face',big=True)
@@ -132,6 +150,16 @@ for low in (False,True):
  rod((0,-.185,.892),(0,-.19,.892),.021,'ffffd3')
  oval(.147,.074,.929,.023,.009,.066,pine,'Feather',.35)
  oval(.163,.055,.925,.015,.009,.052,coral,'Feather',.66)
+ # The sewn edge follows the brim curl at both LODs.
+ for z,w,h,c in [(.867,.167,.159,'a26837'),(.884,.165,.158,'cb9658')]:
+  loft([(z,w,h,0),(z+.004,w,h,0)],c,'Bound leather band')
+ if not low:
+  for j in range(40):
+   a=math.tau*j/40
+   def brim(d):return (.211*math.cos(d),.205*math.sin(d)-.006,.852+.016*math.cos(2*d))
+   rod(brim(a),brim(a+.085),.0023,cream,name='Stitched rim')
+  for i in range(8):
+   oval(-.116+i*.033,.11-.021*abs(i-3.5),.728+.011*math.sin(i),.031,.041,.042,hair,'Curl',-.48)
  for i in (-1,1):
   x=.066*i; s=str(i)
   joint('leg'+s,(x,0,.366),'suit')

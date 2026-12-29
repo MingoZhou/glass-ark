@@ -30427,7 +30427,7 @@ var tg,
               po = {
                 high: { pr: 1.5, shadow: 1024, shadows: !0, grass: 1, scatter: 1, bloom: !0, dof: !1 },
                 mid: { pr: 1.25, shadow: 1024, shadows: !0, grass: 0.55, scatter: 0.65, bloom: !0, dof: !1 },
-                low: { pr: 0.9, shadow: 512, shadows: !1, grass: 0.22, scatter: 0.3, bloom: !1, dof: !1 },
+                low: { pr: 1, shadow: 512, shadows: !1, grass: 0.22, scatter: 0.3, bloom: !1, dof: !1 },
               };
             let Si = (() => {
                 try {
@@ -30766,7 +30766,7 @@ const de = ie("#art21"),
               }));
             try {
               if (!window.WebGL2RenderingContext) throw Error("WebGL 2 unavailable");
-              mo = new P.WebGLRenderer({ canvas: ni, antialias: Si !== "low", powerPreference: "default" });
+              mo = new P.WebGLRenderer({ canvas: ni, antialias: Si !== "low" || !Ic, powerPreference: "default" });
             } catch (t) {
               Vl("当前设备无法启动 WebGL 2。可返回首页浏览生态缸、管理存档，或更新小红书和系统后重试。");
               return;

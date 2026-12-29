@@ -4,6 +4,18 @@ function startTrail(ctx) {
  const wildlife=fieldAnimals(ctx),V=T.Vector3,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const hero=new T.Group(),parts={};
  const suitMaterial=new T.MeshStandardMaterial({roughness:.73,metalness:.035,vertexColors:true});
+ // Micro-weave in bind space stays fixed to the fabric while limbs move.
+ suitMaterial.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec3 stitchPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\n stitchPos=position;');
+   shader.fragmentShader='varying vec3 stitchPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec2 coords=vec2(stitchPos.x+stitchPos.z*.86,stitchPos.y-stitchPos.z*.54)*820.;
+     float atten=1.-smoothstep(.44,2.9,length(fwidth(coords)));
+     float weave=.054*cos(coords.x)*sin(coords.y)+.036*sin(coords.y*1.6);
+     diffuseColor.rgb*=1.+atten*weave;
+   `)
+ };
  for(const [name,[joint,verts,index,colors]] of Object.entries(window.RangerMesh)){
     const geo=new T.BufferGeometry(),rgb=[],tint=new T.Color();
     for(let k=0;k<colors.length;k+=2){
