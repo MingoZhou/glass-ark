@@ -5,11 +5,11 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','入缸探险 3.1').replace('V2.1.0 · 方舟栖境','3.1 · 入缸探险')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','河流生态 3.2').replace('V2.1.0 · 方舟栖境','3.2 · 河流生态')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('swimming.js')+read('wildlife.js')+read('trail.js')
- css=read('base.css')+read('trail.css')
+ extras=read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('trail.js')
+ css=read('base.css')+read('trail.css')+read('river.css')
  model=read('art/desktop.js' if pc else 'art/mobile.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
  if pc:

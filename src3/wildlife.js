@@ -1,6 +1,6 @@
 // Field encounters are attached to the tank. One indexed surface per moving part.
 // All positions are tank space. An isolated PRNG keeps population spawns deterministic.
-function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim}) {
+function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim,ledger,riverReport}) {
  const items=[], forest=mode==='jungle', desert=mode==='desert', lite=window.RangerMesh.helmet[1].length<6500;
  if(!forest&&!desert)return {items,tick(){}};
  let seed=1234567, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -86,7 +86,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    m.scale.set(w,d,1);m.rotation.x=-Math.PI/2;m.position.y=.012;parent.add(m)
  }
  const frogLegs=[];
- let frog,throat,school=[],river,bridge,glints,gecko,tails=[],limbs=[],frogHome,geckoHome;
+ let frog,throat,ecosystem,river,bridge,glints,gecko,tails=[],limbs=[],frogHome,geckoHome;
  if(forest){
    river=new T.SplineCurve(path);
    // A fallen log spans a shallow reach. The same endpoints define the walking surface.
@@ -162,13 +162,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    const g=shape();g.oval(0x81dbea,0,0,0,.102,.072,.116);throat=g.mesh(frog);throat.position.set(.22,.158,0);
    shadow(frog,.35,.19);
    note(frog,'蓝色箭毒蛙','留意下颌的起伏。喷淋时，它会沿着河岸跳动。')
-   const size=lite?10:21;
-   const spawn=tetraModel(T,lite,shape);
-   for(let j=0;j<size;j++){
-      const m=spawn();tank.add(m);
-      m.scale.setScalar(.81+rand()*.21);school.push(m);
-      note(m,'霓虹灯鱼','看它转弯时闪动的蓝色侧带。打开水泵，鱼群会加快巡游。')
-   }
+   ecosystem=riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledger,items,level,width,rand,report:riverReport});
    const p=new T.BufferGeometry();p.setAttribute('position',new T.BufferAttribute(new Float32Array(3*(lite?54:124)),3));
    const dot=document.createElement('canvas');dot.width=dot.height=32;
    const g2=dot.getContext('2d'),halo=g2.createRadialGradient(16,16,0,16,16,16);
@@ -219,8 +213,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
       leg.rotation.z=-.25*hop; leg.rotation.x=side*.16*hop;
     }
     throat.scale.y=1+.22*sin(5*time)+rain*.19;
-    swimClock+=delta*(.64+.36*v);
-    swimSchool(school,river,swim,water,swimClock,observer);
+    ecosystem.draw(delta,observer);
     const a=glints.geometry.attributes.position;
     for(let j=0;j<a.count;j++){
       const u=(j*.618+flowClock)%1,d=river.getPointAt(u);
@@ -237,6 +230,6 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
     tails.forEach((m,i)=>m.rotation.y=.098*sin(time*1.95-i*.5)+.045)
    }
  }
- let flowClock=0,swimClock=0;
- return {items,tick,bridge}
+ let flowClock=0;
+ return {items,tick,bridge,ecosystem}
 }

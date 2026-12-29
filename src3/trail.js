@@ -49,6 +49,7 @@ function startTrail(ctx) {
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
  let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
+ const followEye=new V();
  const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
  const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
  function surface(x,z){
@@ -109,7 +110,7 @@ function startTrail(ctx) {
  function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
    active=false;ui.hidden=true;document.body.classList.remove('walking30');
-   clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
    ctx.save()
  }
@@ -118,7 +119,8 @@ function startTrail(ctx) {
    let dist=3.4,subject=null;
    function check(x,y,z,name,tip){
     const d=Math.hypot(px-x,py+.16-y,pz-z),front=(x-px)*Math.sin(heading)-(z-pz)*Math.cos(heading);
-    if(d<dist&&front>-.14){subject={name,tip};dist=d}
+    const egg=name==='霓虹灯鱼卵'&&d<1.1&&front>.38;
+    if((egg||d<dist)&&front>-.14&&subject?.name!=='霓虹灯鱼卵'){subject={name,tip};dist=d}
    }
    for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
    if(subject)return subject;
@@ -129,7 +131,7 @@ function startTrail(ctx) {
    return subject
  }
  function scan(){
-   const a=nearest();
+   const a=watching?wildlife.ecosystem.watch()?.item:nearest();
    if(!a)return say(label('往前走近一些，面向一只动物再试。','Move closer and face an animal.'));
    let suffix='';
    if(!diary.seen.includes(a.name)){
@@ -145,15 +147,38 @@ function startTrail(ctx) {
  }
  $('snap').onclick=photo;$('scan').onclick=scan;$('view').onclick=toggle;$('leave').onclick=leave;
  $('jump').onclick=jump;$('down').onclick=lower;
- if(forest)$('river').onclick=()=>{
-   const x=-4.56,z=1.02,w=water(x,z);
-   if(w-terrain(x,z)<.45||!can(x,z))return say(label('河道被挡住了，请从岸边下水。','Access blocked. Enter from the bank.'));
-   clear();px=x;pz=z;py=Math.max(terrain(x,z)+.025,w-.58);
-   heading=-1.52;dir=Math.PI-heading;pitch=.045;vy=0;leap=false;wet=true;transition=0;
+ let watching=false,followStart=false;
+ function stopWatch(){watching=false;ui.classList.remove('watching')}
+ function follow(){
+   if(!wildlife.ecosystem.watch())return false;
+   clear();watching=followStart=true;transition=0;
+   ui.classList.add('watching');$('memo').textContent='';notice=0;
+   return true;
+ }
+ function visitRiver(p){
+   stopWatch();
+   if(!p||!can(p.x,p.z)||water(p.x,p.z)-terrain(p.x,p.z)<.45)return false;
+   const w=water(p.x,p.z);
+   clear();px=p.x;pz=p.z;py=Math.max(terrain(px,pz)+.025,p.y-.252);
+   heading=p.heading;dir=Math.PI-heading;pitch=p.pitch;vy=0;leap=false;wet=true;transition=0;
    dive=w-py-.19;if(!first)toggle();
-   say(label('霓虹灯鱼 · 靠近后点「观察」，回起点可上岸','Neon tetras · Observe up close. Reset returns to shore.'),4);
- };
- $('home').onclick=()=>{if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
+   say(p.nest?label('下游卵床 · 靠近金色鱼卵，点「观察」','Nursery · Observe the golden eggs.'):
+      label('点「河流手记」投水蚤，或去看卵床','Open River life to feed the fish or visit the nursery.'),4);
+   return true
+ }
+ const book=forest?riverPanel(ui,wildlife.ecosystem,ctx,p=>visitRiver({...p,nest:true}),clear,label,follow):null;
+ if(forest){
+   ui.classList.add('river-mode');
+   ui.insertAdjacentHTML('beforeend','<button id="tr-unwatch"></button>');
+   $('unwatch').onclick=stopWatch;
+   $('river').onclick=()=>{
+     const x=-3.95,z=.79;
+     if(!visitRiver({x,z,y:water(x,z)-.34,heading:-1.53,pitch:.07}))
+       say(label('河道被挡住了，请从岸边下水。','Access blocked. Enter from the bank.'));
+     else book.close();
+   };
+ }
+ $('home').onclick=()=>{stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -182,8 +207,16 @@ function startTrail(ctx) {
  listen(window,'keydown',e=>{
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
+  if(book?.open){
+    if(e.key==='Escape'){book.close();e.preventDefault()}
+    e.stopImmediatePropagation();return
+  }
+  if(watching&&['Escape','KeyV','KeyW','KeyA','KeyS','KeyD','Space','KeyC'].includes(e.code)){
+    e.preventDefault();e.stopImmediatePropagation();stopWatch();return
+  }
+  if((e.code==='Space'||e.code==='Enter')&&e.target===document.querySelector('#rv-open'))return;
   e.stopImmediatePropagation();e.preventDefault();keys.add(e.code);
-  if(!e.repeat){const act={Escape:leave,KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
+  if(!e.repeat){const act={Escape:leave,KeyR:()=>{if(book)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
  },true);
  listen(window,'keyup',e=>{if(active){keys.delete(e.code);e.stopImmediatePropagation()}},true);
  const down=k=>keys.has(k)?1:0;
@@ -194,8 +227,9 @@ function startTrail(ctx) {
    px=x;pz=z
  }
  function update(dt,sim){
-   wildlife.tick(sim,active?hero.position:null);
+   wildlife.tick(sim,active&&!watching?hero.position:null);
    if(!active)return;
+   book?.refresh();
    dt=Math.min(.055,dt);time+=dt;
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
    pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
@@ -270,12 +304,27 @@ function startTrail(ctx) {
    target.copy(look).addScaledVector(dirVec,first?1:.42);
    camera.position.copy(next);camera.lookAt(target);
    if(ease>0){camera.position.lerp(startPos,ease);camera.quaternion.slerp(startQ,ease)}
+   if(watching){
+     const shot=wildlife.ecosystem.watch();
+     if(!shot)stopWatch();
+     else {
+       const mobile=camera.aspect<.8;
+       const x=shot.target.x,z=shot.target.z,zoom=mobile?1.46:1;
+       next.set(x+(shot.x-x)*zoom,shot.y,z+(shot.z-z)*zoom);
+       if(water(next.x,next.z)<next.y+.06||terrain(next.x,next.z)>next.y-.1)next.set(shot.x,shot.y,shot.z);
+       followEye.lerp(next,followStart?1:1-Math.exp(-dt*6));followStart=false;
+       if(water(followEye.x,followEye.z)<followEye.y+.045||terrain(followEye.x,followEye.z)>followEye.y-.08)followEye.copy(next);
+       camera.position.copy(followEye);camera.lookAt(shot.target);
+       hero.visible=shadow.visible=false;
+       $('unwatch').textContent=label('金眼短鲷 · '+shot.state+'　结束追踪 ×','Cichlid · End tracking ×');
+     }
+   }
    const fov=(camera.aspect<.82?78:65)-ease*26;
    if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
    under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
    groundFog.density=.026*(1-ease);if(under){pondFog.density=sea?.102:.23;scene.fog=pondFog}else scene.fog=groundFog;
    ambient.intensity=under?1.06:.44+env.daylight*.3;
-   torch.position.copy(next);torch.position.y+=.26;
+   torch.position.copy(camera.position);torch.position.y+=.26;
    torch.intensity=flash?1.65:env.daylight<.34?.28:.14;
    if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
    $('down').hidden=!wet;

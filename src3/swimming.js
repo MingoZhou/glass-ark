@@ -78,10 +78,11 @@ function larvaSection(u,scale,out){
 }
 
 // Build a shared, UV-mapped tetra. The skin is continuous from tail stock to lip.
-function tetraModel(T,lite,shape){
+function tetraModel(T,lite,shape,hunter=false){
  const group=new T.Group();
  const profile=[[-.207,.021,.011],[-.164,.026,.016],[-.114,.044,.028],[-.042,.066,.044],
                 [.033,.073,.049],[.108,.062,.043],[.153,.05,.035],[.212,.019,.013],[.227,.005,.003]];
+ if(hunter)for(const p of profile){p[1]*=1.19;p[2]*=1.15}
  const curve=new T.CatmullRomCurve3(profile.map(v=>new T.Vector3(...v)),false,'catmullrom',.48);
  const pos=[],uv=[],index=[],n=lite?20:40,m=lite?16:32;
  for(let i=0;i<=n;i++){
@@ -124,14 +125,29 @@ function tetraModel(T,lite,shape){
    paint.strokeStyle='#08454899';paint.lineWidth=.007;paint.beginPath();
    paint.moveTo(.695,.34);paint.quadraticCurveTo(.63,.217,.76,.115);paint.stroke();paint.restore();
  }
+ if(hunter){
+   const warm=paint.createLinearGradient(0,0,0,1);
+   for(const [k,c] of [[0,'#fff4ce'],[.14,'#ffc948'],[.26,'#fa8620'],[.37,'#116869'],[.5,'#093a49']]){
+     warm.addColorStop(k,c);if(k<.5)warm.addColorStop(1-k,c)
+   }
+   paint.fillStyle=warm;paint.fillRect(0,0,1,1);
+   for(const side of [0,1]){
+     paint.save();if(side){paint.translate(0,1);paint.scale(1,-1)}
+     function spot(x,y,w,h,c){paint.fillStyle=c;paint.beginPath();paint.ellipse(x,y,w,h,-.25,0,6.29);paint.fill()}
+     for(let n=0;n<6;n++)spot(.13+n*.128,.38,.036,.16,'#0125309e');
+     spot(.49,.275,.079,.089,'#f7db58');spot(.49,.275,.066,.078,'#092439');
+     for(let j=0;j<6;j++)for(let i=0;i<14;i++)spot(.12+(i+.5*(j%2))*.054,.14+j*.047,.009,.013,(j+i)%3?'#87f4de':'#147b8d');
+     spot(.77,.283,.028,.16,'#17282e');paint.restore();
+   }
+ }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.28,metalness:.17,side:T.DoubleSide}));
  group.add(body);
  const details=shape();
  for(const s of [-1,1]){
-   details.oval(0xffdb6d,.151,.013,s*.033,.022,.022,.009,0,false);
-   details.oval(0x08131d,.153,.013,s*.039,.016,.016,.008,0,false);
-   details.oval(0xebffff,.159,.02,s*.046,.004,.004,.002,0,false);
+   details.oval(0xffdb6d,.151,.013,s*(hunter?.038:.033),.022,.022,.009,0,false);
+   details.oval(0x08131d,.153,.013,s*(hunter?.044:.039),.016,.016,.008,0,false);
+   details.oval(0xebffff,.159,.02,s*(hunter?.051:.046),.004,.004,.002,0,false);
    details.tendon(0x4d3831,.0018,[[.226,.001,0],[.213,0,.014*s],[.193,-.004,.022*s]]);
  }
  details.mesh(group);
@@ -144,12 +160,17 @@ function tetraModel(T,lite,shape){
      if(i)faces.push(k,k+i,k+i+1);
    });
  }
- fan([.035,.058,0],[[-.008,.107,0],[-.043,.1,0],[-.068,.082,0],[-.082,.048,0]],0x72bcb1);
+ if(hunter){
+   for(let i=0;i<11;i++){
+     const x=.104-i*.022,h=.088+.014*Math.sin(.25*i);
+     fan([x,.047,0],[[x-.026,h,0],[x-.041,h-.02,0],[x-.062,.047,0]],i%2?0xf8b524:0xff832d)
+   }
+ }else fan([.035,.058,0],[[-.008,.107,0],[-.043,.1,0],[-.068,.082,0],[-.082,.048,0]],0x72bcb1);
  fan([-.04,-.049,0],[[-.097,-.089,0],[-.126,-.067,0],[-.16,-.024,0]],0xf6864b);
  for(const s of [-1,1]){
    fan([.102,-.013,.034*s],[[.041,-.018,.078*s],[.033,-.039,.072*s],[.062,-.049,.055*s]],0xc5e3cb);
    fan([-.168,.003,0],[[-.206,.024*s,0],[-.264,.075*s,0],[-.313,.085*s,0],
-       [-.299,.058*s,0],[-.28,.032*s,0],[-.251,.006*s,0],[-.248,0,0]],0xf6875b);
+       [-.299,.058*s,0],[-.28,.032*s,0],[-.251,.006*s,0],[-.248,0,0]],hunter?0xf7b03d:0xf6875b);
  }
  const fins=new T.BufferGeometry();
  fins.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
@@ -174,36 +195,4 @@ function tetraModel(T,lite,shape){
    };
    return fish;
  };
-}
-
-// Stagger fish around long, narrow circuits with rounded turns. Compute the
-// tangent of the actual circuit and use the same clearance for each pose.
-function swimSchool(school,river,swim,water,clock,observer){
- const sin=Math.sin,cos=Math.cos;
- for(let i=0;i<school.length;i++){
-   const fish=school[i],band=i%3,slot=Math.floor(i/3),count=Math.ceil((school.length-band)/3);
-   const a=slot*2*Math.PI/count+clock*(.37+.025*band)+band*1.17;
-   const base=[.256,.523,.713][band],u=base+.055*sin(a);
-   const q=river.getPointAt(u),t=river.getTangentAt(u),lateral=.44*cos(a);
-   const angle=Math.atan2(t.y,t.x)+Math.atan2(-.44*sin(a),river.getLength()*.055*cos(a));
-   const dx=cos(angle),dz=sin(angle);
-   const scale=fish.scale.x;
-   let placed=false;
-   for(const lane of [lateral,lateral*.68,lateral*.3,0,-.22,.22]){
-     const x=q.x-t.y*lane,z=q.y+t.x*lane;
-     if(!swim.capsule(x,z,dx,dz,scale))continue;
-     let y=water(x,z)-.32-.085*sin(i*1.79+clock*1.7);
-     if(observer){
-       const dist=Math.hypot(observer.x-x,observer.z-z);
-       if(dist<.72&&Math.abs(observer.y+.13-y)<.32)y-=.35*(1-dist/.72);
-     }
-     y=swim.fit(y);
-     fish.position.set(x,y,z);
-     fish.rotation.y=-angle;
-     placed=true;break;
-   }
-   // Dried or blocked channel: don't put a fish on land.
-   fish.visible=placed;
-   if(placed)fish.flex(clock*11+i*2.33);
- }
 }

@@ -29598,7 +29598,7 @@ var tg,
               "造浪泵关闭：水流停了，溶氧会慢慢下降": "Wave pump off: the current has stopped and oxygen will slowly fall",
               "水泵开启：瀑布和溪流恢复，雨林和溪沼更湿润，藻类减少。每天约 −5 孢子":
                 "Water pump on: the waterfall and stream run again, rainforest and marsh get wetter, algae drop. About −5 spores a day",
-              "水泵关闭：溪流断流，雨林会慢慢变干": "Water pump off: the stream stops and the rainforest will slowly dry out",
+              "水泵关闭，雨林河流转为缓流，湿度会逐渐降低": "Pump off. The rainforest stream slows and humidity will drop.",
               "导演模式开启：镜头会自动追踪捕猎、羽化和孵化": "Director mode on: the camera follows hunts, emergences and hatchings",
               '<div class="item" style="cursor:default"><i style="background:var(--water)"></i><b>定点补淡水</b><small>在水面按住拖动 · 盐度 {0}‰</small></div><button class="item" id="globalRain"><i style="background:#b9dde4"></i><b>全缸补淡水 10 秒</b><small>约把盐度降低 0.9‰</small></button>':
                 '<div class="item" style="cursor:default"><i style="background:var(--water)"></i><b>Fresh water here</b><small>Hold and drag on the water · salinity {0}‰</small></div><button class="item" id="globalRain"><i style="background:#b9dde4"></i><b>Fresh water everywhere, 10 s</b><small>Lowers salinity about 0.9‰</small></button>',
@@ -45954,7 +45954,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                         : b(__ || (__ = M(["造浪泵关闭：水流停了，溶氧会慢慢下降"])))
                       : N.pump
                         ? b(S_ || (S_ = M(["水泵开启：瀑布和溪流恢复，雨林和溪沼更湿润，藻类减少。每天约 −5 孢子"])))
-                        : b(T_ || (T_ = M(["水泵关闭：溪流断流，雨林会慢慢变干"]))),
+                        : b(T_ || (T_ = M(["水泵关闭，雨林河流转为缓流，湿度会逐渐降低"]))),
                   ));
               }),
               ie("#dirBtn").addEventListener("click", () => {
@@ -47947,7 +47947,13 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                       for (let de of j.diary || []) D(de);
                     }
                   } else if (g === 3) {
-                    if(An.field&&Array.isArray(An.field.seen)){
+                    if(Yt==='jungle'&&An.river32){
+  const r=An.river32;
+  z("雨林河谷 · 河流手记");
+  D("水蚤被吃 "+r.grazed+" 只 · 短鲷猎鱼 "+r.hunts+" 次 · 孵化 "+r.born+" 尾 · 长成 "+r.grown+" 尾");
+  for(const entry of r.log)D(entry);
+}
+if(An.field&&Array.isArray(An.field.seen)){
   z("入缸探险 · 实地见闻");
   D(An.field.seen.length?An.field.seen.join(" · "):"进入缸内，靠近居民点「观察」。");
   if(An.field.camp)D("营地已保存，下次探险会从帐篷旁出发。")
@@ -50705,6 +50711,12 @@ const journey = startTrail({
  terrain:Qe, water:swimWater, swim:pondSpace,
  obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
  save:()=>wr(true), cameraShot:()=>$d(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear()},
+ riverReport:(kind,msg,count,point)=>{
+   if(kind==='hunt')zn.hunts+=count;
+   else if(count>0)zn.hatched+=count;
+   Zn(kind,msg,point?{x:point.x,z:point.z}:null,kind==='hunt'||count?2:1);
+ },
+ riverSpeed:wd, riverPump:()=>{N.pump=!N.pump;El()},
  getQuality:()=>Si, view:le, lang:Yr, defer:Zt
 });
             const Ls = null;

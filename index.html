@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>养一缸世界 · 入缸探险 3.1</title>
+<title>养一缸世界 · 河流生态 3.2</title>
 
 
 
@@ -1399,6 +1399,64 @@ body.walking30 #app>:not(canvas),body.walking30 #reef,body.walking30 #moreTools,
  .trpill,.tract{max-width:75vw}
  #tr-memo{top:calc(58px + var(--xhs-top-inset,0px))}
 }
+#river32{position:absolute;top:calc(93px + var(--xhs-top-inset,0px));left:20px;pointer-events:auto;color:#fdf8db;font:14px/1.45 "Noto Sans SC",sans-serif}
+#river32 *{box-sizing:border-box}
+#river32 button{line-height:1.2;min-height:40px;padding:0 12px;border:1px solid #e0f9d333;border-radius:15px;box-shadow:none;display:inline-flex;justify-content:center;align-items:center;gap:7px}
+#river32 button:disabled{cursor:default;opacity:.58}
+#river32 svg{color:#7ce3ce}
+#river32 #rv-open{background:#092e2be8;border-radius:20px;min-height:42px;box-shadow:0 4px 18px #082c3133}
+#rv-badge:not(:empty){color:#162e27;background:#fbd28e;font-size:11px;border-radius:10px;padding:3px 6px}
+#rv-sheet{width:min(337px,calc(100vw - 26px));display:flex;flex-direction:column;max-height:calc(100dvh - 214px - var(--xhs-top-inset,0px) - var(--safe-area-inset-bottom,0px));border-radius:22px;overflow:hidden;background:linear-gradient(158deg,#0f4040fa,#0c2824f5);border:1px solid #dafff238;box-shadow:0 14px 48px #00191555;backdrop-filter:blur(14px)}
+#river32 header{display:flex;align-items:center;gap:9px;padding:11px 14px 9px 18px;border-bottom:1px solid #c1e6d52b;background:transparent;position:static;flex:none}
+#river32 header strong{font-size:18px;letter-spacing:1px}
+#river32 #rv-close{margin-left:auto;border-radius:50%;width:36px;min-height:36px;font-size:22px;background:#f5fff014;font-weight:400}
+#rv-scroll{padding:14px 17px 17px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#88dcca50 transparent}
+#river32 .rv-cap{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:14px}
+#river32 .rv-cap span{color:#9edec9;font-size:12px}
+#river32 .rv-water,.rv-count,#river32 .rv-actions{display:flex;gap:10px}
+#river32 .rv-water{margin:9px 0 14px;font-size:12px;gap:20px;color:#bce2da}
+.rv-water>div,.rv-count>div{flex:1}
+.rv-water span{float:right;color:#fffae2;font-variant-numeric:tabular-nums}
+.rv-water i,.rv-water em{height:5px;display:block;margin-top:5px;background:#caf6eb26;border-radius:8px}
+.rv-water em{background:#68dacb}
+.rv-water>div+div em{background:#c0dd7c}
+#river32 .rv-count{background:#b0f4d611;border-radius:14px;padding:9px 2px 10px;margin:0 0 15px;gap:0}
+.rv-count div{display:grid;place-items:center;font-size:12px;color:#badbd1}
+.rv-count div+div{border-left:1px solid #dffff315}
+.rv-count b{color:#ffefbd;font:600 23px/1.22 Georgia,serif;margin-bottom:3px}
+#river32 p{margin:6px 0 11px;font-size:13px;color:#cbe1d8;line-height:1.6}
+#river32 .rv-actions{gap:6px;margin:0 0 15px}
+#river32 .rv-actions button{flex:1;font-size:13px;margin:0;padding:0 7px;background:#246059;border-radius:12px}
+#river32 .rv-actions #rv-nest{background:#ffcd7c;color:#192f2a}
+#river32 button:not(:disabled):hover{filter:brightness(1.14)}
+#river32 #rv-status{color:#ffda8e;font-size:12px}
+#river32 #rv-status:empty{display:none}
+#river32 ol{margin:5px 0 0;padding:0;list-style:none}
+#river32 li{padding:6px 0;border-top:1px solid #dcfff012;font-size:12px;color:#bed6cd;line-height:1.45}
+#river32 li:first-child{color:#f6efd5}
+@media(max-width:860px),(pointer:coarse),(max-height:590px){
+ #river32{left:12px;top:calc(74px + var(--xhs-top-inset,0px))}
+ #river32.reading{z-index:6;top:calc(8px + var(--xhs-top-inset,0px))}
+ #rv-sheet{max-height:calc(100dvh - 20px - var(--xhs-top-inset,0px) - var(--safe-area-inset-bottom,0px))}
+ #river32 #rv-open{font-size:12px;padding:0 9px;min-height:38px;gap:5px}
+ #river32 #rv-open svg{width:24px}
+ #trail30.river-mode #tr-memo{top:calc(119px + var(--xhs-top-inset,0px));width:max-content;max-width:min(88vw,440px)}
+}
+@media(max-height:480px){#trail30.river-mode #tr-memo{top:calc(10px + var(--xhs-top-inset,0px));max-width:39vw;font-size:11px}}
+@media(max-width:355px){#river32 .rv-actions button{font-size:12px;padding:0 4px}}
+#river32 .rv-controls{display:flex;gap:6px;margin:-9px 0 13px}
+#river32 .rv-controls button{flex:1;margin:0;background:#153c38;font-size:13px;border-radius:12px;color:#b7f6e6}
+#tr-unwatch{display:none;position:absolute;left:50%;bottom:calc(62px + var(--safe-area-inset-bottom,0px));transform:translateX(-50%)}
+#trail30.watching #tr-unwatch{display:block;background:#0c2f2ce8;color:#ffdc9c}
+#trail30.watching :is(#tr-view,.trpill,.trpad,#tr-jump,#tr-down,#tr-hint,#tr-look){display:none}
+@media(max-width:860px),(pointer:coarse),(max-height:590px){
+ #trail30.log-open :is(.trtop,#tr-memo,.tract,.trpill,.trpad,#tr-unwatch,#tr-hint){visibility:hidden}
+ #trail30.watching #tr-unwatch{left:12px;bottom:calc(49px + var(--safe-area-inset-bottom,0px));transform:none;font-size:12px}
+ #trail30.watching .tract{max-width:38vw}
+}
+@media(max-width:360px){
+ #trail30.watching #tr-unwatch{bottom:calc(104px + var(--safe-area-inset-bottom,0px))}
+}
 #homeShareBtn,#xhsNoteBtn,#rankOpen,[data-postnote]{display:none!important}</style>
 </head>
 <body>
@@ -1687,7 +1745,7 @@ body.walking30 #app>:not(canvas),body.walking30 #reef,body.walking30 #moreTools,
   <div class="loading gone" id="loading">
     <div class="ld-top">
       <div class="lt">养一缸世界</div>
-      <div class="ld-sub">A WORLD IN A TANK 3.1 · 入缸探险 · 微缩生态模拟</div>
+      <div class="ld-sub">A WORLD IN A TANK 3.2 · 河流生态 · 微缩生态模拟</div>
     </div>
     <div class="ld-art" aria-hidden="true">
       <img data-art="hero-tank" alt="">
@@ -1783,10 +1841,11 @@ function larvaSection(u,scale,out){
 }
 
 // Build a shared, UV-mapped tetra. The skin is continuous from tail stock to lip.
-function tetraModel(T,lite,shape){
+function tetraModel(T,lite,shape,hunter=false){
  const group=new T.Group();
  const profile=[[-.207,.021,.011],[-.164,.026,.016],[-.114,.044,.028],[-.042,.066,.044],
                 [.033,.073,.049],[.108,.062,.043],[.153,.05,.035],[.212,.019,.013],[.227,.005,.003]];
+ if(hunter)for(const p of profile){p[1]*=1.19;p[2]*=1.15}
  const curve=new T.CatmullRomCurve3(profile.map(v=>new T.Vector3(...v)),false,'catmullrom',.48);
  const pos=[],uv=[],index=[],n=lite?20:40,m=lite?16:32;
  for(let i=0;i<=n;i++){
@@ -1829,14 +1888,29 @@ function tetraModel(T,lite,shape){
    paint.strokeStyle='#08454899';paint.lineWidth=.007;paint.beginPath();
    paint.moveTo(.695,.34);paint.quadraticCurveTo(.63,.217,.76,.115);paint.stroke();paint.restore();
  }
+ if(hunter){
+   const warm=paint.createLinearGradient(0,0,0,1);
+   for(const [k,c] of [[0,'#fff4ce'],[.14,'#ffc948'],[.26,'#fa8620'],[.37,'#116869'],[.5,'#093a49']]){
+     warm.addColorStop(k,c);if(k<.5)warm.addColorStop(1-k,c)
+   }
+   paint.fillStyle=warm;paint.fillRect(0,0,1,1);
+   for(const side of [0,1]){
+     paint.save();if(side){paint.translate(0,1);paint.scale(1,-1)}
+     function spot(x,y,w,h,c){paint.fillStyle=c;paint.beginPath();paint.ellipse(x,y,w,h,-.25,0,6.29);paint.fill()}
+     for(let n=0;n<6;n++)spot(.13+n*.128,.38,.036,.16,'#0125309e');
+     spot(.49,.275,.079,.089,'#f7db58');spot(.49,.275,.066,.078,'#092439');
+     for(let j=0;j<6;j++)for(let i=0;i<14;i++)spot(.12+(i+.5*(j%2))*.054,.14+j*.047,.009,.013,(j+i)%3?'#87f4de':'#147b8d');
+     spot(.77,.283,.028,.16,'#17282e');paint.restore();
+   }
+ }
  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.28,metalness:.17,side:T.DoubleSide}));
  group.add(body);
  const details=shape();
  for(const s of [-1,1]){
-   details.oval(0xffdb6d,.151,.013,s*.033,.022,.022,.009,0,false);
-   details.oval(0x08131d,.153,.013,s*.039,.016,.016,.008,0,false);
-   details.oval(0xebffff,.159,.02,s*.046,.004,.004,.002,0,false);
+   details.oval(0xffdb6d,.151,.013,s*(hunter?.038:.033),.022,.022,.009,0,false);
+   details.oval(0x08131d,.153,.013,s*(hunter?.044:.039),.016,.016,.008,0,false);
+   details.oval(0xebffff,.159,.02,s*(hunter?.051:.046),.004,.004,.002,0,false);
    details.tendon(0x4d3831,.0018,[[.226,.001,0],[.213,0,.014*s],[.193,-.004,.022*s]]);
  }
  details.mesh(group);
@@ -1849,12 +1923,17 @@ function tetraModel(T,lite,shape){
      if(i)faces.push(k,k+i,k+i+1);
    });
  }
- fan([.035,.058,0],[[-.008,.107,0],[-.043,.1,0],[-.068,.082,0],[-.082,.048,0]],0x72bcb1);
+ if(hunter){
+   for(let i=0;i<11;i++){
+     const x=.104-i*.022,h=.088+.014*Math.sin(.25*i);
+     fan([x,.047,0],[[x-.026,h,0],[x-.041,h-.02,0],[x-.062,.047,0]],i%2?0xf8b524:0xff832d)
+   }
+ }else fan([.035,.058,0],[[-.008,.107,0],[-.043,.1,0],[-.068,.082,0],[-.082,.048,0]],0x72bcb1);
  fan([-.04,-.049,0],[[-.097,-.089,0],[-.126,-.067,0],[-.16,-.024,0]],0xf6864b);
  for(const s of [-1,1]){
    fan([.102,-.013,.034*s],[[.041,-.018,.078*s],[.033,-.039,.072*s],[.062,-.049,.055*s]],0xc5e3cb);
    fan([-.168,.003,0],[[-.206,.024*s,0],[-.264,.075*s,0],[-.313,.085*s,0],
-       [-.299,.058*s,0],[-.28,.032*s,0],[-.251,.006*s,0],[-.248,0,0]],0xf6875b);
+       [-.299,.058*s,0],[-.28,.032*s,0],[-.251,.006*s,0],[-.248,0,0]],hunter?0xf7b03d:0xf6875b);
  }
  const fins=new T.BufferGeometry();
  fins.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
@@ -1880,41 +1959,531 @@ function tetraModel(T,lite,shape){
    return fish;
  };
 }
-
-// Stagger fish around long, narrow circuits with rounded turns. Compute the
-// tangent of the actual circuit and use the same clearance for each pose.
-function swimSchool(school,river,swim,water,clock,observer){
- const sin=Math.sin,cos=Math.cos;
- for(let i=0;i<school.length;i++){
-   const fish=school[i],band=i%3,slot=Math.floor(i/3),count=Math.ceil((school.length-band)/3);
-   const a=slot*2*Math.PI/count+clock*(.37+.025*band)+band*1.17;
-   const base=[.256,.523,.713][band],u=base+.055*sin(a);
-   const q=river.getPointAt(u),t=river.getTangentAt(u),lateral=.44*cos(a);
-   const angle=Math.atan2(t.y,t.x)+Math.atan2(-.44*sin(a),river.getLength()*.055*cos(a));
-   const dx=cos(angle),dz=sin(angle);
-   const scale=fish.scale.x;
-   let placed=false;
-   for(const lane of [lateral,lateral*.68,lateral*.3,0,-.22,.22]){
-     const x=q.x-t.y*lane,z=q.y+t.x*lane;
-     if(!swim.capsule(x,z,dx,dz,scale))continue;
-     let y=water(x,z)-.32-.085*sin(i*1.79+clock*1.7);
-     if(observer){
-       const dist=Math.hypot(observer.x-x,observer.z-z);
-       if(dist<.72&&Math.abs(observer.y+.13-y)<.32)y-=.35*(1-dist/.72);
-     }
-     y=swim.fit(y);
-     fish.position.set(x,y,z);
-     fish.rotation.y=-angle;
-     placed=true;break;
-   }
-   // Dried or blocked channel: don't put a fish on land.
-   fish.visible=placed;
-   if(placed)fish.flex(clock*11+i*2.33);
+// Rainforest river. Positions are distance along the bend (x), bank offset (z)
+// and depth below the water (d). A saved reach contains no renderer objects.
+const RIVER_SITES=[.248,.515,.681];
+const RIVER_NEST={x:-.57,z:.46,d:.48};
+const RIVER_STEP=.1;
+function riverLife({env,weather,ledger,lite,place,report=()=>{}}){
+ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+ const contact=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,a.d-b.d);
+ const distance=(a,b)=>a&&b?Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z):Infinity;
+ const {sin,cos,PI}=Math, dt=RIVER_STEP;
+ function valid(s){
+   if(!s||s.v!==1||!Number.isSafeInteger(s.id)||!Number.isSafeInteger(s.seed)||
+     ![s.t,s.acc,s.feed,s.oxygen,s.nutrient,s.hunts,s.grazed,s.born,s.grown].every(Number.isFinite)||
+     s.acc<0||s.acc>=dt||!Array.isArray(s.log)||s.log.length>6||!s.log.every(v=>typeof v==='string'&&v.length<120)||
+     !Array.isArray(s.pools)||s.pools.length!==3)return false;
+   const ids=new Set();
+   const ok=a=>a&&Number.isSafeInteger(a.id)&&a.id>0&&a.id<=s.id&&!ids.has(a.id)&&ids.add(a.id)&&
+    [a.x,a.z,a.d,a.angle,a.energy,a.age,a.rest,a.size,a.speed,a.gen].every(Number.isFinite)&&
+    Math.abs(a.x)<=2.4&&Math.abs(a.z)<1&&a.d>=.05&&a.d<=1&&a.size>0&&a.size<=1.5;
+   return s.pools.every(r=>r&&[7,9].includes(r.limit)&&Number.isFinite(r.spawn)&&Number.isFinite(r.bloom)&&
+     Array.isArray(r.fish)&&r.fish.length<=r.limit&&r.fish.every(ok)&&ok(r.hunter)&&
+     Array.isArray(r.food)&&r.food.length<=14&&r.food.every(ok)&&
+     (!r.nest||[r.nest.time,r.nest.count,r.nest.gen].every(Number.isFinite)&&
+       Number.isInteger(r.nest.count)&&r.nest.count>0&&r.nest.count<=3&&r.nest.count+r.fish.length<=r.limit));
  }
+ const old=valid(ledger.river32);
+ const s=ledger.river32=old?ledger.river32:{v:1,id:0,seed:380032,t:0,acc:0,feed:0,
+   oxygen:.86,nutrient:.25,hunts:0,grazed:0,born:0,grown:0,log:[],pools:[]};
+ const rand=()=>((s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0)/4294967296);
+ function make(x,z,d,angle,size,age,gen=1){
+   return {x,z,d,angle,size,age,gen,id:++s.id,energy:.72+rand()*.23,rest:0,speed:.28};
+ }
+ function flea(r,x,z,d){r.food.push(make(x,z,d,rand()*6.28,.12,0))}
+ if(!old)for(let j=0;j<3;j++){
+   const r={fish:[],food:[],nest:null,bloom:1,spawn:[27,17,6][j],limit:lite?7:9,
+     hunter:make(1.46,-.27,.39,PI,1.29,90)};
+   r.hunter.rest=8+3*j;
+   for(let i=0;i<(lite?5:7);i++){
+     const x=-1.26+Math.floor(i/2)*.53;
+     r.fish.push(make(x,(i%2?.23:-.22)+.06*sin(i),.27+.095*(i%3),i%3===1?2.48:.62,.8+.13*rand(),90));
+   }
+   for(let i=0;i<8;i++)flea(r,rand()*3.4-1.7,rand()-.5,.2+rand()*.29);
+   s.pools.push(r);
+ }
+ const status=new Map(),prev=new Map(),pos=new Map(),nestSites=[];
+ const isFry=a=>a.age<55;
+ const scale=a=>a.size*(isFry(a)?.31+.69*a.age/55:1);
+ const face=(a,b)=>Math.atan2(b.z-a.z,b.x-a.x);
+ const turn=(from,to)=>Math.atan2(sin(to-from),cos(to-from));
+ const closest=(a,arr,accept=()=>true)=>{
+   let pick=null,best=Infinity;
+   for(const b of arr)if(a!==b&&pos.get(b.id)&&accept(b)){
+     const d=contact(a,b);if(d<best){best=d;pick=b}
+   }
+   return pick;
+ };
+ function locate(i,a){
+   const p=place(i,a,scale(a));
+   pos.set(a.id,p);return p;
+ }
+ for(const [i,r] of s.pools.entries()){
+   nestSites[i]=place(i,{...RIVER_NEST,angle:0},.24);
+   for(const a of [...r.fish,...r.food,r.hunter])locate(i,a);
+ }
+ function record(i,msg,kind='life',count=0,point=nestSites[i]){
+   const label=['上游','中游','下游'][i];
+   s.log.unshift('第'+env.day+'天 · '+label+'　'+msg);
+   s.log.length=Math.min(s.log.length,6);
+   report(kind,label+' · '+msg,count,point);
+ }
+ function remove(list,a){
+   list.splice(list.indexOf(a),1);pos.delete(a.id);prev.delete(a.id);status.delete(a.id);
+ }
+ function swim(i,a,want,speed,depth,agility){
+   // Acceleration and turn rate are limited even when prey switch targets.
+   const rate=agility*dt;
+   const ang=a.angle+clamp(turn(a.angle,want),-rate,rate);
+   a.speed+=(speed-a.speed)*.32;
+   const d=clamp(a.d+clamp(depth-a.d,-.035,.035),.185,.555);
+   for(const off of [0,.38,-.38,.91,-.91,1.65,-1.65,PI]){
+     const angle=ang+off,x=a.x+dt*a.speed*cos(angle),z=a.z+dt*a.speed*sin(angle);
+     if(Math.abs(x)>2.15||Math.abs(z)>.635)continue;
+     const p=place(i,{x,z,angle,d},scale(a));
+     if(!p)continue;
+     Object.assign(a,{x,z,d,angle:turn(0,angle)});pos.set(a.id,p);return;
+   }
+   locate(i,a);
+ }
+ function consume(r,a,b){
+   if(!b||!r.food.includes(b)||distance(pos.get(a.id),pos.get(b.id))>.235*scale(a)+.065||
+       Math.abs(turn(a.angle,face(a,b)))>1.12)return false;
+   remove(r.food,b);s.grazed++;a.energy=Math.min(1,a.energy+.31);
+   a.rest=3+rand()*1.5;status.set(a.id,'啄食');return true;
+ }
+ function step(i,r,viewer,flow,light,quality){
+   const h=r.hunter,fish=r.fish;
+   for(const a of [...fish,...r.food,h])prev.set(a.id,{...a});
+   nestSites[i]=place(i,{...RIVER_NEST,angle:0},.24);
+   // Algal grazing sustains a drifting population. Flood pulses import more.
+   r.bloom+=dt*(.16+env.algae*.65+weather.intensity*.19)*(.55+quality*.5)*(1-r.food.length/15);
+   if(r.bloom>=1&&r.food.length<14){
+     r.bloom--;const parent=r.food.find(a=>a.age>5&&a.x<1.3);
+     flea(r,parent&&rand()<.55?parent.x-.08:-1.89,(rand()-.5)*.98,.21+rand()*.27);
+     env.algae=Math.max(.02,env.algae-.0016);
+   }
+   for(const a of r.food.slice()){
+     a.age+=dt;a.x+=dt*(flow*.12+.03*sin(a.age*3+a.id));
+     a.z=clamp(a.z+dt*.041*sin(a.age*2+a.id),-.55,.55);
+     a.d=clamp(a.d+dt*.053*cos(a.age*4+a.id),.16,.52);
+     if(a.x>2.12||a.age>55)remove(r.food,a);else locate(i,a);
+   }
+   h.rest-=dt;h.energy=Math.max(0,h.energy-dt*.012);
+   const target=h.rest<=0&&fish.length>4?closest(h,fish,a=>isFry(a)?a.age>6&&Math.abs(a.z)<.40:fish.length>=r.limit-1):null;
+   const prey=target&&contact(h,target)<2.4?target:null;
+   const snack=!prey&&h.energy<.6&&h.rest<=0?closest(h,r.food):null;
+   const chase=prey||snack,patrol={x:1.56*sin(.29*s.t+1.4+i*.33),z:-.35*cos(s.t*.49)};
+   const pursuit=prey&&contact(h,prey)<.91;
+   swim(i,h,face(h,chase||patrol),chase?(pursuit?1.14:.73):.32+.09*flow,chase?chase.d:.4+.064*cos(s.t),chase?5.2:2.65);
+   status.set(h.id,prey?(pursuit?'突袭':'追踪'):snack?'觅食':h.rest>0?'巡游':'伏击');
+   if(prey&&distance(pos.get(h.id),pos.get(prey.id))<.345&&Math.abs(turn(h.angle,face(h,prey)))<.95){
+     remove(fish,prey);s.hunts++;h.energy=1;h.rest=19+rand()*9;status.set(h.id,'捕获');
+     record(i,'金眼短鲷捕获了'+(isFry(prey)?'一尾幼鱼':'一尾灯鱼'),'hunt',1,pos.get(h.id));
+   }else if(snack)consume(r,h,snack);
+
+   r.spawn=Math.max(0,r.spawn-dt);
+   const ready=a=>!isFry(a)&&a.energy>=.52&&pos.get(a.id);
+   let pair=[];
+   if(!r.nest&&!r.spawn&&fish.length<r.limit&&quality>.55&&nestSites[i]){
+     pair=fish.filter(ready).sort((a,b)=>contact(a,RIVER_NEST)-contact(b,RIVER_NEST)).slice(0,2);
+     if(pair.length<2)pair=[];
+   }
+   for(const a of fish){
+     const young=isFry(a);
+     a.age=Math.min(90,a.age+dt*(young?(.35+.65*quality)*(.32+.68*a.energy):1));
+     if(young&&!isFry(a)){s.grown++;record(i,'第 '+a.gen+' 代幼鱼长成了成鱼')}
+     a.rest-=dt;a.energy=Math.max(.04,a.energy-dt*(young?.014:.009)*(.88+flow*.17));
+     const p=pos.get(a.id);
+     let vx=0,vz=0,peers=0,cx=0,cz=0,sx=0,sz=0;
+     for(const b of fish){
+       if(a===b||!pos.get(b.id))continue;
+       const dist=contact(a,b);
+       if(dist<1.36){
+         cx+=b.x-a.x;cz+=b.z-a.z;vx+=cos(b.angle);vz+=sin(b.angle);peers++;
+         const space=.26*(scale(a)+scale(b));
+         if(dist<space){
+           const k=5*(space-dist)/(dist+.002);
+           sx+=(a.x-b.x)*k;sz+=(a.z-b.z)*k;
+         }
+       }
+     }
+     const wave=s.t*.54+i,goal=1.24*sin(wave);
+     vx=(goal-a.x)*.7+.55*cos(wave)+(.48*vx+.72*cx)/Math.max(1,peers);
+     vz=-a.z*.95+.25*cos(a.id+s.t*.91)+(.44*vz+.71*cz)/Math.max(1,peers);
+     let depth=.35+.09*sin(a.id*1.76+s.t*1.3),speed=.21+.145*flow+.083*light,action='结群';
+     const food=a.energy<.73&&a.rest<=0?closest(a,r.food):null;
+     const alarm=viewer&&p&&distance(p,viewer)<.58;
+     if(alarm||((prey||young)&&contact(a,h)<(prey===a?1.06:.68)&&pos.get(h.id))){
+       if(alarm){
+         const theta=p.theta-a.angle,dx=p.x-viewer.x,dz=p.z-viewer.z;
+         vx=cos(theta)*dx+sin(theta)*dz;vz=-sin(theta)*dx+cos(theta)*dz;
+       }else{vx=a.x-h.x;vz=a.z-h.z}
+       if(young)vz+=a.z>0?.56:-.56;
+       speed=young?.64:.91;depth=.455;action='避险';
+     }else if(pair.includes(a)){
+       vx=RIVER_NEST.x-a.x+(pair[0]===a?.16:-.16);vz=RIVER_NEST.z-a.z;
+       speed=.4;depth=RIVER_NEST.d;action='配对';
+     }else if(food&&contact(a,food)<1.85){
+       vx=food.x-a.x;vz=food.z-a.z;speed=.59;depth=food.d;action='觅食';
+     }else if(young){
+       vx=-.45-a.x+.38*sin(a.id+s.t*.85);vz=(a.id%2?.53:-.53)-a.z;
+       speed=.18;depth=.45;action='藏身';
+     }else if(light<.2){speed*=.44;depth=.43;action='夜栖'}
+     const separation=action==='结群'||action==='夜栖'?1.3:.52;
+     vx+=sx*separation;vz+=sz*separation;
+     if(Math.abs(a.x)>1.72)vx-=Math.sign(a.x)*(Math.abs(a.x)-1.72)*4.5;
+     if(Math.abs(a.z)>.47)vz-=Math.sign(a.z)*(Math.abs(a.z)-.47)*5;
+     swim(i,a,Math.atan2(vz,vx),speed*(.65+.35*quality),depth,action==='避险'?6.6:4.2);
+     status.set(a.id,action);
+     if(action==='觅食')consume(r,a,food);
+   }
+   if(pair.length===2&&pair.every(a=>distance(pos.get(a.id),nestSites[i])<.4)){
+     const n=Math.min(3,r.limit-fish.length);
+     r.nest={count:n,time:0,gen:Math.max(...pair.map(a=>a.gen))+1};
+     for(const a of pair)a.energy-=.22;
+     record(i,'两尾霓虹灯鱼在草丛产下 '+n+' 枚卵');
+   }else if(r.nest&&nestSites[i]){
+     const n=r.nest;
+     if(quality>.37)n.time+=dt*quality;
+     if(n.time>=18){
+       for(let j=0;j<n.count;j++){
+         const a=make(RIVER_NEST.x+(j-1)*.108,RIVER_NEST.z-.036*j,RIVER_NEST.d,PI+j*.82,.8+.12*rand(),0,n.gen);
+         fish.push(a);locate(i,a);
+       }
+       s.born+=n.count;r.spawn=28+rand()*12;r.nest=null;
+       record(i,'孵化了 '+n.count+' 尾第 '+n.gen+' 代灯鱼','life',n.count);
+     }
+   }
+ }
+ function quality(){
+   return clamp((s.oxygen-.26)*1.8,0,1)*clamp(1.4-env.algae,0,1);
+ }
+ function tick(delta,viewer){
+   if(!(delta>0&&Number.isFinite(delta)))return;
+   s.acc+=delta;
+   while(s.acc>=dt){
+     s.t+=dt;s.acc-=dt;s.feed=Math.max(0,s.feed-dt);
+     const light=env.light??env.daylight,flow=(env.pump?1:.23)+.38*weather.intensity;
+     const biomass=s.pools.reduce((v,r)=>v+r.fish.length+r.food.length*.12,0);
+     s.nutrient=clamp(s.nutrient+dt*(biomass*.00012+weather.intensity*.003-(.004+flow*.011)*s.nutrient),.05,1);
+     env.algae=clamp(env.algae+dt*(.0048*s.nutrient*(.18+.82*light)*(1-env.algae)-.001*flow*env.algae),.02,1);
+     const oxygen=.60+.30*flow+.105*light+(env.o2-21)*.035-.29*env.algae-.0032*biomass-.08*s.nutrient;
+     s.oxygen=clamp(s.oxygen+(oxygen-s.oxygen)*.018*dt,.05,1);
+     for(let i=0;i<3;i++)step(i,s.pools[i],viewer,flow,light,quality());
+   }
+ }
+ function feed(){
+   const r=s.pools[2];
+   if(s.feed>0||env.coins<2||r.food.length>=14||!nestSites[2])return 0;
+   const n=Math.min(6,14-r.food.length);
+   for(let j=0;j<n;j++)flea(r,-.98+rand()*.62,rand()*.46-.23,.22+rand()*.18);
+   s.feed=12;env.coins-=2;s.nutrient=Math.min(1,s.nutrient+.08);
+   record(2,'投放了 '+n+' 只水蚤');return n;
+ }
+ function pose(i,a){
+   const b=prev.get(a.id);
+   if(!b)return pos.get(a.id)||locate(i,a);
+   const k=s.acc/dt;
+   return place(i,{x:b.x+(a.x-b.x)*k,z:b.z+(a.z-b.z)*k,d:b.d+(a.d-b.d)*k,
+     angle:b.angle+turn(b.angle,a.angle)*k},scale(a))||pos.get(a.id);
+ }
+ function summary(){
+   const fish=s.pools.reduce((list,r)=>list.concat(r.fish),[]),fry=fish.filter(isFry).length;
+   return {adult:fish.length-fry,fry,eggs:s.pools.reduce((n,r)=>n+(r.nest?.count||0),0),
+     food:s.pools.reduce((n,r)=>n+r.food.length,0),quality:quality(),o2:Math.round(s.oxygen*100),
+     cover:Math.round(env.algae*100),ready:s.pools[2].fish.filter(a=>!isFry(a)&&a.energy>=.52).length};
+ }
+ return {s,tick,feed,pose,scale,status,nestSites,summary,isFry};
+}
+// Adapt the saved populations to the existing river spline. The same mapping is
+// used for hunting, observation, the nursery camera and the rendered animals.
+function riverMap(river,water,swim){
+ const len=river.getLength(),knots=RIVER_SITES.map(center=>
+   Array.from({length:121},(_,k)=>{
+     const u=center+(k-60)*.05/len,q=river.getPointAt(u),t=river.getTangentAt(u);
+     return {x:q.x,z:q.y,a:Math.atan2(t.y,t.x)}
+   }));
+ function bank(i,x,z){
+   const f=Math.min(119.999,Math.max(0,60+20*x)),j=Math.floor(f),k=f-j;
+   const p=knots[i][j],q=knots[i][j+1],a=p.a+Math.atan2(Math.sin(q.a-p.a),Math.cos(q.a-p.a))*k;
+   return {x:p.x+(q.x-p.x)*k-z*Math.sin(a),z:p.z+(q.z-p.z)*k+z*Math.cos(a),a}
+ }
+ function place(i,b,scale){
+   const {x,z,a}=bank(i,b.x,b.z),theta=a+b.angle;
+   if(!swim.capsule(x,z,Math.cos(theta),Math.sin(theta),scale))return null;
+   return {x,z,y:swim.fit(water(x,z)-b.d),theta};
+ }
+ return {bank,place}
+}
+
+function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledger,items,level,width,rand,report}){
+ const {bank,place}=riverMap(river,water,swim);
+ const life=riverLife({env,weather,ledger,lite,place,report});
+ const {s,status,nestSites}=life;
+ const {cos,sin,PI}=Math;
+ const spawn=tetraModel(T,lite,shape),predator=tetraModel(T,lite,shape,true);
+ function subject(m,name,tip){
+   m.visible=false;tank.add(m);
+   const item={m,name,tip};items.push(item);return item;
+ }
+ // One batch per material for the river bed, with blades swaying from the root.
+ const time={value:0},sun={value:1},current={value:1};
+ const pos=[],color=[],index=[],flex=[],veins=[];
+ function blade(x,y,z,height,w,angle,lean,shade){
+   const n=lite?5:8,offset=pos.length/3,c=new T.Color(shade);
+   const twist=rand()*1.36-.68;
+   for(let k=0;k<=n;k++){
+     const t=k/n,v=angle+twist*t,r=w*(.018+Math.pow(sin(t*PI),.74));
+     const u=lean*t*t+.031*sin(6*t);
+     for(let side=-1;side<=1;side++){
+       const mid=side===0?.17*r:0;
+       pos.push(x+cos(angle)*u+side*r*sin(v)+mid*cos(v),y+height*t,z+sin(angle)*u-side*r*cos(v)+mid*sin(v));
+       const f=(.20+.58*t)*(side===0?1.25:side===1?.81:1);
+       color.push(c.r*f,c.g*f,c.b*f);
+       flex.push(.081*t*t*height);veins.push(side,t);
+       if(k<n&&side<1){
+         const p=offset+k*3+side+1;index.push(p,p+3,p+1,p+1,p+3,p+4);
+       }
+     }
+   }
+ }
+ function rosette(x,z,h,n,palette){
+   const b=terrain(x,z),available=water(x,z)-b;
+   if(available<.14)return;
+   for(let j=0;j<n;j++){
+     const a=j*2.4+sin(x),k=(j+.5)/n;
+     const high=Math.min(available-.055,h*(.38+.62*k)*(.74+.41*rand()));
+     blade(x,b-.025,z,high,(.017+rand()*.037)*(1.18-.43*k),a,(.12+.27*(1-k))*Math.min(1,h*2),palette[j%palette.length]);
+   }
+ }
+ const reeds=[0x92d653,0x4fbd6d,0x3a955c,0xc7ec65],ferns=[0x44c195,0x24867c,0x8cdb70],rust=[0xe77135,0xe8973d,0x93463b];
+ for(let n=0;n<(lite?110:202);n++){
+   const u=.151+rand()*.682,p=river.getPointAt(u),t=river.getTangentAt(u);
+   const d=(n%2?-1:1)*width(u)*(.50+rand()*.31);
+   if(Math.abs(u-.66)<.035&&d<0)continue;
+   if(Math.abs(u-.665)<.012&&d>0)continue;
+   rosette(p.x-t.y*d,p.y+t.x*d,.34+rand()*.74,lite?6:10,n%6===0?rust:n%3===0?ferns:reeds)
+ }
+ for(let i=0;i<3;i++){
+   for(let n=0;n<16;n++){
+     const d=n*2.4;
+     const p=bank(i,RIVER_NEST.x+.54*cos(d),.61+.11*sin(d));
+     rosette(p.x,p.z,Math.abs(cos(d))<.65?.218:n%3?.54:.74,lite?5:8,n%5===1?rust:reeds)
+   }
+   // Lower, spreading leaves form a shelf immediately below the eggs.
+   const bed=bank(i,RIVER_NEST.x,RIVER_NEST.z);
+   const y=terrain(bed.x,bed.z),h=water(bed.x,bed.z)-y-RIVER_NEST.d;
+   if(h>.075)for(let n=0;n<9;n++)blade(bed.x,y-.009,bed.z,h-.03,.048,n*2.4,.065+rand()*.075,ferns[n%3]);
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(veins,2));
+ g.setAttribute('sway',new T.Float32BufferAttribute(flex,1));g.setIndex(index);g.computeVertexNormals();
+ const foliage=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82});
+ foliage.onBeforeCompile=shader=>{
+   shader.uniforms.arkTime=time;shader.uniforms.arkFlow=current;
+   shader.fragmentShader='varying vec2 leaf;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+    '#include <color_fragment>\nfloat v=abs(leaf.x);float stripe=sin(88.*leaf.y-8.*v); diffuseColor.rgb*=(.80+.12*stripe+.33*exp(-v*28.)+.085*sin(v*39.));');
+   shader.vertexShader='varying vec2 leaf;attribute float sway;uniform float arkTime,arkFlow;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\nleaf=uv;transformed.x-=sway*arkFlow*(.7+sin(arkTime*2.2+position.z*3.+position.x));')
+ };
+ const leaves=new T.Mesh(g,foliage);leaves.receiveShadow=true;tank.add(leaves);
+ // Thin rippling underside, only seen through the water. Leave the top of
+ // the existing stream untouched. An additive layer follows the river bed.
+ function ribbon(floor){
+   const v=[],ix=[],uv=[],n=lite?130:215,m=floor?(lite?10:16):2;
+   for(let j=0;j<=n;j++){
+     const u=.103+j*.81/n,t=river.getTangentAt(u),p=river.getPointAt(u);
+     for(let k=0;k<=m;k++){
+       const d=width(u)*(k/m*2-1)*(floor?.85:1.01),x=p.x-t.y*d,z=p.y+t.x*d;
+       v.push(x,floor?terrain(x,z)+.013:level(u)-.018,z);uv.push(x,z);
+       if(j<n&&k<m){
+         const b=j*(m+1)+k;ix.push(b,b+m+1,b+1,b+1,b+m+1,b+m+2)
+       }
+     }
+   }
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);
+   const mat=new T.ShaderMaterial({
+    uniforms:{t:time,day:sun},transparent:true,depthWrite:false,
+    blending:floor?T.AdditiveBlending:T.NormalBlending,side:floor?T.DoubleSide:T.FrontSide,
+    vertexShader:'varying vec2 q; varying float dist;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=length(p.xyz);gl_Position=projectionMatrix*p;}',
+    fragmentShader:`uniform float t,day;varying vec2 q;varying float dist;
+     void main(){
+      vec2 p=q*vec2(7.,9.);float k=t*.57;
+      p+=.7*vec2(sin(p.y*.82+k)+cos(p.x*.63-k),cos(p.x*.75+k)+sin(p.y*.93-k));
+      float w=sin(p.x+k)+cos(p.y+sin(p.x*.7-k))+sin((p.y+p.x)*1.22-k);
+      float edge=pow(max(0.,1.-abs(w)*.81),4.);
+      float light=clamp(.5+.19*w,0.,1.);
+      float al=(1.-smoothstep(2.,8.,dist))*day;
+      `+(floor?
+       'gl_FragColor=vec4(.62,1.,.68,al*(.16*edge+.053*light));':
+       'gl_FragColor=vec4(mix(vec3(.04,.33,.35),vec3(.60,.98,.81),light*.8+.2*edge)*(.56+.44*day),.90);')+'}'
+   });
+   tank.add(new T.Mesh(geo,mat))
+ }
+ ribbon(true);ribbon(false);
+ const radiant=new T.MeshBasicMaterial({color:0xffac35}),jelly=new T.MeshStandardMaterial({
+   color:0xffd775,transparent:true,opacity:.51,roughness:.18,depthWrite:false});
+ const bead=new T.SphereGeometry(.042,lite?10:18,lite?7:12);
+ const lightDot=new T.MeshBasicMaterial({color:0xfffeed});
+ const zooplankton=shape();
+ zooplankton.oval(0xffbe53,0,0,0,.013,.024,.011,0,false);
+ zooplankton.oval(0x73382b,.007,.013,.005,.006,.006,.006,0,false);
+ for(const k of [-1,1])zooplankton.tendon(0xffefb0,.0015,[[0,.014,0],[.012,.028,.014*k],[.015,.04,.024*k]]);
+ const template=zooplankton.mesh(new T.Group(),new T.MeshBasicMaterial({vertexColors:true}));
+ const foodBatch=new T.InstancedMesh(template.geometry,template.material,42);
+ foodBatch.frustumCulled=false;foodBatch.count=0;tank.add(foodBatch);
+ const dot=new T.Object3D();
+ const zones=s.pools.map(r=>{
+   const eggs=subject(new T.Group(),'霓虹灯鱼卵','浅金色卵粒藏在水草下方。');
+   for(let n=0;n<3;n++){
+     const root=new T.Group();
+     root.position.set(.076*(n-1),.022*(n%2),.04*cos(n*2.92));eggs.m.add(root);
+     const shell=new T.Mesh(bead,jelly),center=new T.Mesh(bead,radiant),eye=new T.Mesh(bead,lightDot);
+     center.scale.setScalar(.51);eye.scale.setScalar(.145);eye.position.set(.006,.021,.028);
+     root.add(shell,center,eye)
+   }
+   return {eggs,school:Array.from({length:r.limit},()=>subject(spawn(),'霓虹灯鱼','')),
+     hunter:subject(predator(),'金眼短鲷','')};
+ });
+ function draw(delta,observer){
+   const eye=observer?{x:observer.x,y:observer.y+.23,z:observer.z}:null;
+   life.tick(delta,eye);time.value=s.t+s.acc;sun.value=.17+.83*env.light;current.value=env.pump?1:.3;
+   let food=0;
+   for(const [i,r] of s.pools.entries()){
+     const zone=zones[i];
+     function show(item,a,isHunter){
+       const m=item.m,p=a&&life.pose(i,a);
+       m.visible=!!p;if(!p)return;
+       const state=status.get(a.id)||'巡游';
+       m.position.set(p.x,p.y,p.z);m.rotation.y=-p.theta;m.scale.setScalar(life.scale(a));
+       // Integrate the tail beat to avoid a phase jump when accelerating.
+       m.phase=(m.phase??a.id*2.31)+delta*(6+11*a.speed);
+       m.flex(m.phase);
+       if(isHunter)item.tip=state+' · 会追捕落单的灯鱼，水草能让幼鱼躲开追击。';
+       else{
+         item.name=life.isFry(a)?'霓虹灯鱼幼鱼':'霓虹灯鱼';
+         item.tip='第 '+a.gen+' 代 · '+state+' · 饱食 '+Math.round(a.energy*100)+'%';
+       }
+     }
+     zone.school.forEach((item,k)=>show(item,r.fish[k],false));show(zone.hunter,r.hunter,true);
+     const egg=zone.eggs,p=nestSites[i];egg.m.visible=!!(p&&r.nest);
+     if(egg.m.visible){
+       egg.m.position.set(p.x,p.y,p.z);
+       egg.tip='第 '+r.nest.gen+' 代 · 孵化 '+Math.floor(100*r.nest.time/18)+'%';
+       egg.m.children.forEach((m,k)=>{m.visible=k<r.nest.count;m.children[1].scale.setScalar(.4+.32*r.nest.time/18)})
+     }
+     for(const a of r.food){
+       const p=life.pose(i,a);if(!p)continue;
+       dot.position.set(p.x,p.y,p.z);dot.rotation.set(.22*sin(a.id+s.t*6),p.theta,.44*cos(a.age*3));
+       dot.updateMatrix();foodBatch.setMatrixAt(food++,dot.matrix);
+     }
+   }
+   foodBatch.count=food;foodBatch.instanceMatrix.needsUpdate=true;
+ }
+ function cameraAtNest(){
+   const eye=bank(2,-.91,-.245),p=nestSites[2];
+   if(!p)return null;
+   const y=water(eye.x,eye.z)-.32;
+   return {x:eye.x,z:eye.z,y,heading:Math.atan2(p.x-eye.x,eye.z-p.z),pitch:Math.atan2(y-p.y,Math.hypot(p.x-eye.x,p.z-eye.z))};
+ }
+ draw(0,null);
+ // A side view tracks the downstream predator without moving the explorer.
+ function watch(){
+   const item=zones[2].hunter,m=item.m,h=s.pools[2].hunter;
+   if(!m.visible)return null;
+   const v=bank(2,h.x-.78,h.z<-.12?.55:-.54);
+   const p=m.position;
+   const y=Math.min(water(v.x,v.z)-.18,Math.max(terrain(v.x,v.z)+.16,p.y+.055));
+   if(y<=terrain(v.x,v.z)+.08)return null;
+   return {x:v.x,y,z:v.z,target:p,item,state:status.get(h.id)||'巡游'};
+ }
+ return {draw,life,cameraAtNest,watch}
+}
+// The notebook stays live. A 4 Hz refresh keeps mobile DOM work off the frame path.
+function riverPanel(ui,eco,ctx,go,clear,label,track){
+ const {life}=eco,{s}=life,{env}=ctx;
+ const root=document.createElement('div');
+ root.id='river32';
+ const mark='<svg viewBox="0 0 40 28" width="32" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 12Q16-4 29 11L37 5L36 18L29 12Q16 26 3 12Z"/><path d="M14 5Q20 12 14 18M6 24q5-3 10 0t10 0t10 0"/><circle cx="10" cy="11" r="1.4" fill="currentColor"/></svg>';
+ root.innerHTML='<button id="rv-open" aria-expanded="false" aria-controls="rv-sheet">'+mark+
+  label('河流手记','River life')+'<span id="rv-badge"></span></button>'+
+  '<section id="rv-sheet" hidden><header>'+mark+'<strong>'+label('河流手记','River life')+'</strong><button id="rv-close" aria-label="'+label('收起手记','Close')+'">×</button></header>'+
+  '<div id="rv-scroll"><div class="rv-cap"><b>'+label('雨林河谷','Rainforest')+'</b><span id="rv-flow"></span></div>'+
+  '<div class="rv-water"><div>'+label('溶氧','O₂')+' <span id="rv-air"></span><i><em></em></i></div><div>'+label('藻量','Algae')+' <span id="rv-algae"></span><i><em></em></i></div></div>'+
+  '<div class="rv-count">'+['成鱼','幼鱼','鱼卵','水蚤'].map((k,i)=>'<div><b></b>'+label(k,['Adults','Fry','Eggs','Fleas'][i])+'</div>').join('')+'</div>'+
+  '<div class="rv-cap"><b>'+label('下游卵床','Nursery')+'</b><span id="rv-stage"></span></div>'+
+  '<p id="rv-advice"></p><div class="rv-actions"><button id="rv-nest">'+label('去看卵床','Visit nest')+'</button><button id="rv-feed"></button><button id="rv-pump"></button></div>'+
+  '<div class="rv-controls"><button id="rv-track">'+label('追踪短鲷','Track')+'</button><button id="rv-speed" title="'+label('切换全缸时间速度','Change simulation speed')+'"></button></div>'+
+  '<p id="rv-status" role="status"></p><div class="rv-cap"><b>'+label('河谷记录','Field notes')+'</b><span id="rv-total"></span></div>'+
+  '<ol></ol></div></section>';
+ ui.appendChild(root);
+ const $=id=>root.querySelector('#rv-'+id);
+ const sheet=$('sheet'),open=$('open'),numbers=root.querySelectorAll('.rv-count b'),bars=root.querySelectorAll('em');
+ let latest='',expiry=0,last=-1;
+ function note(msg){$('status').textContent=msg;expiry=performance.now()+4100}
+ function refresh(force=false){
+   if(!force&&Math.abs(s.t-last)<.25)return;
+   last=s.t;
+   const pool=s.pools[2],egg=pool.nest;
+   $('badge').textContent=egg?label('有卵','Eggs'):pool.fish.some(life.isFry)?label('幼鱼','Fry'):'';
+   if(sheet.hidden)return;
+   const {o2,cover,adult,fry,eggs,food,quality,ready}=life.summary();
+   $('air').textContent=o2+'%';$('algae').textContent=cover+'%';
+   bars[0].style.width=o2+'%';bars[1].style.width=cover+'%';
+   $('speed').textContent=label('全缸 ','Speed ')+(env.speed?env.speed+'×':label('已暂停','paused'));
+   $('flow').textContent=(env.pump?label('活水','Flowing'):label('缓流','Slow'))+' · '+Math.floor(env.coins)+label(' 孢子',' spores');
+   numbers.forEach((b,i)=>b.textContent=[adult,fry,eggs,food][i]);
+   $('stage').textContent=egg?label('孵化 ','Incubating ')+Math.min(99,Math.floor(egg.time/18*100))+'%':
+     pool.fish.length>=pool.limit?label('已满','Full'):pool.spawn>0?label('休整中','Resting'):label('等待配对','Pairing');
+   $('advice').textContent=quality<.56?label('水质偏低，开启水泵帮助增氧、减少藻类。','Low water quality. Turn the pump on.'):
+    egg?label('浅金色的鱼卵藏在叶片间。保持水流，等幼鱼破卵。','Keep the water flowing while the eggs develop.'):
+    pool.fish.length>=pool.limit?label('下游鱼群已满。留意短鲷的突袭和幼鱼的躲藏。','Watch fry escape the cichlid in the weeds.'):
+    ready<2?label('投放水蚤，让至少两尾成鱼吃饱后配对。','Feed the fish so two adults can pair.'):
+    label('成鱼吃水蚤，短鲷追灯鱼。两尾饱食的成鱼会到草丛产卵。','Tetras feed on water fleas. Watch for a pair near the weeds.');
+   $('feed').textContent=s.feed>0?Math.ceil(s.feed)+label(' 秒后',' s'):label('投水蚤 −2','Feed −2');
+   $('feed').disabled=s.feed>0||env.coins<2||pool.food.length>=14;
+   $('pump').textContent=env.pump?label('关水泵','Stop'):label('开水泵','Pump');
+   $('pump').disabled=!env.pump&&env.coins<=0;
+   if(expiry&&performance.now()>expiry){expiry=0;$('status').textContent=''}
+   $('total').textContent=label('猎鱼 ','Hunts ')+s.hunts+label(' · 孵化 ',' · Born ')+s.born;
+   const key=s.log.join('|');
+   if(latest!==key||!root.querySelector('li')){
+     latest=key;
+     const list=root.querySelector('ol');list.textContent='';
+     for(const line of s.log.length?s.log:[label('等待第一条河流见闻…','Watching for activity…')]){
+       const li=document.createElement('li');li.textContent=line;list.appendChild(li)
+     }
+   }
+ }
+ $('speed').onclick=()=>{
+   ctx.riverSpeed(env.speed===1?3:env.speed===3?8:1);
+   note(label('全缸时间已调整，收起手记后仍然生效。','Speed applies to the entire tank.'));refresh(true)
+ };
+ $('track').onclick=()=>{if(track())close();else note(label('暂时看不到短鲷。','No cichlid in sight.'))};
+ function close(){ui.classList.remove('log-open');sheet.hidden=true;open.hidden=false;open.setAttribute('aria-expanded','false');root.classList.remove('reading')}
+ open.onclick=()=>{ui.classList.add('log-open');clear();sheet.hidden=false;open.hidden=true;open.setAttribute('aria-expanded','true');root.classList.add('reading');refresh(true);$('scroll').scrollTop=0};
+ $('close').onclick=close;
+ $('nest').onclick=()=>{const p=eco.cameraAtNest();if(p&&go(p))close();else note(label('卵床被遮挡，试试从河岸进入。','Nest blocked. Try the riverbank.'))};
+ $('feed').onclick=()=>{
+   const count=life.feed();
+   if(count>0)note(label('已向下游投放 '+count+' 只水蚤，观察灯鱼追食。',count+' water fleas released.'));
+   else note(label('暂时无法投放，请检查孢子和河道。','Check the channel and spore balance.'));
+   refresh(true);
+ };
+ $('pump').onclick=()=>{
+   ctx.riverPump();note(env.pump?label('水泵开启，每天约消耗 5 孢子。','Pump on. About 5 spores per day.'):label('水流减缓，注意溶氧。','Flow slowed. Watch oxygen.'));refresh(true)
+ };
+ return {close,refresh,get open(){return !sheet.hidden}};
 }
 // Field encounters are attached to the tank. One indexed surface per moving part.
 // All positions are tank space. An isolated PRNG keeps population spawns deterministic.
-function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim}) {
+function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim,ledger,riverReport}) {
  const items=[], forest=mode==='jungle', desert=mode==='desert', lite=window.RangerMesh.helmet[1].length<6500;
  if(!forest&&!desert)return {items,tick(){}};
  let seed=1234567, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -2000,7 +2569,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    m.scale.set(w,d,1);m.rotation.x=-Math.PI/2;m.position.y=.012;parent.add(m)
  }
  const frogLegs=[];
- let frog,throat,school=[],river,bridge,glints,gecko,tails=[],limbs=[],frogHome,geckoHome;
+ let frog,throat,ecosystem,river,bridge,glints,gecko,tails=[],limbs=[],frogHome,geckoHome;
  if(forest){
    river=new T.SplineCurve(path);
    // A fallen log spans a shallow reach. The same endpoints define the walking surface.
@@ -2076,13 +2645,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    const g=shape();g.oval(0x81dbea,0,0,0,.102,.072,.116);throat=g.mesh(frog);throat.position.set(.22,.158,0);
    shadow(frog,.35,.19);
    note(frog,'蓝色箭毒蛙','留意下颌的起伏。喷淋时，它会沿着河岸跳动。')
-   const size=lite?10:21;
-   const spawn=tetraModel(T,lite,shape);
-   for(let j=0;j<size;j++){
-      const m=spawn();tank.add(m);
-      m.scale.setScalar(.81+rand()*.21);school.push(m);
-      note(m,'霓虹灯鱼','看它转弯时闪动的蓝色侧带。打开水泵，鱼群会加快巡游。')
-   }
+   ecosystem=riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledger,items,level,width,rand,report:riverReport});
    const p=new T.BufferGeometry();p.setAttribute('position',new T.BufferAttribute(new Float32Array(3*(lite?54:124)),3));
    const dot=document.createElement('canvas');dot.width=dot.height=32;
    const g2=dot.getContext('2d'),halo=g2.createRadialGradient(16,16,0,16,16,16);
@@ -2133,8 +2696,7 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
       leg.rotation.z=-.25*hop; leg.rotation.x=side*.16*hop;
     }
     throat.scale.y=1+.22*sin(5*time)+rain*.19;
-    swimClock+=delta*(.64+.36*v);
-    swimSchool(school,river,swim,water,swimClock,observer);
+    ecosystem.draw(delta,observer);
     const a=glints.geometry.attributes.position;
     for(let j=0;j<a.count;j++){
       const u=(j*.618+flowClock)%1,d=river.getPointAt(u);
@@ -2151,8 +2713,8 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
     tails.forEach((m,i)=>m.rotation.y=.098*sin(time*1.95-i*.5)+.045)
    }
  }
- let flowClock=0,swimClock=0;
- return {items,tick,bridge}
+ let flowClock=0;
+ return {items,tick,bridge,ecosystem}
 }
 // All controls and actors operate on the active game scene, without a second renderer.
 function startTrail(ctx) {
@@ -2205,6 +2767,7 @@ function startTrail(ctx) {
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
  let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
+ const followEye=new V();
  const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
  const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
  function surface(x,z){
@@ -2265,7 +2828,7 @@ function startTrail(ctx) {
  function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
    active=false;ui.hidden=true;document.body.classList.remove('walking30');
-   clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
    ctx.save()
  }
@@ -2274,7 +2837,8 @@ function startTrail(ctx) {
    let dist=3.4,subject=null;
    function check(x,y,z,name,tip){
     const d=Math.hypot(px-x,py+.16-y,pz-z),front=(x-px)*Math.sin(heading)-(z-pz)*Math.cos(heading);
-    if(d<dist&&front>-.14){subject={name,tip};dist=d}
+    const egg=name==='霓虹灯鱼卵'&&d<1.1&&front>.38;
+    if((egg||d<dist)&&front>-.14&&subject?.name!=='霓虹灯鱼卵'){subject={name,tip};dist=d}
    }
    for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
    if(subject)return subject;
@@ -2285,7 +2849,7 @@ function startTrail(ctx) {
    return subject
  }
  function scan(){
-   const a=nearest();
+   const a=watching?wildlife.ecosystem.watch()?.item:nearest();
    if(!a)return say(label('往前走近一些，面向一只动物再试。','Move closer and face an animal.'));
    let suffix='';
    if(!diary.seen.includes(a.name)){
@@ -2301,15 +2865,38 @@ function startTrail(ctx) {
  }
  $('snap').onclick=photo;$('scan').onclick=scan;$('view').onclick=toggle;$('leave').onclick=leave;
  $('jump').onclick=jump;$('down').onclick=lower;
- if(forest)$('river').onclick=()=>{
-   const x=-4.56,z=1.02,w=water(x,z);
-   if(w-terrain(x,z)<.45||!can(x,z))return say(label('河道被挡住了，请从岸边下水。','Access blocked. Enter from the bank.'));
-   clear();px=x;pz=z;py=Math.max(terrain(x,z)+.025,w-.58);
-   heading=-1.52;dir=Math.PI-heading;pitch=.045;vy=0;leap=false;wet=true;transition=0;
+ let watching=false,followStart=false;
+ function stopWatch(){watching=false;ui.classList.remove('watching')}
+ function follow(){
+   if(!wildlife.ecosystem.watch())return false;
+   clear();watching=followStart=true;transition=0;
+   ui.classList.add('watching');$('memo').textContent='';notice=0;
+   return true;
+ }
+ function visitRiver(p){
+   stopWatch();
+   if(!p||!can(p.x,p.z)||water(p.x,p.z)-terrain(p.x,p.z)<.45)return false;
+   const w=water(p.x,p.z);
+   clear();px=p.x;pz=p.z;py=Math.max(terrain(px,pz)+.025,p.y-.252);
+   heading=p.heading;dir=Math.PI-heading;pitch=p.pitch;vy=0;leap=false;wet=true;transition=0;
    dive=w-py-.19;if(!first)toggle();
-   say(label('霓虹灯鱼 · 靠近后点「观察」，回起点可上岸','Neon tetras · Observe up close. Reset returns to shore.'),4);
- };
- $('home').onclick=()=>{if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
+   say(p.nest?label('下游卵床 · 靠近金色鱼卵，点「观察」','Nursery · Observe the golden eggs.'):
+      label('点「河流手记」投水蚤，或去看卵床','Open River life to feed the fish or visit the nursery.'),4);
+   return true
+ }
+ const book=forest?riverPanel(ui,wildlife.ecosystem,ctx,p=>visitRiver({...p,nest:true}),clear,label,follow):null;
+ if(forest){
+   ui.classList.add('river-mode');
+   ui.insertAdjacentHTML('beforeend','<button id="tr-unwatch"></button>');
+   $('unwatch').onclick=stopWatch;
+   $('river').onclick=()=>{
+     const x=-3.95,z=.79;
+     if(!visitRiver({x,z,y:water(x,z)-.34,heading:-1.53,pitch:.07}))
+       say(label('河道被挡住了，请从岸边下水。','Access blocked. Enter from the bank.'));
+     else book.close();
+   };
+ }
+ $('home').onclick=()=>{stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -2338,8 +2925,16 @@ function startTrail(ctx) {
  listen(window,'keydown',e=>{
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
+  if(book?.open){
+    if(e.key==='Escape'){book.close();e.preventDefault()}
+    e.stopImmediatePropagation();return
+  }
+  if(watching&&['Escape','KeyV','KeyW','KeyA','KeyS','KeyD','Space','KeyC'].includes(e.code)){
+    e.preventDefault();e.stopImmediatePropagation();stopWatch();return
+  }
+  if((e.code==='Space'||e.code==='Enter')&&e.target===document.querySelector('#rv-open'))return;
   e.stopImmediatePropagation();e.preventDefault();keys.add(e.code);
-  if(!e.repeat){const act={Escape:leave,KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
+  if(!e.repeat){const act={Escape:leave,KeyR:()=>{if(book)ui.querySelector('#rv-open').click()},KeyV:toggle,KeyP:photo,KeyE:scan,Space:jump,KeyC:lower,KeyL:()=>$('lamp').click()}[e.code];if(act)act()}
  },true);
  listen(window,'keyup',e=>{if(active){keys.delete(e.code);e.stopImmediatePropagation()}},true);
  const down=k=>keys.has(k)?1:0;
@@ -2350,8 +2945,9 @@ function startTrail(ctx) {
    px=x;pz=z
  }
  function update(dt,sim){
-   wildlife.tick(sim,active?hero.position:null);
+   wildlife.tick(sim,active&&!watching?hero.position:null);
    if(!active)return;
+   book?.refresh();
    dt=Math.min(.055,dt);time+=dt;
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
    pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
@@ -2426,12 +3022,27 @@ function startTrail(ctx) {
    target.copy(look).addScaledVector(dirVec,first?1:.42);
    camera.position.copy(next);camera.lookAt(target);
    if(ease>0){camera.position.lerp(startPos,ease);camera.quaternion.slerp(startQ,ease)}
+   if(watching){
+     const shot=wildlife.ecosystem.watch();
+     if(!shot)stopWatch();
+     else {
+       const mobile=camera.aspect<.8;
+       const x=shot.target.x,z=shot.target.z,zoom=mobile?1.46:1;
+       next.set(x+(shot.x-x)*zoom,shot.y,z+(shot.z-z)*zoom);
+       if(water(next.x,next.z)<next.y+.06||terrain(next.x,next.z)>next.y-.1)next.set(shot.x,shot.y,shot.z);
+       followEye.lerp(next,followStart?1:1-Math.exp(-dt*6));followStart=false;
+       if(water(followEye.x,followEye.z)<followEye.y+.045||terrain(followEye.x,followEye.z)>followEye.y-.08)followEye.copy(next);
+       camera.position.copy(followEye);camera.lookAt(shot.target);
+       hero.visible=shadow.visible=false;
+       $('unwatch').textContent=label('金眼短鲷 · '+shot.state+'　结束追踪 ×','Cichlid · End tracking ×');
+     }
+   }
    const fov=(camera.aspect<.82?78:65)-ease*26;
    if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
    under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
    groundFog.density=.026*(1-ease);if(under){pondFog.density=sea?.102:.23;scene.fog=pondFog}else scene.fog=groundFog;
    ambient.intensity=under?1.06:.44+env.daylight*.3;
-   torch.position.copy(next);torch.position.y+=.26;
+   torch.position.copy(camera.position);torch.position.y+=.26;
    torch.intensity=flash?1.65:env.daylight<.34?.28:.14;
    if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
    $('down').hidden=!wet;
@@ -32064,7 +32675,7 @@ var tg,
               "造浪泵关闭：水流停了，溶氧会慢慢下降": "Wave pump off: the current has stopped and oxygen will slowly fall",
               "水泵开启：瀑布和溪流恢复，雨林和溪沼更湿润，藻类减少。每天约 −5 孢子":
                 "Water pump on: the waterfall and stream run again, rainforest and marsh get wetter, algae drop. About −5 spores a day",
-              "水泵关闭：溪流断流，雨林会慢慢变干": "Water pump off: the stream stops and the rainforest will slowly dry out",
+              "水泵关闭，雨林河流转为缓流，湿度会逐渐降低": "Pump off. The rainforest stream slows and humidity will drop.",
               "导演模式开启：镜头会自动追踪捕猎、羽化和孵化": "Director mode on: the camera follows hunts, emergences and hatchings",
               '<div class="item" style="cursor:default"><i style="background:var(--water)"></i><b>定点补淡水</b><small>在水面按住拖动 · 盐度 {0}‰</small></div><button class="item" id="globalRain"><i style="background:#b9dde4"></i><b>全缸补淡水 10 秒</b><small>约把盐度降低 0.9‰</small></button>':
                 '<div class="item" style="cursor:default"><i style="background:var(--water)"></i><b>Fresh water here</b><small>Hold and drag on the water · salinity {0}‰</small></div><button class="item" id="globalRain"><i style="background:#b9dde4"></i><b>Fresh water everywhere, 10 s</b><small>Lowers salinity about 0.9‰</small></button>',
@@ -48420,7 +49031,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                         : b(__ || (__ = M(["造浪泵关闭：水流停了，溶氧会慢慢下降"])))
                       : N.pump
                         ? b(S_ || (S_ = M(["水泵开启：瀑布和溪流恢复，雨林和溪沼更湿润，藻类减少。每天约 −5 孢子"])))
-                        : b(T_ || (T_ = M(["水泵关闭：溪流断流，雨林会慢慢变干"]))),
+                        : b(T_ || (T_ = M(["水泵关闭，雨林河流转为缓流，湿度会逐渐降低"]))),
                   ));
               }),
               ie("#dirBtn").addEventListener("click", () => {
@@ -50413,7 +51024,13 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                       for (let de of j.diary || []) D(de);
                     }
                   } else if (g === 3) {
-                    if(An.field&&Array.isArray(An.field.seen)){
+                    if(Yt==='jungle'&&An.river32){
+  const r=An.river32;
+  z("雨林河谷 · 河流手记");
+  D("水蚤被吃 "+r.grazed+" 只 · 短鲷猎鱼 "+r.hunts+" 次 · 孵化 "+r.born+" 尾 · 长成 "+r.grown+" 尾");
+  for(const entry of r.log)D(entry);
+}
+if(An.field&&Array.isArray(An.field.seen)){
   z("入缸探险 · 实地见闻");
   D(An.field.seen.length?An.field.seen.join(" · "):"进入缸内，靠近居民点「观察」。");
   if(An.field.camp)D("营地已保存，下次探险会从帐篷旁出发。")
@@ -53171,6 +53788,12 @@ const journey = startTrail({
  terrain:Qe, water:swimWater, swim:pondSpace,
  obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
  save:()=>wr(true), cameraShot:()=>$d(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear()},
+ riverReport:(kind,msg,count,point)=>{
+   if(kind==='hunt')zn.hunts+=count;
+   else if(count>0)zn.hatched+=count;
+   Zn(kind,msg,point?{x:point.x,z:point.z}:null,kind==='hunt'||count?2:1);
+ },
+ riverSpeed:wd, riverPump:()=>{N.pump=!N.pump;El()},
  getQuality:()=>Si, view:le, lang:Yr, defer:Zt
 });
             const Ls = window.arkDesktop || null; window.saveNow=()=>wr(true);
