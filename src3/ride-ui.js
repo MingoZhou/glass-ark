@@ -219,8 +219,8 @@ function fieldRides(ctx,ui,kit){
      parts.helmet.rotation.x=ant?-.12:-.09;
      for(const s of [-1,1]){
        const leg=parts['leg'+s],arm=parts['arm'+s],hooked=s<0;
-       leg.rotation.set(ant?-1.12:.21+s*.20*v,0,ant?.84*s:s*.19);
-       parts['shin'+s].rotation.x=ant?1.38:.5+.24*(1+s*v);
+       leg.rotation.set(ant?(parts.suit.position.y>.42?-1.49:-1.12):.21+s*.20*v,0,ant?(parts.suit.position.y>.42?1.02:.84)*s:s*.19);
+       parts['shin'+s].rotation.x=ant?(parts.suit.position.y>.42?1.76:1.38):.5+.24*(1+s*v);
        parts['foot'+s].rotation.x=ant?-.24:-.28;
        arm.rotation.set(ant?-1.03:hooked?-2.82:.19+.18*v,0,ant?.19*s:hooked?-.38:.94+.14*v);
        parts['forearm'+s].rotation.x=ant?-.39:hooked?-.17:-.34

@@ -1,5 +1,5 @@
 """Check both products locally after building. Usage: python src3/test_build.py out/xhs"""
-import json, subprocess, sys, re, tempfile
+import base64, json, subprocess, sys, re, tempfile
 from pathlib import Path
 from html.parser import HTMLParser
 
@@ -41,12 +41,22 @@ def check_page(path):
     assert not page.duplicates, page.duplicates
     assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
     text = path.read_text(encoding='utf8')
-    assert 'settings-scroll' in text and 'settings-actions' in text and '溪谷寻踪 3.7' in text
+    assert 'settings-scroll' in text and 'settings-actions' in text and ('林间光影 3.8' if path==root/'index.html' else '溪谷寻踪 3.7') in text
     assert '养一缸世界' in text and '玻璃方舟' not in text
     return text
 
 assert check_model('desktop')>check_model('mobile')>0
 html = check_page(root/'index.html')
+# Bind-pose occlusion is indexed in export order across all twelve parts.
+ranger=json.loads((src/'art/desktop.js').read_text().split('=',1)[1].rstrip(';'))
+ao=(src/'art/ranger-ao.js').read_text()
+assert len(base64.b64decode(ao.split('"')[1],validate=True))==sum(len(part[1])//3 for part in ranger.values())
+assert ao in html
+for material in ('forest_ground_04','bark_brown_02','rock_face_03'):
+    for channel in ('Diffuse','nor_gl','Rough'):
+        key=material+'-'+channel
+        img=(src/'pbr'/(key+'.webp')).read_bytes()
+        assert img[8:12]==b'WEBP' and key+'":"data:image/webp;base64,'+base64.b64encode(img).decode() in html
 assert 'https://github.com/MingoZhou/glass-ark' in html and 'desktopStorage()' in html
 assert not re.findall(r'<(?:img|script|link)\b[^>]*?\s(?:src|href)="(?!data:)[^"]+"',html.split("<script>",1)[0])
 with tempfile.TemporaryDirectory() as d:

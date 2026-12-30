@@ -19,6 +19,15 @@ function fieldModels(ctx,book){
        b.ball(.16+sin(i)*.057,y+.03,q-.04,.004,.018,.018,0xb7824b,0xd4a671)
      }
      for(const x of [-.056,.061])b.stalk([[x,0,-.119],[x,.14,-.079],[x,.138,.08],[x,0,.118]],.009,.009,0xc99546,0xebb44b)
+   }else if(p.k===1&&ctx.pbr38){
+     // Distinct overlapping strata, partly embedded at the base.
+     const stones=nurseryMesh(T,lite);
+     for(const [j,[x,y,z,w,h,d]] of [
+       [-.083,.013,.034,.093,.067,.109],[.081,.009,.062,.102,.059,.082],
+       [.038,.025,-.06,.109,.078,.083],[-.031,.076,.017,.099,.053,.093],
+       [.139,.014,-.039,.048,.032,.054],[-.118,.004,-.081,.056,.031,.047]
+     ].entries())ledge37(stones,x,y,z,w,h,d,3.78*j,0x3b3d37,0xacaa98,false);
+     ctx.pbr38.project(stones.mesh(g,.83))
    }else if(p.k===1){
      for(let j=0;j<7;j++){
        const q=j*2.4,r=j===6?0:.096;
@@ -30,7 +39,7 @@ function fieldModels(ctx,book){
      b.ball(0,.224,0,.032,.056,.032,0x82b7cd,0xcdffff);
      b.ball(.012,.251,.018,.007,.009,.006,0xffffff)
    }
-   b.mesh(g,.61);return g
+   const sprig=b.mesh(g,.61);ctx.pbr38?.light(sprig.material);return g
  });
  const stands=WORKS36.map(plant),ranks=WORKS36.map(()=>-1);
  const lamp=new T.PointLight(0xffbb62,0,2.9,1.56);lamp.position.set(.14,.77,0);stands[2].add(lamp);

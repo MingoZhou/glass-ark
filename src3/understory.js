@@ -121,9 +121,9 @@ function forestOrchid(T,lite,parent,x,y,z,h,north=false){
 
 // The trunk follows the walking profile; cross sections keep a continuous
 // ridged surface through knots and the mossy, partly rotted ends.
-function nurseLog(T,lite,tank,x,z0,z1,y0,y1,h){
- const b=nurseryMesh(T,lite),{sin,cos,PI}=Math,top=z=>z<.7?y0+(h-y0)*(z-z0)/(.7-z0):h+(y1-h)*(z-.7)/(z1-.7);
- b.sheet(lite?54:94,lite?40:92,(u,v)=>{
+function nurseLog(T,lite,tank,x,z0,z1,y0,y1,h,pbr38){
+ const b=nurseryMesh(T,lite),wood=pbr38?nurseryMesh(T,lite):b,{sin,cos,PI}=Math,top=z=>z<.7?y0+(h-y0)*(z-z0)/(.7-z0):h+(y1-h)*(z-.7)/(z1-.7);
+ wood.sheet(lite?54:94,lite?40:92,(u,v)=>{
    const a=u*2*PI,z=z0+(z1-z0)*v,m=a+.074*sin(z*2+a*3)+.042*sin(z*4);
    const f=sin(21*m+.93*sin(2*z+4*a))*.68+sin(32*a-z*2)*.21+.11*cos(51*a+4*z);
    const r=.224+.018*f+.014*cos(a*3-z)-.012*v,wet=cos(a)+.15*sin(9*z)+.25*sin(7*a-4*z);
@@ -158,5 +158,6 @@ function nurseLog(T,lite,tank,x,z0,z1,y0,y1,h){
      })
    }
  }
- b.mesh(tank,.88)
+ if(pbr38)pbr38.project(wood.mesh(tank,.88),true);
+ const detail=b.mesh(tank,.88);pbr38?.light(detail.material)
 }

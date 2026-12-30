@@ -103,7 +103,7 @@ function ledge37(b,x,y,z,w,h,d,k,base,tip,lite){
  })
 }
 // Small vegetation around paths and river margins. No effect on the ecology RNG.
-function fieldFloor({THREE:T,terrain,tank,mode,water,path,width},start){
+function fieldFloor({THREE:T,terrain,tank,mode,water,path,width,pbr38},start){
  const lite=window.RangerMesh.helmet[1].length<6500,b=nurseryMesh(T,lite),stone=nurseryMesh(T,lite);
  const {sin,cos,PI,abs}=Math,arid=mode==='desert',sea=mode==='ocean',rain=mode==='jungle';
  let seed=284609;
@@ -171,6 +171,7 @@ function fieldFloor({THREE:T,terrain,tank,mode,water,path,width},start){
  }
  const mesh=b.mesh(tank,.84);mesh.castShadow=false;
  const rocks=stone.mesh(tank,.89);
+ if(pbr38){pbr38.light(mesh.material);pbr38.project(rocks);return}
  rocks.material.customProgramCacheKey=()=>'valley-stone';
  rocks.material.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 rockP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n rockP=position;');

@@ -1,6 +1,6 @@
 // Field encounters are attached to the tank. One indexed surface per moving part.
 // All positions are tank space. An isolated PRNG keeps population spawns deterministic.
-function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim,ledger,riverReport}) {
+function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,obstacles,water,swim,ledger,riverReport,pbr38}) {
  const items=[], forest=mode==='jungle', desert=mode==='desert', lite=window.RangerMesh.helmet[1].length<6500;
  if(!forest&&!desert)return {items,tick(){}};
  let seed=1234567, rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -37,15 +37,17 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    river=new T.SplineCurve(path);
    // A fallen log spans a shallow reach. The same endpoints define the walking surface.
    const x=-6.95,z1=-1.65,z2=3.2,y1=.76,y2=.65,h=.65;
-   nurseLog(T,lite,tank,x,z1,z2,y1,y2,h);
+   nurseLog(T,lite,tank,x,z1,z2,y1,y2,h,pbr38);
    bridge={x,z1,z2,y1,y2,h};
    const stones=nurseryMesh(T,lite);
    for(let j=0;j<(lite?160:420);j++){
       const u=.08+.90*rand(), v=river.getPointAt(u),t=river.getTangentAt(u),k=(rand()<.5?1:-1)*width(u)*(.82+.32*rand());
       let a=v.x-t.y*k,b=v.y+t.x*k,y=terrain(a,b),r=.026+rand()**2*.12;
-      ledge37(stones,a,y-.12*r,b,r*1.32,r*.76,r,rand()*6,0x453f33,[0x97846f,0x74835c,0x817969,0xab976c][j%4],true)
+      const angle=rand()*6;
+      if(pbr38&&Math.max(Math.abs(terrain(a+r,b)-terrain(a-r,b)),Math.abs(terrain(a,b+r)-terrain(a,b-r)))>r*2.25)continue;
+      ledge37(stones,a,y-(pbr38?.35:.12)*r,b,r*1.32,r*.76,r,angle,0x453f33,[0x97846f,0x74835c,0x817969,0xab976c][j%4],true)
    }
-   stones.mesh(tank);
+   const shore=stones.mesh(tank);pbr38?.project(shore);
    ecosystem=riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledger,items,level,width,rand,report:riverReport});
    const p=new T.BufferGeometry();p.setAttribute('position',new T.BufferAttribute(new Float32Array(3*(lite?54:124)),3));
    const dot=document.createElement('canvas');dot.width=dot.height=32;

@@ -22,6 +22,7 @@ function buildOutpost(ctx,plan,route){
      diffuseColor.rgb*=clamp(1.+strength*(raw-center),.31,1.52)*(1.+tint*.32);
    `)
  };
+ ctx.pbr38?.light(mat);
  const glow=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
  const land=new T.Group(),canoe=new T.Group(),paddle=new T.Group(),fire=new T.Group();
  tank.add(land,canoe,fire);canoe.add(paddle);

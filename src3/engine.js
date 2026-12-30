@@ -32759,6 +32759,7 @@ return Math.max(w, -1);
               Kr(Ht.rock, De ? 14 : Yt === "desert" ? 4 : 5, 0.63, 0, "tone"),
               Kr(Ht.pebble, 3, 0.66, 0.001, "tone"),
               (Ne.soil = Yf(1, "tone", Ne.soil, 0.59)));
+            const pbr38 = typeof forest38==='function' ? await forest38(P,Ht,Yt,N,Ga.uTime) : null;
             const es = new P.Texture(Q0[0]);
             ((es.colorSpace = P.SRGBColorSpace), (es.anisotropy = 4), (es.needsUpdate = !0));
             function Qr(t) {
@@ -33065,6 +33066,7 @@ return Math.max(w, -1);
                 Qr(je),
                 dt.add(je));
             })();
+            pbr38?.ground(je.material);
             let Dn = null;
             function Xl() {
               Dn && (dt.remove(Dn), Dn.geometry.dispose());
@@ -33460,6 +33462,7 @@ return Math.max(w, -1);
                   f.setXY(w, f.getX(w) * t * 1.6, f.getY(w) * t * 1.6));
               }
               d.computeVertexNormals();
+              pbr38?.soften(d);
               const g = d.attributes.normal;
               return Wn(d, s, 0.1, (w, _, S, E, R) => {
                 (E.multiplyScalar((.67+.26*Qi(7*w+l,7*S)+.07*Math.sin(24*(_+.13*w)/t+l))*(.82+.18*Math.min(1,1+_/t))),
@@ -33829,7 +33832,9 @@ return Math.max(w, -1);
                       "varying vec3 vBW;\n" +
                       fu +
                       ec +
-                      l.fragmentShader.replace(
+                      l.fragmentShader.replace("#include <lights_physical_fragment>",pbr38 ?
+                        "float river38=texture2D(uWTex,wtUV(vBW.xz)).g-vBW.y; roughnessFactor=mix(roughnessFactor,max(.24,roughnessFactor*.49),smoothstep(-.18,.01,river38));\n#include <lights_physical_fragment>" :
+                        "#include <lights_physical_fragment>").replace(
                         "#include <lights_fragment_end>",
                         "#include <lights_fragment_end>\n{float bL=texture2D(uWTex,wtUV(vBW.xz)).g,bD=bL-vBW.y;\n if(bL>-40.0&&bD>-0.14){float wetK=smoothstep(-0.14,0.0,bD);reflectedLight.directDiffuse*=mix(1.0,0.58,wetK);reflectedLight.indirectDiffuse*=mix(1.0,0.62,wetK);\n  if(bD>0.0){float k=1.0-exp(-bD*1.3);float cz=causticF(vBW.xz*3.15+vec2(uWT*.083,.11*sin(vBW.x*3.+uWT)),uWT*0.55)*0.6+causticF(vBW.zx*4.3+3.1,uWT*0.68+1.7)*0.4;\n   reflectedLight.directDiffuse*=(0.78+cz*1.35*(1.-k*.83))*mix(vec3(1.0),vec3(0.5,0.72,0.68),k);reflectedLight.indirectDiffuse*=mix(vec3(1.0),vec3(0.45,0.63,0.6),k);reflectedLight.directSpecular*=1.0-k*0.8;}}}",
                       )));
@@ -36463,9 +36468,13 @@ return Math.max(w, -1);
                 if(!De&&s!==Ht.blade){
                   const a=.065,n=new he(Qe(g-a,w)-Qe(g+a,w),a*2,Qe(g,w-a)-Qe(g,w+a)).normalize();
                   Bn.quaternion.premultiply(new P.Quaternion().setFromUnitVectors(new he(0,1,0),n));
-                  Bn.position.y-=.009
+                  Bn.position.y-=pbr38&&s===Ht.pebble?.029:.009
                 }
                 const E = U(h.s[0], h.s[1]);
+                if(pbr38&&(s===Ht.pebble||s.alphaTest>.4)){
+                  const steep=Math.max(Math.abs(Qe(g+.09,w)-Qe(g-.09,w)),Math.abs(Qe(g,w+.09)-Qe(g,w-.09)));
+                  if(steep>.21){if(h.col)h.col(g,w);continue}
+                }
                 (Bn.scale.set(E, E * (h.sy || 1), E),
                   Bn.updateMatrix(),
                   d.setMatrixAt(p, Bn.matrix),
@@ -36503,7 +36512,7 @@ return Math.max(w, -1);
                   lift: 0.08,
                   droop: 1,
                   fold: 0.12,
-                  segs: 3,
+                  segs: pbr38?7:3,
                   flat: !0,
                   wind: 0,
                 });
@@ -50757,7 +50766,7 @@ if(An.field&&Array.isArray(An.field.seen)){
               Oe.create && xf());
             var Wo = 30;
 const journey = startTrail({
- THREE:P, tank:dt, scene:Li, camera:mt, mode:Yt, env:N, weather:Xt,
+ THREE:P, tank:dt, scene:Li, camera:mt, mode:Yt, env:N, weather:Xt, pbr38,
  terrain:Qe, water:swimWater, swim:pondSpace,
  identify:hd, colony:()=>$t, syncPlant:sl,
  poseAnt(t,size,tilt,phase){

@@ -6,22 +6,29 @@ function startTrail(ctx) {
  const suitMaterial=new T.MeshStandardMaterial({roughness:.73,metalness:.035,vertexColors:true});
  // Micro-weave in bind space stays fixed to the fabric while limbs move.
  suitMaterial.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec3 stitchPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-     '#include <begin_vertex>\n stitchPos=position;');
-   shader.fragmentShader='varying vec3 stitchPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   shader.vertexShader='attribute float cloth38;varying float fibre38;varying vec3 stitchPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\n stitchPos=position;fibre38=cloth38;');
+   shader.fragmentShader='varying float fibre38;varying vec3 stitchPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
      vec2 coords=vec2(stitchPos.x+stitchPos.z*.86,stitchPos.y-stitchPos.z*.54)*820.;
      float atten=1.-smoothstep(.44,2.9,length(fwidth(coords)));
      float weave=.054*cos(coords.x)*sin(coords.y)+.036*sin(coords.y*1.6);
-     diffuseColor.rgb*=1.+atten*weave;
+     diffuseColor.rgb*=1.+atten*weave*fibre38;
+     diffuseColor.rgb*=.93+.07*smoothstep(-.08,.14,stitchPos.y);
    `)
  };
+ ctx.pbr38?.light(suitMaterial);
+ const shade38=window.RangerShade38?atob(window.RangerShade38):'';
+ let cursor38=0;
  for(const [name,[joint,verts,index,colors]] of Object.entries(window.RangerMesh)){
-    const geo=new T.BufferGeometry(),rgb=[],tint=new T.Color();
+    const geo=new T.BufferGeometry(),rgb=[],fabric=[],tint=new T.Color();
     for(let k=0;k<colors.length;k+=2){
       tint.setHex(colors[k+1]);
-      for(let n=0;n<colors[k];n++)rgb.push(tint.r,tint.g,tint.b)
+      const cloth=[0x9c8351,0x625737,0x998358,0xaa905d,0x424b41,0x535b4c,0x983d27,0x526660].includes(colors[k+1]);
+      for(let n=0;n<colors[k];n++){const ao=shade38?shade38.charCodeAt(cursor38++)/255:1;
+        rgb.push(tint.r*ao,tint.g*ao,tint.b*ao);fabric.push(+cloth)}
     }
+    geo.setAttribute('cloth38',new T.Float32BufferAttribute(fabric,1));
     geo.setAttribute('position',new T.Float32BufferAttribute(verts.map(v=>v/1000),3));
     geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals();
     const bone=parts[name]=new T.Bone();
@@ -39,9 +46,17 @@ function startTrail(ctx) {
    link('forearm'+i,'arm'+i); link('arm'+i,'suit');
  }
  link('helmet','suit');
- const scale=.324;
+ const scale=.324, hip=parts.suit.position.y, upperLeg=parts.shin1.position.length(),
+   lowerLeg=parts.foot1.position.length(), seatDrop=(hip-.377)*scale;
  hero.scale.setScalar(scale);hero.visible=false;tank.add(hero);
  const shadow=new T.Mesh(new T.CircleGeometry(.093,18),new T.MeshBasicMaterial({color:0x0e160b,opacity:.3,transparent:true,depthWrite:false}));
+ if(ctx.pbr38){
+   const c=document.createElement('canvas');c.width=c.height=64;
+   const p=c.getContext('2d'),g=p.createRadialGradient(32,32,0,32,32,32);
+   g.addColorStop(0,'white');g.addColorStop(.45,'#ffffffae');g.addColorStop(1,'#ffffff00');
+   p.fillStyle=g;p.fillRect(0,0,64,64);
+   shadow.material.map=new T.CanvasTexture(c);shadow.material.opacity=.61;
+ }
  shadow.rotation.x=-Math.PI/2;shadow.visible=false;tank.add(shadow);
  const torch=new T.PointLight(0xffebc0,0,3.6,1.6);tank.add(torch);
  const ambient=new T.HemisphereLight(0xe1f5ff,0xffc780,0);scene.add(ambient);
@@ -369,9 +384,9 @@ function startTrail(ctx) {
    if(!force)py=Math.max(h,py);
    gait+=((aboard||mounted?0:force?1:Math.min(1,mag))-gait)*(1-Math.exp(-dt*14));
    const swim=wet&&!leap, bob=gait*Math.sin(walk*2);
-   hero.position.set(px,py+.001+.003*gait,pz);hero.rotation.y=dir;
+   hero.position.set(px,py+.001+.003*gait-(aboard?seatDrop:ride==="ant"?seatDrop*.49:0),pz);hero.rotation.y=dir;
    const torso=parts.suit;
-   torso.position.y=.377+.009*bob+.003*Math.sin(time*3);
+   torso.position.y=hip+.009*bob+.003*Math.sin(time*3);
    torso.rotation.set(swim?.74:.12*gait,.105*gait*Math.sin(walk),.047*gait*Math.cos(walk));
    parts.helmet.rotation.set(swim?-.55:-.06*gait,.09*Math.sin(time*1.6)-torso.rotation.y*.66,0);
    for(const i of [-1,1]){
@@ -382,13 +397,13 @@ function startTrail(ctx) {
         knee.rotation.x=swim?.35+.31*lift:.82;boot.rotation.x=.17;
       }else{
         // Two-link leg: plant the sole on the surface below each stride.
-        const lateral=i*.066, stride=.103*step;
+        const lateral=thigh.position.x, stride=.368*(upperLeg+lowerLeg)*step;
         const x=px+scale*(lateral*Math.cos(dir)+stride*Math.sin(dir));
         const z=pz+scale*(stride*Math.cos(dir)-lateral*Math.sin(dir));
         const dy=clamp((surface(x,z)-py)/scale,-.08,.12);
-        const down=.28-.078*lift-dy, reach=clamp(Math.hypot(down,stride),.055,.28);
-        const bend=Math.acos(clamp((reach*reach-.158**2-.122**2)/(2*.158*.122),-1,1));
-        thigh.rotation.x=-Math.atan2(stride,down)-Math.atan2(.122*Math.sin(bend),.158+.122*Math.cos(bend));
+        const down=upperLeg+lowerLeg-.078*lift-dy, reach=clamp(Math.hypot(down,stride),.055,upperLeg+lowerLeg);
+        const bend=Math.acos(clamp((reach*reach-upperLeg**2-lowerLeg**2)/(2*upperLeg*lowerLeg),-1,1));
+        thigh.rotation.x=-Math.atan2(stride,down)-Math.atan2(lowerLeg*Math.sin(bend),upperLeg+lowerLeg*Math.cos(bend));
         knee.rotation.x=bend;
         const rise=surface(x+.025*Math.sin(dir),z+.025*Math.cos(dir))-surface(x-.025*Math.sin(dir),z-.025*Math.cos(dir));
         boot.rotation.x=-thigh.rotation.x-bend+clamp(-Math.atan2(rise,.05),-.46,.46)+.23*lift;
@@ -412,7 +427,7 @@ function startTrail(ctx) {
    const aimHeading=heading+(mounted?rides.angle:0);
    const sin=Math.sin(aimHeading),cos=Math.cos(aimHeading);
    dirVec.set(sin*Math.cos(pitch),-Math.sin(pitch),-cos*Math.cos(pitch));
-   look.set(px,py+(mounted?ride==='fly'?.433:.074:first?.252:.222),pz);
+   look.set(px,py+(mounted?ride==='fly'?.433:.074:first?(wet?.252:hip>.4?.289:.252):.222),pz);
    next.copy(look);
    if(!first&&!exp?.lens){
       const porch=high&&pz>2.14&&pz<2.74&&px> -4.44;

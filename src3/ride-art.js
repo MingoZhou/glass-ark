@@ -79,6 +79,16 @@ function rideArt(ctx,story,physics,trial,roster){
  const saddle=group(tank),sling=group(tank);
  const worker=macroWorker(ctx,lite);
  const seat=nurseryMesh(T,lite);
+ if(!lite){
+   seat.ball(0,.251,.022,.081,.026,.097,0x36251a,0x845237);
+   seat.ball(0,.281,.016,.073,.030,.085,0x413223,0x94653b);
+   for(const s of [-1,1]){
+     seat.stalk([[.066*s,.25,.055],[.111*s,.194,.05],[.096*s,.095,.043]],.009,.011,0x3a241c,0x976442);
+     seat.stalk([[.061*s,.26,.087],[.067*s,.32,.111],[.052*s,.347,.115],[0,.35,.116]],.008,.007,0x382418,0x99623d);
+     seat.stalk([[.035*s,.35,.116],[.062*s,.345,.115]],.009,.009,0x28211b,0x67402d);
+     seat.ball(.109*s,.197,.047,.009,.013,.016,0x694425,0xb89158)
+   }
+ }else{
  seat.ball(0,.248,.051,.122,.035,.14,0x392518,0x90512c);
  seat.ball(0,.274,.051,.105,.018,.119,0x13514a,0x1e9a83);
  for(const sign of [-1,1]){
@@ -86,7 +96,8 @@ function rideArt(ctx,story,physics,trial,roster){
    seat.ball(.135*sign,.171,.049,.019,.026,.028,0x9a571d,0xffcf70);
  }
  seat.stalk([[-.11,.266,.141],[-.1,.314,.17],[.1,.314,.17],[.11,.266,.141]],.012,.012,0x6b4024,0xedae58);
- seat.mesh(saddle,.47);
+ }
+ const saddleMesh=seat.mesh(saddle,.66);ctx.pbr38?.light(saddleMesh.material);
  const dye=()=>{if(roster.rider?.sp==='butterfly')ctx.tintWing(roster.rider,story.s.amber)};
  const dummy=new T.Object3D(),up=new V(0,1,0);
  function segment(m,i,p,q,r){
@@ -214,7 +225,7 @@ function rideArt(ctx,story,physics,trial,roster){
      const butterfly=roster.rider.m.root;
      sling.position.copy(butterfly.position);sling.rotation.set(0,pi-a.yaw,a.bank,'YXZ');
      hero.updateMatrixWorld(true);butterfly.updateMatrixWorld(true);
-     const grip=tank.worldToLocal(parts['forearm-1'].localToWorld(new V(-.002,-.119,.007)));
+     const grip=tank.worldToLocal(parts['forearm-1'].localToWorld(new V(-.002,parts.suit.position.y>.42?-.181:-.119,.007)));
      const anchor=tank.worldToLocal(butterfly.localToWorld(new V(.012,-.011,0)));
      hook.position.copy(grip);hook.position.y+=.014;
      hook.rotation.set(0,pi-a.yaw,-.64);
