@@ -1,12 +1,14 @@
 # A World in a Tank
 
-Previously Glass Ark. Create an ecosystem, then shrink down and explore the same terrarium. This is the 3.5 forest companions preview. See the [Chinese guide](README.md) for build instructions and limitations. Some new content is currently in Chinese.
+Previously Glass Ark. Create an ecosystem, then shrink down and explore the same terrarium. This is the 3.6 forest floor preview. See the [Chinese guide](README.md) for build instructions and limitations. Some new content is currently in Chinese.
 
 Open the self-contained index.html in a WebGL 2 browser. Choose the gold Explore button in the rainforest. Select River to look for neon tetras, or Reset to return to shore. Move with WASD, drag to look around, press V to change perspective and E to observe. Press Space to jump or ascend, C to dive, P for photography and Esc to return. Back up your old saves before upgrading.
 
-![Blue butterfly above the valley](docs/screenshots/flight-35.jpg)
+![A resident butterfly above the valley](docs/screenshots/flight-36.jpg)
 
-Press G in the rainforest to call either companion. Ride the chestnut ant up the slope, bring a seed back and plant it in the garden. Catch a silk loop under the butterfly with one hand, gather pollen across the river and bring it home. Press F to follow the scent or interact at each stop. Moving manually takes control back. The first flower awards 24 spores and unlocks amber wings. Press V to switch camera angles and X to dismount or land. Space ascends and C descends in flight.
+Press Q in the rainforest to find twelve gathering spots, build three facilities and meet nearby residents. T gathers nearby supplies. Use the ant feeder to restock the colony, the plant rack to irrigate seedlings and the lantern to collect spores. Each has three levels and replenishes on the in-game calendar. Greet a resident and deliver the requested materials for a daily reward. Three completed days increase gathering yields. Seven improve bonding.
+
+Press G to call an available resident by name. Ants and adult butterflies retain their identity, energy, journal and relationships. The selected animal moves to the player and is temporarily enlarged. When you dismount, it resumes autonomous behavior there. Empty populations cannot supply mounts. Ride the leafcutter ant up the slope, bring a seed back and plant it in the garden. Catch a silk loop under the butterfly with one hand, gather pollen across the river and bring it home. Press F to follow the scent or interact at each stop. Moving manually takes control back. The first flower awards 24 spores and unlocks amber wings. Press V to switch camera angles and X to dismount or land. Space ascends and C descends in flight.
 
 Choose the six-gate time trial from the same panel. Fly through each gold ring in sequence. The teal ring shows the next gate. F turns you toward the target. You control the throttle and altitude. Your best simulation time and story milestones are saved. Each visit starts on foot.
 

@@ -70,3 +70,11 @@
 }
 #rd-panel #rd-race{margin:10px 0 0;background:#2b574c;box-shadow:none;border-radius:14px;width:100%;display:flex;justify-content:space-between;padding:0 15px;min-height:51px;color:#ffe2a5}
 #rd-panel #rd-race b{font-size:15px}#rd-panel #rd-best{margin:0;color:#dfebcc}
+.rd-native{display:flex;gap:7px;align-items:stretch;min-width:0}
+.rd-native span{min-width:0;overflow-wrap:anywhere}
+#rd-panel .rd-native :is(#rd-ant,#rd-fly){min-width:0;flex:1;padding:7px 9px}
+#rd-panel .rd-native svg{width:47px;flex:none}
+#rd-panel .rd-native b{font-size:15px}
+#rd-panel .rd-native small{line-height:1.45}
+#rd-panel .rd-native button+button{margin:9px 0 0;padding:0 8px;font-size:12px;border-radius:14px;background:#244f45}
+#rd-panel button:disabled{opacity:.62;cursor:default}

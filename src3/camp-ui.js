@@ -216,6 +216,18 @@ function fieldKit33(ctx,ui,kit){
    for(const [name,x,z,tx,ty] of [['营地',-4.1,3.2,265,339],['码头',-6.06,1.65,148,264],['睡莲湾',2.3,2.5,429,288],['北岸',A.x,-2.2,234,148]]){
      dot(x,z,'#503824',10);dot(x,z,'#ffd481',7);text(name,tx,ty)
    }
+   const progress=ctx.ledger.habitat36;
+   if(progress){
+     for(const p of FORAGE36){
+       if(progress.picked & (1<<p.id))continue;
+       dot(p.x,p.z,'#102b23',7);dot(p.x,p.z,['#f4ac68','#dae7ef','#ed659e'][p.k],4.8)
+     }
+     for(const [i,label] of ['落枝','溪石','花露'].entries()){
+       const x=41+i*109;
+       cx.fillStyle='#0d382adc';cx.fillRect(x-19,14,102,41);
+       dot((x-360)/20,-9.3,['#f4ac68','#dae7ef','#ed659e'][i],8);text(label,x+15,43)
+     }
+   }
    if(pin){dot(pin.x,pin.z,'#ff6637',14);dot(pin.x,pin.z,'#fff1d9',6)}
    const p=read();cx.save();cx.translate(360+p.x*20,220+p.z*20);cx.rotate(p.heading);
    cx.fillStyle='#fff';cx.strokeStyle='#163d38';cx.lineWidth=4;

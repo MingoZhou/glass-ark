@@ -57,7 +57,7 @@ function startTrail(ctx) {
  '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+(forest?button('river',label('潜看鱼群','River')):'')+'</div><div id="tr-hint"></div>';
  document.body.appendChild(ui);
  const $=id=>ui.querySelector('#tr-'+id);
- let exp=null,rides=null,began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
+ let exp=null,rides=null,field=null,began=0,active=false,first=false,time=0,walk=0,vy=0,wet=false,heading=0,pitch=.11,dir=Math.PI;
  let px=0,py=0,pz=0,flash=false,under=false,dive=0,leap=false,notice=0;
  let gait=0,camDist=.78,padX=0,padY=0,pan=null,joy=null,savedFog,transition=0;
  const keys=new Set(),startPos=new V(),startQ=new T.Quaternion(),look=new V(),target=new V(),next=new V(),dirVec=new V();
@@ -121,13 +121,13 @@ function startTrail(ctx) {
    startPos.copy(camera.position);startQ.copy(camera.quaternion);
    reset(camp?[diary.camp[0],diary.camp[1]+.68,diary.camp[2]]:start);
    $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label(forest?'WASD 移动 · B 建设 · F 交互 · M 地图 · Z 望远镜 · V 视角':'WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
-   say(label(forest?'点「林间伙伴」骑蚂蚁、乘蝶飞行，或去营地建设':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
+   say(label(forest?'野外手册可采集和建造。林间伙伴可与缸里的动物同行。':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
    update(0,0)
  }
  function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
-   active=false;ui.hidden=true;document.body.classList.remove('walking30');
-   rides?.end();exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
+   active=false;field?.frame(camera.position,hero.position,false);ui.hidden=true;document.body.classList.remove('walking30');
+   field?.close();rides?.end();exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();
    ctx.save()
  }
@@ -212,7 +212,7 @@ function startTrail(ctx) {
      else book.close();
    };
  }
- $('home').onclick=()=>{rides?.end();exp?.exit();stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
+ $('home').onclick=()=>{field?.close();rides?.end();exp?.exit();stopWatch();if(first)toggle();reset();say(label('回到了探险起点','At the trailhead'))};
  $('lamp').onclick=()=>{flash=!flash;$('lamp').setAttribute('aria-pressed',String(flash))};
  $('camp').onclick=()=>{
     if(sea||wet||py>surface(px,pz)+.03)return say(label('请在平坦干燥的岸上扎营','Find dry ground'));
@@ -233,7 +233,8 @@ function startTrail(ctx) {
    }
  };
  exp=fieldKit33(ctx,ui,kit);
- rides=fieldRides(ctx,ui,{...kit,exp,parts,hero})
+ rides=fieldRides(ctx,ui,{...kit,exp,parts,hero});
+ field=fieldPanel(ctx,ui,kit,rides,exp)
  }
  const stick=$('pad'),touch=$('look');
  function stickMove(e){
@@ -259,6 +260,8 @@ function startTrail(ctx) {
  listen(window,'keydown',e=>{
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
+  if(field?.open&&e.target.closest?.('#fk-sheet button')&&['Enter','Space'].includes(e.code)){e.stopImmediatePropagation();return}
+  if(field?.key(e.code,e.repeat)){e.preventDefault();e.stopImmediatePropagation();return}
   if(rides&&!watching&&!book?.open&&!exp?.frozen){
     if(rides.open&&e.target.closest?.('#rd-panel button')&&['Enter','Space'].includes(e.code)){e.stopImmediatePropagation();return}
     if(rides.key(e.code,e.repeat)){e.preventDefault();e.stopImmediatePropagation();return}
@@ -287,6 +290,7 @@ function startTrail(ctx) {
    px=x;pz=z
  }
  function update(dt,sim){
+   field?.update(dt,active);
    wildlife.tick(sim,active&&!watching?hero.position:null);
    if(!active){exp?.idle(dt);return}
    book?.refresh();
@@ -294,7 +298,7 @@ function startTrail(ctx) {
    heading+=dt*1.7*(down('ArrowRight')-down('ArrowLeft'));
    pitch=clamp(pitch+dt*(down('ArrowDown')-down('ArrowUp')),-1.2,1.15);
    let forward=down('KeyW')-down('KeyS')+padY,side=down('KeyD')-down('KeyA')+padX;
-   if(exp?.frozen||rides?.open)forward=side=0;
+   if(exp?.frozen||rides?.open||field?.open)forward=side=0;
    const ridden=rides?.step(dt,forward,side,heading,down('Space')-down('KeyC'),down('ShiftLeft'));
    const ride=rides?.a.kind,mounted=!!ridden;
    const force=ridden||exp?.advance(dt,forward,side),layer=exp?.layer;
@@ -425,6 +429,7 @@ function startTrail(ctx) {
    if(exp?.tour)exp.overview(camera,target);
    const fov=mounted?(camera.aspect<.82?69:54):exp?.tour?(camera.aspect<.82?73:54):exp?.lens?52/exp.lens:(camera.aspect<.82?78:65)-ease*26;
    if(camera.fov!==fov||camera.near!==.008){camera.near=.008;camera.fov=fov;camera.updateProjectionMatrix()}
+   field?.frame(camera.position,look,mounted||!first);
    if(exp?.lens)exp.focus(nearest());
    under=camera.position.y<water(camera.position.x,camera.position.z)-.018;
    groundFog.density=.026*(1-ease);if(under){pondFog.density=sea?.102:.23;scene.fog=pondFog}else scene.fog=groundFog;
@@ -437,10 +442,10 @@ function startTrail(ctx) {
    if(forest){
      const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=860;
      const hint=mounted?(touch?'摇杆移动 · 滑动转向 · 点循香可领路':'WASD 移动 · F 交互 · V 镜头 · Shift 加速'+(ride==='fly'?' · 空格升 C 降':'')+' · X 落地'):
-       touch?'左侧摇杆移动 · 右侧滑动转向':'WASD 移动 · G 伙伴 · B 营地 · F 交互 · M 地图 · Z 望远镜';
+       touch?'左侧摇杆移动 · 右侧滑动转向':'WASD 移动 · Q 手册 · T 采集 · G 伙伴 · B 营地 · F 交互';
      if($('hint').textContent!==hint)$('hint').textContent=hint
    }
-   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(ride==='ant'?'骑蚁':ride==='fly'?'蝶飞':exp?.tour?'营地全景':aboard?'独木舟':high?(pz<2.14?'绳桥':'树屋'):climbing?'攀爬':under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
+   $('detail').textContent=label('第 ','Day ')+env.day+label(' 天 · ',' · ')+(ride?rides.roster.rider?.name?.slice(0,9)||'同行':exp?.tour?'营地全景':aboard?'独木舟':high?(pz<2.14?'绳桥':'树屋'):climbing?'攀爬':under?label('水下','Underwater'):wet?label('游泳','Swimming'):label('徒步','On foot'))+'  ·  '+label('见闻 ','Seen ')+diary.seen.length;
  }
  function bind(){
    if(document.querySelector('#tr-enter'))return;

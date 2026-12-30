@@ -30427,7 +30427,7 @@ var tg,
               po = {
                 high: { pr: 1.5, shadow: 1024, shadows: !0, grass: 1, scatter: 1, bloom: !0, dof: !1 },
                 mid: { pr: 1.25, shadow: 1024, shadows: !0, grass: 0.55, scatter: 0.65, bloom: !0, dof: !1 },
-                low: { pr: 1, shadow: 512, shadows: !1, grass: 0.22, scatter: 0.3, bloom: !1, dof: !1 },
+                low: { pr: window.RangerMesh.helmet[1].length<6500?1.2:1, shadow: 512, shadows: !1, grass: 0.22, scatter: 0.3, bloom: !1, dof: !1 },
               };
             let Si = (() => {
                 try {
@@ -30723,7 +30723,7 @@ const de = ie("#art21"),
               el = 0;
             const ru = (t, s) =>
               Math.min(
-                window.devicePixelRatio || 1,
+                Math.max(window.devicePixelRatio || 1, Si==="high"?1.28:1),
                 Math.min($i.pr, 1.5),
                 Math.sqrt((Si === "low" ? 1e6 : 2e6) / Math.max(1, t * s)),
               ) * Us;
@@ -31117,7 +31117,8 @@ const de = ie("#art21"),
                     w: 96,
                     h: 256,
                   })),
-                  (Ne.fern = en(128, 512, (l, h, d) => {
+                  (Ne.fern = en(256, 1024, (l, h, d) => {
+                  l.scale(2,2);h/=2;d/=2;
                     l.clearRect(0, 0, h, d);
                     const p = h / 2;
                     for (let f = d - 14; f > 4; f -= 8) {
@@ -32380,14 +32381,14 @@ return Math.max(w, -1);
               return Math.pow(Ue(t / s, 0, 1.4), 1.5) * (o == null ? 1 : o);
             }
             function Gr(t, s, o, l) {
-              const h = l.segs || 6,
+              const h = (l.segs || 6)*(l.wid>.19?2:1),
                 d = Math.cos(o),
                 p = Math.sin(o),
                 f = -p,
                 g = d,
                 w = l.len / h,
                 _ = l.wid / 2,
-                S = l.fold || 0,
+                S = (l.fold || 0)*(l.wid>.19?1.58:1),
                 E = l.tint || ln,
                 R = l.hr || 1;
               let z = s.x,
@@ -32402,8 +32403,9 @@ return Math.max(w, -1);
                 const de = fe / h;
                 yr.copy(E).multiplyScalar(l.flat ? 1 : 0.55 + 0.45 * Math.min(1, 1.8 * de + 0.1));
                 const ke = Os(D, R, l.wind),
+                  flutter36=l.wid>.19?.094*Math.sin(de*8+o*3)+.113*de*Math.sin(12*de+o):0,
                   re = f * _ * j,
-                  _e = _ * Q,
+                  _e = _ * (Q+flutter36),
                   ze = g * _ * j,
                   Pe = t.v(z - re, D - _e + S * _, G - ze, 0, de, yr, ke),
                   Ge = t.v(z, D, G, 0.5, de, yr, ke),
@@ -32773,16 +32775,16 @@ return Math.max(w, -1);
                 (t.material.onBeforeCompile = (h) => {
                   ((h.uniforms.habitat20 = { value: es }),
                     (h.vertexShader =
-                      "attribute vec4 ecotype20; varying vec4 life20; varying vec2 loc20;\n" +
+                      "attribute vec4 ecotype20; varying vec4 life20; varying vec2 loc20; varying vec3 slope36;\n" +
                       h.vertexShader.replace(
                         "#include <begin_vertex>",
-                        "#include <begin_vertex>\nlife20=ecotype20;loc20=position.xz;",
+                        "#include <begin_vertex>\nlife20=ecotype20;loc20=position.xz;slope36=position;",
                       )),
                     (h.fragmentShader =
-                      "uniform sampler2D habitat20;\n    varying vec4 life20; varying vec2 loc20;\n    vec3 tile20(vec2 a,float k){\n      vec2 v=1.0-abs(mod(a,2.0)-1.0);\n      return texture2D(habitat20,vec2(.25*k,.75)+.011+v*.228).rgb;\n    }\n    " +
+                      "uniform sampler2D habitat20;\n    varying vec4 life20; varying vec2 loc20; varying vec3 slope36;\n    vec3 tile20(vec2 a,float k){\n      vec2 v=1.0-abs(mod(a,2.0)-1.0);\n      return texture2D(habitat20,vec2(.25*k,.75)+.011+v*.228).rgb;\n    }\n    " +
                       h.fragmentShader.replace(
                         "#include <map_fragment>",
-                        "#include <map_fragment>\n    vec2 a20=loc20*.78; vec2 b20=mat2(.8,.6,-.6,.8)*a20;\n    vec3 land20=tile20(a20,0.)*life20.r+tile20(b20,1.)*life20.g+tile20(a20,3.)*life20.b+tile20(b20,2.)*life20.a;\n    float luma20=dot(land20,vec3(.22,.69,.09));\n    diffuseColor.rgb=diffuseColor.rgb*(.72+1.2*luma20)+.098*land20;",
+                        "#include <map_fragment>\n    vec2 a20=loc20*.78; vec2 b20=mat2(.8,.6,-.6,.8)*a20;\n    vec3 land20=tile20(a20,0.)*life20.r+tile20(b20,1.)*life20.g+tile20(a20,3.)*life20.b+tile20(b20,2.)*life20.a;\n    vec3 face36=abs(normalize(cross(dFdx(slope36),dFdy(slope36)))); vec3 weights36=pow(face36,vec3(3.)); weights36/=max(.001,dot(weights36,vec3(1.))); vec3 sides36=tile20(slope36.yz*1.55,2.)*weights36.x+tile20(slope36.xy*1.55,2.)*weights36.z; land20=land20*weights36.y+sides36; float luma20=dot(land20,vec3(.22,.69,.09));\n    diffuseColor.rgb=diffuseColor.rgb*(.72+1.2*luma20)+.098*land20;",
                       )));
                 }),
                 (t.material.customProgramCacheKey = () => "soil20"));
@@ -35614,7 +35616,7 @@ return Math.max(w, -1);
                         new he(U(-0.5, 0.5), 0.62 * t, U(-0.5, 0.5)),
                         new he(U(-0.4, 0.4), t, U(-0.4, 0.4)),
                       ];
-                    xo(s, d, [0.36, 0.26, 0.19, 0.12], ln, 14, t, 0.08, 4);
+                    xo(s, d, [0.36, 0.26, 0.19, 0.12], ln, 23, t, 0.065, 9);
                     const p = new P.CatmullRomCurve3(d);
                     for (let w = 0; w < 5; w++) {
                       const _ = (w / 5) * 6.283 + U(-0.3, 0.3),
@@ -36454,6 +36456,11 @@ return Math.max(w, -1);
                 if (!_ || Math.random() > _) continue;
                 const S = Qe(g, w) + (h.y || 0);
                 (Bn.position.set(g, S, w), Bn.rotation.set(U(-1, 1) * (h.tilt || 0), U(0, 6.28), U(-1, 1) * (h.tilt || 0)));
+                if(!De&&s!==Ht.blade){
+                  const a=.065,n=new he(Qe(g-a,w)-Qe(g+a,w),a*2,Qe(g,w-a)-Qe(g,w+a)).normalize();
+                  Bn.quaternion.premultiply(new P.Quaternion().setFromUnitVectors(new he(0,1,0),n));
+                  Bn.position.y-=.009
+                }
                 const E = U(h.s[0], h.s[1]);
                 (Bn.scale.set(E, E * (h.sy || 1), E),
                   Bn.updateMatrix(),
@@ -36997,6 +37004,15 @@ return Math.max(w, -1);
                   s(vt(0.01, 5907475, [-0.018, 0.03, 0]), -1),
                   s(vt(0.012, 5907475, [-0.03, 0.033, 0]), -1),
                   s(vt(0.036, 3807759, [-0.07, 0.036, 0], [1.35, 1, 1.05], 14, 10), -1));
+                for(const sign of [-1,1]){
+                  s(vt(.009,0x221210,[.073,.037,sign*.023],[1,1.14,.82]),-1);
+                  s(vt(.0027,0xffedcc,[.076,.041,sign*.029]),-1);
+                  s(vt(.0029,0xdb9557,[.14,.07,sign*.05]),6+(sign<0?1:0),new he(.08,.045,sign*.01));
+                }
+                for(let j=0;j<4;j++){
+                  const r=.0365*Math.sqrt(1-((j-1.5)*.34)**2);
+                  s(vt(r,0x642b17+j*0x040200,[-.046-j*.016,.037,0],[.50,1,1.06],14,10),-1)
+                }
                 const h = [0.035, 0.02, 0.005],
                   d = [0.05, 0, -0.06];
                 for (let j = 0; j < 2; j++) {
@@ -37005,8 +37021,10 @@ return Math.max(w, -1);
                     const de = new he(h[fe], 0.024, 0.012 * Q),
                       ke = new he(h[fe] + 0.4 * d[fe], 0.05, 0.055 * Q),
                       re = new he(h[fe] + d[fe], 0, 0.085 * Q);
-                    (s(ft(de, ke, 0.0045, 0.0038, 4858386, 4), 3 * j + fe, de),
-                      s(ft(ke, re, 0.0036, 0.0025, 4858386, 4), 3 * j + fe, de));
+                    (s(ft(de, ke,.0058,.0048,0x774026,8),3*j+fe,de),
+                      s(vt(.0055,0xa45226,[ke.x,ke.y,ke.z],undefined,7,5),3*j+fe,de),
+                      s(ft(ke,re,.0041,.0023,0x432014,7),3*j+fe,de),
+                      s(ft(re,[re.x-.014,.001,re.z+.012*Q],.0026,.0013,0x261519,6),3*j+fe,de));
                   }
                 }
                 for (let j = 0; j < 2; j++) {
@@ -37069,18 +37087,7 @@ return Math.max(w, -1);
               })(),
               xs = new P.Group();
             dt.add(xs);
-            const Lr = (() => {
-                const t = (s) => {
-                  const o = new P.Shape();
-                  (o.moveTo(s[0][0], s[0][1]), o.splineThru(s.slice(1).map((p) => new zi(p[0], p[1]))), o.closePath());
-                  const l = new P.ShapeGeometry(o, 14),
-                    h = l.attributes.uv,
-                    d = l.attributes.position;
-                  for (let p = 0; p < h.count; p++) h.setXY(p, (d.getX(p) + 0.17) / 0.27, d.getY(p) / 0.28);
-                  return (l.rotateX(Math.PI / 2), l);
-                };
-                return { fore: t(Ne.FW), hind: t(Ne.HWN) };
-              })(),
+            const Lr = residentWings(P),
               a0 = (() => {
                 const t = new P.SphereGeometry(1, 48, 32),
                   s = t.attributes.position,
@@ -37968,7 +37975,7 @@ return Math.max(w, -1);
             const En = (t) => Kt[t].length,
               fl = (t) => Math.round(hi[t].cap * (t === "ant" && Si === "low" ? 0.6 : 1));
             function ml(t, s) {
-              if (!s.alive || s.heldBy || s.stuck || s.hidden || s.safe || s === t) return !1;
+              if (!s.alive || s.heldBy || s.stuck || s.hidden || s.safe || s.trip36 || s === t) return !1;
               const o = t.S.diet && t.S.diet[s.sp];
               return (
                 !!o &&
@@ -37992,6 +37999,7 @@ return Math.max(w, -1);
                   if (
                     p &&
                     p.alive &&
+                    !p.trip36 &&
                     !p.heldBy &&
                     !p.stuck &&
                     lc(t, p) < 1.5 * (o.reach * t.scale + 0.08) &&
@@ -38876,7 +38884,16 @@ return Math.max(w, -1);
                         Ee = bt.getObjectByName("Ankle");
                       (_e.push(re.getObjectByName("Eye " + Ve)), ze.push({ hip: wt, knee: bt, ankle: Ee }));
                     }
-                    const Pe = new P.Mesh(new P.SphereGeometry(0.052, 18, 14), gt.sac);
+                    // Add pads and a dorsal ridge to the rig used by the existing tree frog.
+                    const detail36=[];
+                    for(const sign of [-1,1]){
+                      for(let j=0;j<14;j++){
+                        const u=j/13,x=-.097+u*.181;
+                        detail36.push(vt(.0035,0xb2b340,[x,.123+.038*Math.sin(2.24*u),(.061+.012*Math.sin(3*u))*sign],[2.4,.83,1],7,5))
+                      }
+                    }
+                    re.add(on(detail36,gt.soft));
+                    const Pe = new P.Mesh(new P.SphereGeometry(0.052, 24, 18), gt.sac);
                     (Pe.position.set(0.138, 0.061, 0), Pe.scale.setScalar(0.15), re.add(Pe));
                     const Ge = new P.CylinderGeometry(0.007, 0.006, 1, 8);
                     (Ge.rotateZ(-Math.PI / 2), Ge.translate(0.5, 0, 0));
@@ -39380,10 +39397,20 @@ return Math.max(w, -1);
                                   gt.soft,
                                 );
                               o.add(h);
+                              const parts36=[];
+                              for(let j=0;j<6;j++)parts36.push(vt(.015-j*.00093,j%2?0x236577:0x1c2d48,[-.009-.0165*j,.001,0],[1.21,1,1],10,7));
+                              for(const k of [-1,1]){
+                                parts36.push(vt(.008,0x182335,[.066,.011,.011*k]),vt(.0021,0xb8f9ff,[.068,.015,.017*k]));
+                                for(let j=0;j<3;j++){
+                                  let x=.037-j*.017;
+                                  parts36.push(ft([x,0,.006*k],[x+.012,-.014,k*.022],.0025,.0017,0x33251f,5),ft([x+.012,-.014,k*.022],[x-.01,-.031,k*.035],.0017,.0011,0x221911,5))
+                                }
+                              }
+                              o.add(on(parts36,gt.soft));
                               const d = (g) => {
                                   const w = new P.Group(),
-                                    _ = new P.Mesh(Lr.fore, gt.wing[s]),
-                                    S = new P.Mesh(Lr.hind, gt.wing[s]);
+                                    _ = new P.Mesh(Lr.fore, Lr.finish(false,s)),
+                                    S = new P.Mesh(Lr.hind, Lr.finish(true,s));
                                   (g < 0 && ((_.scale.z = -1), (S.scale.z = -1)), (_.castShadow = S.castShadow = !0));
                                   const E = new P.Group();
                                   return (E.add(S), w.add(_, E), w.position.set(0.02, 0.006, 0.008 * g), o.add(w), { pv: w, hp: E });
@@ -42394,6 +42421,7 @@ return Math.max(w, -1);
                       d.traverse((p) => {
                         var g, w;
                         if (!p.isMesh || !((w = (g = p.geometry) == null ? void 0 : g.attributes) != null && w.uv)) return;
+                        if(p.material.userData.nativeWing36)return;
                         const f = p.material;
                         p.material = Array.isArray(f) ? f.map((_) => u0(t, _)) : u0(t, f);
                       }),
@@ -43018,6 +43046,7 @@ return Math.max(w, -1);
                 for (let S = 0; S < w.length; S++) {
                   const E = w[S];
                   if (!E.alive) continue;
+                  if(E.trip36){h+=_.resp*E.scale;continue}
                   ((E.age += t / ji), (E.ph += t));
                   const R = _.stageBurn ? _.stageBurn[E.stage] : _.burn;
                   if (
@@ -43080,6 +43109,7 @@ return Math.max(w, -1);
                           for (const _ of pl(g.x, g.z, g.r + 0.3)) {
                             if (
                               _.sp !== w ||
+                              _.trip36 ||
                               _.stuck ||
                               _.heldBy ||
                               !_.alive ||
@@ -43774,7 +43804,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                   if (!cn.includes(o.sp)) continue;
                   let l;
                   try {
-                    l = new Wr(o.sp, o.x, o.z, { stage: o.st, scale: o.sc, energy: o.e, age: o.ag, name: o.n, h: o.h });
+                    l = new Wr(o.sp, o.x, o.z, { stage: o.st, variant:o.wing36, scale: o.sc, energy: o.e, age: o.ag, name: o.n, h: o.h });
                   } catch (h) {
                     continue;
                   }
@@ -47032,7 +47062,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 if (S === "ant") continue;
                 const E = hi[S];
                 for (const R of Kt[S])
-                  if (R.alive && R.m) {
+                  if (R.alive && R.m && !R.trip36) {
                     if (
                       (R.heldBy && (Cp(R.heldBy, os), (R.x = os.x), (R.z = os.z), (R.y = os.y)),
                       E.anim && E.anim(R, s),
@@ -47053,6 +47083,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
               const g = ya.walk.array;
               for (const S of Kt.ant) {
                 if (!S.alive || S.hidden) continue;
+                S.slot36=p; if(S.trip36){p++;continue}
                 let E,
                   R = S.x,
                   z = S.z;
@@ -48667,6 +48698,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                           y: l(g.y || 0),
                           h: l(g.h),
                           st: g.stage,
+                          wing36:g.sp==="butterfly"?g.variant:undefined,
                           sc: l(g.scale),
                           e: l(g.energy),
                           ag: l(g.age),
@@ -50721,6 +50753,21 @@ if(An.field&&Array.isArray(An.field.seen)){
 const journey = startTrail({
  THREE:P, tank:dt, scene:Li, camera:mt, mode:Yt, env:N, weather:Xt,
  terrain:Qe, water:swimWater, swim:pondSpace,
+ identify:hd, colony:()=>$t, syncPlant:sl,
+ poseAnt(t,size,tilt,phase){
+   const i=t.slot36;if(i==null||i>=ya.mesh.count)return;
+   Bn.position.set(t.x,t.y,t.z);Bn.rotation.set(0,-t.h,tilt,'YZX');
+   Bn.scale.setScalar(size);Bn.updateMatrix();ya.mesh.setMatrixAt(i,Bn.matrix);
+   ya.walk.setXY(i,phase,Math.min(1,t.speed*.9));
+   ya.mesh.instanceMatrix.needsUpdate=ya.walk.needsUpdate=true
+ },
+ tintWing(t,amber){
+   for(const side of [t.m.L,t.m.R])for(const mesh of [side.pv.children[0],side.hp.children[0]]){
+     if(!mesh.userData.base36)mesh.userData.base36=mesh.material;
+     mesh.material=amber?Lr.finish(mesh===side.hp.children[0],3):mesh.userData.base36
+   }
+ },
+ finishWing(t){this.tintWing(t,false);t.m.L.pv.rotation.y=t.m.R.pv.rotation.y=0},
  obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
  save:()=>wr(true), cameraShot:()=>$d(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear()},
  riverReport:(kind,msg,count,point)=>{

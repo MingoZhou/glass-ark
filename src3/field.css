@@ -1,0 +1,71 @@
+#field36 *{box-sizing:border-box}
+#field36 :is(#fk-open,#fk-target){position:absolute;display:flex;gap:7px;align-items:center;justify-content:center;right:20px;top:calc(var(--top) + 145px);background:#173e2ff2;box-shadow:0 2px 10px #061e1857;margin:0}
+#field36 #fk-open svg{color:#ffcf7d}
+#field36 #fk-target{top:calc(var(--top) + 195px);right:20px;background:#10392dea}
+#field36 #fk-target.ready{background:#ffdb8c;color:#2b250c}
+#trail30.on-ride #fk-open{top:calc(var(--top) + 95px)}
+#trail30.on-ride #fk-target{top:calc(var(--top) + 145px)}
+#trail30:is(.ride-menu,.exp-open,.exp-lens,.exp-climb,.exp-tour,.exp-high,.exp-sail,.watching,.log-open,.trial36) #field36,
+#trail30.field-open>:not(#field36),#trail30.field-open #field36>:is(#fk-open,#fk-target){visibility:hidden}
+#fk-cover{position:absolute;inset:0;background:linear-gradient(270deg,#001e1a88,#071c1005)}
+#fk-sheet{position:absolute;right:21px;top:calc(var(--top) + 22px);width:min(409px,calc(100% - 24px));max-height:calc(100% - var(--top) - var(--bottom) - 44px);display:flex;flex-direction:column;color:#fef3d7;overflow:hidden;border-radius:23px;background:linear-gradient(137deg,#18483ffb,#092a25fb);border:1px solid #eaedaf61;box-shadow:0 10px 26px #051e17a1}
+#fk-sheet header,#fk-sheet nav,.fk-row{display:flex;align-items:center;gap:8px}
+#fk-sheet header{padding:10px 14px 6px}
+#fk-sheet strong{font:700 21px var(--display);letter-spacing:1px}
+#fk-sheet svg,#fk-day{color:#ffd688}
+#fk-day{font-size:12px;margin-left:auto}
+#field36 #fk-sheet button{border-radius:14px;color:#1b301f;background:#ffda86;min-height:40px;justify-content:center;margin:0;padding:0 13px;font-size:13px}
+#field36 #fk-sheet :is(.fk-quiet,#fk-close){color:#fff8dd;background:#10342e;border-color:#71ae91a8}
+#field36 #fk-sheet #fk-close{font-size:21px;min-width:40px;border-radius:22px}
+#fk-stock{font-size:14px;background:#042c26a1;color:#cde9ce;text-align:center;padding:11px 4px;margin:4px 14px 0;border-radius:15px;font-weight:600}
+#fk-sheet nav{padding:10px 14px}
+#field36 #fk-sheet nav button{flex:1;background:transparent;color:#cce5cd;border-color:transparent}
+#field36 #fk-sheet nav button[aria-pressed=true]{background:#d8f4c7;color:#124234}
+#fk-list{padding:0 14px 3px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#fk-list .fk-row{background:#e3ffdb0b;border:1px solid #dafdc122;border-radius:16px;min-height:70px;padding:11px;margin-bottom:7px;touch-action:pan-y}
+#fk-list .fk-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#fk-list .fk-order{background:linear-gradient(110deg,#494a25b3,#77582755);border-color:#f1c66659}
+#fk-list .fk-order b{color:#ffdc91}
+#fk-list b{font-size:15px}
+#fk-list small{display:block;line-height:1.55;white-space:pre-line;font-size:12px;margin-top:3px;color:#c1dbcc}
+#fk-list .fk-foot{background:none;border:0;margin:0}
+#fk-list .fk-foot b{font-size:13px;color:#b5df96}
+#fk-list .fk-node:before{content:"";width:17px;height:25px;background:linear-gradient(97deg,#60391f,#df9b65,#9c5928);border-radius:7px 4px;transform:rotate(31deg);margin:0 11px 0 6px}
+#fk-list .k1:before{border-radius:39% 68% 50% 67%;background:linear-gradient(120deg,#e0e9d8,#80958a 60%,#536b69);transform:rotate(59deg)}
+#fk-list .k2:before{background:radial-gradient(circle at 28% 44%,#ffe9c8 1px,#ffc772 2px,#e7782e);border-radius:60% 40% 63% 37%/76% 50% 50% 24%;transform:rotate(19deg)}
+#fk-msg{padding:12px 15px 14px;border-top:1px solid #e3fdd229;font-size:13px;line-height:1.5;color:#ffe0a1;min-height:43px}
+#fk-sheet button:disabled{opacity:.6;cursor:default}
+@media(max-width:860px),(pointer:coarse){
+ #field36 #fk-open,#trail30.on-ride #fk-open{right:12px;top:calc(var(--top) + 121px);font-size:12px;padding:0 10px}
+ #field36 #fk-target,#trail30.on-ride #fk-target{right:12px;top:calc(var(--top) + 171px);font-size:12px;padding:0 10px}
+ #trail30.on-ride #fk-open{top:calc(var(--top) + 72px);left:12px;right:auto}
+ #trail30.on-ride #rd-call{top:calc(var(--top) + 120px);left:12px}
+ #trail30.on-ride #tr-memo{top:calc(var(--top) + 173px);max-width:88vw}
+ #trail30.on-ride #fk-target{top:calc(var(--top) + 122px)}
+ #fk-sheet{top:calc(var(--top) + 9px);right:50%;transform:translateX(50%);max-height:calc(100% - var(--top) - var(--bottom) - 18px)}
+ #field36 #fk-sheet button{padding:0 10px;min-height:43px}
+ #fk-sheet strong{font-size:17px}
+}
+@media(max-width:375px){
+ #fk-sheet header{padding:7px 9px;gap:5px}
+ #fk-list{padding:0 8px}
+ #fk-list .fk-row{gap:5px;padding:9px}
+ #fk-sheet #fk-day{font-size:11px}
+ #field36 #fk-sheet button{padding:0 8px}
+ #fk-stock{font-size:12px}
+ #field36 #fk-open{font-size:11px;gap:3px}
+}
+@media(max-height:480px) and (min-width:550px){
+ #fk-sheet header{padding:3px 10px}
+ #fk-stock{margin:0 14px;padding:5px}
+ #fk-sheet nav,#fk-msg{padding:5px 12px;min-height:auto}
+ #field36 #fk-target,#trail30.on-ride #fk-target{top:calc(var(--top) + 7px);right:158px}
+ #trail30.on-ride #fk-open{left:12px;top:calc(var(--top) + 61px)}
+ #trail30.on-ride #rd-call{top:calc(var(--top) + 110px)}
+ #trail30.on-ride #tr-memo{top:calc(var(--top) + 91px)}
+}
+@media(max-width:460px){
+ #fk-list .fk-row:has([id^="fk-ride"]){flex-wrap:wrap}
+ #fk-list .fk-row:has([id^="fk-ride"])>div{flex-basis:100%}
+ #fk-list .fk-row:has([id^="fk-ride"])>button{flex:1}
+}

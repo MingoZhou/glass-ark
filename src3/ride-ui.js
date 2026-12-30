@@ -3,7 +3,8 @@
 function fieldRides(ctx,ui,kit){
  const {read,set,clear,say,exp,hero,parts,closeRiver}=kit;
  const story=bloomStory(ctx.ledger,ctx.env,ctx.save),{s}=story;
- const physics=ridePhysics(ctx,story),{a}=physics,trial=skyTrial(story),art=rideArt(ctx,story,physics,trial);
+ const roster=residentRoster(ctx,read);
+ const physics=ridePhysics(ctx,story),{a}=physics,trial=skyTrial(story),art=rideArt(ctx,story,physics,trial,roster);
  const root=document.createElement('div');root.id='rides35';ui.appendChild(root);
  const antIcon='<svg viewBox="0 0 80 64" aria-hidden="true"><g fill="none" stroke="#efbb7c" stroke-width="2.4" stroke-linecap="round"><path d="M40 33 34 21 20 18M44 30 44 14 36 7M47 31 58 17 68 19M43 34 39 49 25 57M49 34 53 51 62 56M53 32 65 41 73 40M57 19 59 8 66 4M61 22 72 13 77 14"/></g><g stroke="#542126" stroke-width="1.5"><ellipse fill="#bb5537" cx="22" cy="38" rx="17" ry="12" transform="rotate(-14 22 38)"/><ellipse fill="#d97445" cx="43" cy="31" rx="10" ry="9"/><circle fill="#e48848" cx="58" cy="25" r="11"/><path fill="#57bca0" d="M34 22h14l-2 10H35z"/></g><circle cx="62" cy="23" r="4" fill="#1c2022"/><circle cx="63" cy="22" r="1.5" fill="white"/></svg>';
  const flyIcon='<svg viewBox="0 0 80 64" aria-hidden="true"><g stroke="#0d2138" stroke-width="3.8" stroke-linejoin="round"><path fill="#519dff" d="M39 34C-1-1 13 80 37 49L40 37 43 49C69 78 81 3 41 34Z"/><path fill="#46dbeb" d="M40 35C32 9 7 4 4 8Q4 40 40 37Q74 41 76 8C70 4 50 10 40 35Z"/><path d="M40 23v21M40 34 15 17M40 34 65 17M40 32l-4-15m4 15 4-15" stroke-width="2"/></g><g fill="#ffdc7c"><circle cx="24" cy="46" r="4"/><circle cx="56" cy="46" r="4"/></g></svg>';
@@ -15,24 +16,31 @@ function fieldRides(ctx,ui,kit){
   '<div class="rd-title"><strong>林间伙伴</strong>'+btn('close','×')+'</div><div class="rd-body">'+
   '<div class="rd-story"><b>一粒种子的旅行</b><span id="rd-count"></span></div><div id="rd-steps"></div>'+
   '<div id="rd-prompt"></div>'+
-  btn('ant',antIcon+'<span><b>骑上赤栗蚁</b><small>翻过土坡，背起一粒种子</small></span><em>›</em>')+
-  btn('fly',flyIcon+'<span><b>钩住蓝闪蝶</b><small>单手悬挂，飞越林梢采花粉</small></span><em>›</em>')+
+  '<div class=rd-native>'+btn('ant',antIcon+'<span><b>骑上切叶蚁</b><small>翻过土坡，背起一粒种子</small></span>')+btn('ant-next','换一只')+'</div>'+
+  '<div class=rd-native>'+btn('fly',flyIcon+'<span><b>钩住蝴蝶</b><small>单手悬挂，飞越林梢采花粉</small></span>')+btn('fly-next','换一只')+'</div>'+
   btn('race','<b>穿花试飞</b><small id="rd-best"></small>')+
   '<div class="rd-row">'+btn('color','琥珀蝶翼')+btn('again','再种一株')+'</div><p id="rd-tip" role="status"></p></div></section>';
  const $=id=>root.querySelector('#rd-'+id),panel=$('panel');
  let clock=0,lift=0,angle=0,landing=null,cool=0,signature='',view=0;
  const isOpen=()=>!panel.hidden;
  const available=()=>!exp.frozen&&exp.layer!=='climb'&&!ui.classList.contains('watching')&&!ui.classList.contains('log-open');
- const name=k=>k==='ant'?'赤栗蚁':'蓝闪蝶';
+ const name=k=>k==='ant'?'切叶蚁':'蝴蝶';
  function message(){
+   for(const k of ['ant','fly']){
+     const t=roster.choose(k),el=$(k),fly=k==='fly';
+     el.disabled=!t;$(k+'-next').disabled=roster.list(k).length<2;
+     el.querySelector('b').textContent=t?(fly?'钩住 ':'骑上 ')+t.name:'暂无'+(fly?'成年蝴蝶':'空闲工蚁');
+     el.querySelector('small').textContent=t?(fly?t.S.VAR[t.variant]:'切叶蚁')+' · 能量 '+Math.round(100*t.energy)+'% · 亲密 '+(t.bond18||0):fly?'等待羽化或从缸外引入':'等工蚁出巢或放下食物';
+   }
+   $('race').disabled=!trial.current()&&!roster.choose('fly');
    const p=BLOOM_PATH[s.step];
    $('best').textContent=trial.current()?'退出挑战':s.best?'最佳 '+(s.best/1000).toFixed(2)+' 秒':'6 道花环 · 计时挑战';
    $('steps').innerHTML=['搬种','播种','采粉','授粉'].map((l,i)=>'<span class="'+(s.step===i?'current':s.step>i?'done':'')+'">'+(s.step>i?'✓ ':i+1+' ')+l+'</span>').join('');
    $('count').textContent=s.runs?'已开花 '+s.runs+' 次':'初次旅程';
    $('prompt').textContent=p?'和'+name(p.kind)+'一起去'+p.name+'，'+p.action+'。':'花圃开花了！可以给蝴蝶换上琥珀色的翅膀。';
-   $('color').hidden=!s.runs;$('color').textContent=s.amber?'换蓝色蝶翼':'换琥珀蝶翼';
+   $('color').hidden=!s.runs;$('color').textContent=s.amber?'还原本色':'换琥珀蝶翼';
    $('again').hidden=s.step!==4;
-   $('tip').textContent=s.step===4?'本次旅程已保存。可以自由骑行，也可以开始下一趟。':'两位伙伴随时可选。点「循香」跟随花香，移动即可自由探索。'
+   $('tip').textContent=s.step===4?'本次旅程已保存。可以自由骑行，也可以开始下一趟。':'选中缸里的居民一起旅行。下坐骑后，它会从落脚点继续生活。'
  }
  function close(){
    panel.hidden=$('shade').hidden=true;ui.classList.remove('ride-menu');clear();lift=0
@@ -43,29 +51,34 @@ function fieldRides(ctx,ui,kit){
    clear();lift=0;closeRiver();ui.classList.add('ride-menu');panel.hidden=$('shade').hidden=false;message()
  }
  function end(){
-   close();trial.stop();physics.exit();landing=null;view=angle=0;signature='';
-   ui.classList.remove('on-ride','on-wing');$('live').hidden=true;
+   close();trial.stop();roster.release();physics.exit();landing=null;view=angle=0;signature='';
+   ui.classList.remove('on-ride','on-wing','trial36');$('live').hidden=true;
    hero.rotation.x=hero.rotation.z=0;hero.rotation.order='XYZ';
    art.draw(clock,0,hero,parts,false)
  }
  function begin(kind){
    const loc=read();
-   if(landing)return;
-   trial.stop();
+   if(landing)return false;
+   const t=roster.choose(kind);
+   if(!t){
+     const msg=kind==='ant'?'没有空闲工蚁。请等它出巢或放下食物。':'缸里暂时没有可同行的成蝶。';
+     if(isOpen()){message();$('tip').textContent=msg}else say(msg);
+     return false
+   }
    if(kind==='ant'&&a.kind==='fly'){close();land('ant');return}
-   if(kind==='ant'&&exp.layer==='deck'){ $('tip').textContent='木板太窄了，请先回到树下，或乘蓝闪蝶出发。';return }
+   if(kind==='ant'&&exp.layer==='deck'){ $('tip').textContent='木板太窄了，请先回到树下，或乘蝴蝶出发。';return }
    if(!physics.begin(kind,loc)){
      const text='附近没有合适的落脚处。先乘蝶飞到开阔的岸边吧。';
      if(isOpen())$('tip').textContent=text;else say(text);
      return
    }
-   close();exp.exit();closeRiver();view=angle=0;signature='';
+   trial.stop();roster.take(kind,t);close();exp.exit();closeRiver();view=angle=0;signature='';
    set(a.x,a.y,a.z,a.yaw,kind==='ant'?.12:.11);
    // Show the animal's profile at rest. Movement then steers relative to view.
    if(kind==='ant')a.yaw-=2.08;else a.yaw-=.27;
    ui.classList.add('on-ride');ui.classList.toggle('on-wing',kind==='fly');$('live').hidden=false;
    $('out').textContent=kind==='ant'?'下蚁背':'落地';
-   say('',0);refresh()
+   say(t.name+' 和你一起出发。',1.7);refresh();return true
  }
  function land(next=''){
    if(landing)return;
@@ -78,7 +91,7 @@ function fieldRides(ctx,ui,kit){
  }
  function refresh(){
    if(!a.kind)return;
-   const gate=trial.current();
+   const gate=trial.current();ui.classList.toggle('trial36',!!gate);
    if(gate){
      const [x,y,z]=gate;
      const d=Math.hypot(x-a.x,z-a.z),dy=y-(a.y+.35);
@@ -103,7 +116,7 @@ function fieldRides(ctx,ui,kit){
  }
  function color(){
    if(!story.dye()){say('换色未保存，请检查本地存储。');return}
-   art.dye();message();say(s.amber?'琥珀蝶翼':'蓝闪蝶翼',1.8)
+   art.dye();message();say(s.amber?'琥珀蝶翼':'原本的蝶翼',1.8)
  }
  function act(){
    if(!a.kind||landing)return;
@@ -115,17 +128,18 @@ function fieldRides(ctx,ui,kit){
    const reward=story.action(a);
    if(reward<0){say('进度未保存，请检查存储空间后重试。');return}
    a.auto=false;a.pace=0;
-   say(['','把种子绑好了，送它去花圃吧。','种子发芽了！钩住蓝闪蝶去北岸取粉。','花粉沾上了蝶腹，带它回家吧。','花开了！获得 '+reward+' 孢子，解锁琥珀蝶翼。'][s.step],3.7);
+   say(['','把种子绑好了，送它去花圃吧。','种子发芽了！钩住蝴蝶去北岸取粉。','花粉沾上了蝶腹，带它回家吧。','花开了！获得 '+reward+' 孢子，解锁琥珀蝶翼。'][s.step],3.7);
    refresh()
  }
  $('race').onclick=()=>{
    if(trial.current()){trial.stop();close();refresh();say('已退出试飞。');return}
-   begin('fly');
+   if(!begin('fly'))return;
    physics.begin('fly',SKY_START);
    a.y=SKY_START.y;a.altitude=1.42;
    set(a.x,a.y,a.z,a.yaw,.115);
    trial.start();say('移动开始计时，穿过金环。蓝环是下一站。',4);refresh()
  };
+ for(const k of ['ant','fly'])$(k+'-next').onclick=()=>{roster.cycle(k);message()};
  $('call').onclick=menu;$('close').onclick=$('shade').onclick=close;
  $('ant').onclick=()=>begin('ant');$('fly').onclick=()=>begin('fly');$('out').onclick=()=>land();
  $('color').onclick=color;
@@ -152,6 +166,7 @@ function fieldRides(ctx,ui,kit){
  function step(dt,f,r,yaw,vertical,boost){
    clock+=dt;cool-=dt;
    if(!a.kind)return null;
+   if(!roster.available(roster.rider)){end();say('同行结束，居民已离开。');return null}
    const ant=a.kind==='ant',guided=a.auto;
    if(landing){
      const {q,from,next}=landing;
@@ -178,7 +193,7 @@ function fieldRides(ctx,ui,kit){
    }
    refresh();
    angle+=([0,1.17,Math.PI][view]-angle)*(1-Math.exp(-dt*6));
-   const y=a.y+(ant?.242+.009*Math.sin(2*a.phase):.028*Math.sin(a.phase));
+   const y=a.y+(ant?.183+.005*Math.sin(2*a.phase):.028*Math.sin(a.phase));
    // During the last bend, frame the flower from the clearing. Facing the
    // rider's heading from behind would put the treehouse rail in the shot.
    const garden=BLOOM_PATH[3];
@@ -215,5 +230,9 @@ function fieldRides(ctx,ui,kit){
    }
    art.draw(clock,dt,hero,parts,active)
  }
- return {a,step,pose,key,end,story,physics,trial,menu,act,get open(){return isOpen()},get angle(){return angle},blur(){lift=0}}
+ function invite(t){
+   if(!roster.select(t)||a.kind||!available()||landing)return false;
+   return begin(t.sp==='ant'?'ant':'fly')
+ }
+ return {a,roster,invite,step,pose,key,end,story,physics,trial,menu,act,get open(){return isOpen()},get angle(){return angle},blur(){lift=0}}
 }
