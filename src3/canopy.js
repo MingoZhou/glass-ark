@@ -86,7 +86,7 @@ async function forest38(T,materials,mode,env,clock){
  apply(materials.rock,'rock_face_03',.83);
  apply(materials.pebble,'rock_face_03',.47);
  apply(materials.bark,'bark_brown_02',.73);
- for(const k of ['leafBroad','leafVar','fern','moss','litter','blade','clover','reed'])light(materials[k]);
+ for(const k of ['leafBroad','leafVar','fern','moss','litter','blade','clover','reed']){light(materials[k]);foliage39(materials[k],maps)}
  function project(mesh,bark=false){
    const g=mesh.geometry,p=g.attributes.position,uv=[];
    for(let i=0;i<p.count;i++){
@@ -140,5 +140,5 @@ async function forest38(T,materials,mode,env,clock){
    const v=new T.Vector3();
    refs.forEach((a,i)=>{v.fromBufferAttribute(n,i).lerp(a,.74).normalize();n.setXYZ(i,v.x,v.y,v.z)})
  }
- return {ground(m){if(forest)apply(m,'forest_ground_04',.87)},project,light,soften}
+ return {maps,THREE:T,ground(m){if(forest)apply(m,'forest_ground_04',.87)},project,light,soften}
 }

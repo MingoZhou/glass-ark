@@ -18,15 +18,27 @@ function startTrail(ctx) {
    `)
  };
  ctx.pbr38?.light(suitMaterial);
+ const portrait=window.FaceUV39;
+ if(portrait) dress39(ctx,suitMaterial);
+ let faceIndex=0;
  const shade38=window.RangerShade38?atob(window.RangerShade38):'';
  let cursor38=0;
  for(const [name,[joint,verts,index,colors]] of Object.entries(window.RangerMesh)){
-    const geo=new T.BufferGeometry(),rgb=[],fabric=[],tint=new T.Color();
+    const geo=new T.BufferGeometry(),rgb=[],fabric=[],chart=[],region=[],tint=new T.Color();
     for(let k=0;k<colors.length;k+=2){
       tint.setHex(colors[k+1]);
       const cloth=[0x9c8351,0x625737,0x998358,0xaa905d,0x424b41,0x535b4c,0x983d27,0x526660].includes(colors[k+1]);
       for(let n=0;n<colors[k];n++){const ao=shade38?shade38.charCodeAt(cursor38++)/255:1;
-        rgb.push(tint.r*ao,tint.g*ao,tint.b*ao);fabric.push(+cloth)}
+        rgb.push(tint.r*ao,tint.g*ao,tint.b*ao);fabric.push(+cloth);
+        if(portrait){
+          const c=colors[k+1],skin=c===0xd7a589;
+          region.push(skin?1:[0x593a2a,0x875336].includes(c)?2:cloth?3:0);
+          if(skin){chart.push(portrait[faceIndex++]/65535,portrait[faceIndex++]/65535)}else chart.push(0,0)
+        }}
+    }
+    if(portrait){
+      geo.setAttribute('chart39',new T.Float32BufferAttribute(chart,2));
+      geo.setAttribute('region39',new T.Float32BufferAttribute(region,1))
     }
     geo.setAttribute('cloth38',new T.Float32BufferAttribute(fabric,1));
     geo.setAttribute('position',new T.Float32BufferAttribute(verts.map(v=>v/1000),3));
@@ -146,6 +158,7 @@ function startTrail(ctx) {
  }
  let diving=false;function clear(){diving=false;keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
+   ctx.clearOutside?.();
    active=false;field?.frame(camera.position,hero.position,false);ui.hidden=true;document.body.classList.remove('walking30');
    field?.close();rides?.end();exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
    scene.fog=savedFog;camera.fov=camera.aspect<.8?52:36;camera.near=.02;camera.updateProjectionMatrix();

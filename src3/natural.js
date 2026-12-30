@@ -36,18 +36,19 @@ function macroWorker({THREE:T,tank,terrain},lite){
      b.stalk([[x,.166+.09*r,s*.118*r],[x-.012,.166+.099*r,s*(.123*r+.003)]],.001,.0001,0x864538,0x9b7753,2)
    }
  }
- b.mesh(root,.35);
+ const carapace=b.mesh(root,.57);
+ if(!lite&&typeof integument39==='function')integument39(carapace.material,'ant');
  // Axial profiles preserve the swollen ends and narrow neck of each leg.
  const profile=[.49,.92,1,.91,.8,.73,.61,.52,.64,.61,.31];
  const geo=new T.CylinderGeometry(1,1,1,lite?7:12,10),pos=geo.attributes.position;
- const joints=new T.InstancedMesh(new T.SphereGeometry(1,lite?7:12,lite?6:10),new T.MeshStandardMaterial({color:0x632c15,roughness:.37}),18);
+ const joints=new T.InstancedMesh(new T.SphereGeometry(1,lite?7:12,lite?6:10),new T.MeshStandardMaterial({color:0x632c15,roughness:.62}),18);
  joints.frustumCulled=false;root.add(joints);
  for(let i=0;i<pos.count;i++){
    let r=profile[Math.round((pos.getY(i)+.5)*10)];
    pos.setXYZ(i,pos.getX(i)*r,pos.getY(i),pos.getZ(i)*r)
  }
  geo.computeVertexNormals();
- const limbs=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.43}),42);
+ const limbs=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.59}),42);
  limbs.frustumCulled=false;limbs.castShadow=!lite;root.add(limbs);
  const obj=new T.Group(),dir=new V(),up=new V(0,1,0),col=new T.Color();
  let n=0,kneeCount=0;
@@ -111,8 +112,12 @@ function fieldFloor({THREE:T,terrain,tank,mode,water,path,width,pbr38},start){
  function blade(x,y,z,a,r,h,w,bow,lo,hi,lean=0){
    const c=cos(a),s=sin(a);
    b.sheet(2,lite?4:7,(u,v)=>{
-     const l=sin(PI*v),p=(2*u-1)*w*(.025+l**.68),t=r*v+lean*l;
-     return [x+c*t-p*s,y+h*v+bow*l+abs(p)*.29,z+s*t+p*c,b.shade(lo,hi,v*(.85+.14*l),u===.5?1.22:.86)]
+     const k=sin(47*x+16*z+5*a),dry=pbr38&&k>.81;
+     const l=sin(PI*v),f=2*u-1,p=f*w*(.025+l**.68)*(pbr38?1+.078*sin(24*v+f+a):1),t=r*v+lean*l;
+     const fold=pbr38?p*(.34*sin(5*v+a)+.28*k)-v**4*(dry?.22:.048)*r:0;
+     const tint=b.shade(lo,hi,v*(.85+.14*l),u===.5?1.22:.86);
+     if(dry)tint.lerp(new T.Color(0x986029),Math.min(1,v**5*(1+.35*abs(f))));
+     return [x+c*t-p*s,y+h*v+bow*l+abs(p)*.29+fold,z+s*t+p*c,tint]
    })
  }
  function fern(x,y,z,a,length){
@@ -171,7 +176,7 @@ function fieldFloor({THREE:T,terrain,tank,mode,water,path,width,pbr38},start){
  }
  const mesh=b.mesh(tank,.84);mesh.castShadow=false;
  const rocks=stone.mesh(tank,.89);
- if(pbr38){pbr38.light(mesh.material);pbr38.project(rocks);return}
+ if(pbr38){pbr38.light(mesh.material);foliage39(mesh.material,pbr38.maps);pbr38.project(rocks);return}
  rocks.material.customProgramCacheKey=()=>'valley-stone';
  rocks.material.onBeforeCompile=shader=>{
    shader.vertexShader='varying vec3 rockP;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n rockP=position;');

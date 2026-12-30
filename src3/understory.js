@@ -37,10 +37,16 @@ function nurseryMesh(T,lite){
    const sa=Math.sin(a),ca=Math.cos(a);
    sheet(lite?6:10,lite?14:26,(u,v,i,j)=>{
      const f=2*u-1,s=Math.sin(v*Math.PI);
+     const seed=Math.sin(81*x+39*z+3.51*a),edge=Math.abs(f)**5;
+     const nick=!lite&&Math.sign(seed)===Math.sign(f)&&Math.abs(seed)>.52?
+        .179*Math.sqrt(Math.max(0,1-((v-.48-.28*Math.cos(41*seed))/.056)**2)):0;
      const r=v*length+.022*s*Math.sin(4*a+5*v),
-       w=width*f*(.035+Math.pow(s,.67))*(1+.027*Math.sin(29*v+f));
+       w=width*f*(.035+Math.pow(s,.67))*(1+.027*Math.sin(29*v+f)-nick*edge);
      const b=y+rise*v+bow*s+width*(.27*Math.abs(f)-.28*f*f*f*f+.084*f*Math.sin(v*17+a))*s;
-     return [x+r*sa+w*ca,b,z+r*ca-w*sa,shade(base,tip,.76*v+.22*Math.abs(f),u===.5?1.56:.92+.1*Math.sin(40*v-6*Math.abs(f))+.04*Math.cos(17*f))]
+     const curl=lite?0:width*(.37*f*s*Math.sin(4*v+a)+.137*edge*s*Math.cos(23*v+a)-.51*v**4*(.5+seed));
+     const tint=shade(base,tip,.76*v+.22*Math.abs(f),u===.5?1.56:.92+.1*Math.sin(40*v-6*Math.abs(f))+.04*Math.cos(17*f));
+     if(!lite)tint.lerp(new T.Color(0xa06229),Math.min(.92,nick*edge*4.6+Math.max(0,-seed-.65)*(2.5*v**6+.67*edge)));
+     return [x+r*sa+w*ca,b+curl,z+r*ca-w*sa,tint]
    })
  }
  function mesh(parent,roughness=.66){

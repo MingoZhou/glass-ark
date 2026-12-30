@@ -37073,7 +37073,7 @@ return Math.max(w, -1);
                   R.setAttribute("aHip", new P.BufferAttribute(S, 3)));
                 const z = new P.InstancedBufferAttribute(new Float32Array(640), 2);
                 (z.setUsage(P.DynamicDrawUsage), R.setAttribute("aWalk", z));
-                const D = new P.MeshPhysicalMaterial({ vertexColors: !0, roughness: 0.46, clearcoat: 0.31, clearcoatRoughness: 0.35 });
+                const D = new P.MeshPhysicalMaterial({ vertexColors: !0, roughness: .58, clearcoat:.05, clearcoatRoughness:.55 });
                 ((D.onBeforeCompile = (j) => {
                   ((j.uniforms.uTime = Ga.uTime),
                     (j.vertexShader =
@@ -37089,6 +37089,7 @@ return Math.max(w, -1);
                   ((G[2 * j] = R.attributes.position.getX(j) * 14 + 0.5),
                     (G[2 * j + 1] = R.attributes.position.getZ(j) * 14 + R.attributes.position.getY(j) * 7 + 0.5));
                 (R.setAttribute("uv", new P.BufferAttribute(G, 2)), Kr(D, 16, 0.54, 4e-4, "tone"));
+                if(pbr38)integument39(D,'ant');
                 const H = new P.InstancedMesh(R, D, 320);
                 ((H.count = 0), (H.frustumCulled = !1), (H.castShadow = !1), (H.receiveShadow = !0), dt.add(H));
                 const $ = new Bt();
@@ -37180,8 +37181,8 @@ return Math.max(w, -1);
                                 ? _t(0.042, 0.064, Math.sin(((t - 0.54) / 0.2) * Math.PI * 0.65)) * (1 + 0.055 * Math.sin(72 * t))
                                 : _t(0.062, 0.008, Math.pow((t - 0.74) / 0.26, 0.9)) * (1 + 0.04 * Math.sin(72 * t))),
                   (o.r = l),
-                  (o.fy = t < 0.12 ? 0.58 : t < 0.5 ? 0.64 : 0.82),
-                  (o.fz = t < 0.12 ? 1.08 : 1));
+                  (o.fy = pbr38 ? .65+.15*Et(.10,.29,t)+.03*Et(.53,.69,t) : t < 0.12 ? 0.58 : t < 0.5 ? 0.64 : 0.82),
+                  (o.fz = pbr38 ? 1+.08*(1-Et(.08,.15,t)) : t < 0.12 ? 1.08 : 1));
               },
               Xs = (t, s, o) => {
                 let l;
@@ -37455,6 +37456,8 @@ return Math.max(w, -1);
                   (o.roughness = 0.47),
                   (o.clearcoat = 0.18),
                   (o.vertexColors = !0));
+                // Reef fish use the atlas directly and skip the generic species pass.
+                if(pbr38)integument39(o,'fish');
               }
             }
             function cl(t) {
@@ -38314,6 +38317,7 @@ return Math.max(w, -1);
                   o = t.clone(),
                   l = t.clone();
                 for (const re of [t, s, o, l]) re.userData.native21 = !0;
+                if(pbr38){integument39(o,'frog');integument39(l,'crab');s.clearcoat=.16;s.roughness=.31;l.emissiveIntensity=.09}
                 (Kr(o, 19, 0.48, 91e-5, "tone"), Kr(l, 28, 0.27, 86e-5, "tone"), l.emissive.setHex(4592899));
                 const h = (...re) => new he(...re),
                   d = (re) => new Se(re),
@@ -38404,15 +38408,15 @@ return Math.max(w, -1);
                 }
                 function R(re, _e) {
                   const ze = p(re, "Eye " + _e, 0.136, 0.172, _e * 0.085);
-                  ze.rotation.y = _e * 0.78;
+                  ze.rotation.y = _e * (pbr38?.52:.78);
                   const Pe = [g(1645840, 0, 0, 0, 0.033, 0.034, 0.033, 24)],
                     Ge = _(11, 52, (Te, it) => {
                       const Ve = Te * 2 * Math.PI,
                         wt = 0.029 * it * Math.cos(Ve),
                         bt = 0.028 * it * Math.sin(Ve),
                         Ee = 0.78 + 0.18 * Math.sin(36 * Ve + 0.45 * Math.sin(Ve * 16)) + 0.15 * Math.sin(67 * Ve + 8 * it),
-                        St = d(14855228)
-                          .lerp(d(16246174), 0.38 + 0.36 * Math.sin(Ve))
+                        St = d(0x825523)
+                          .lerp(d(0xd3ac5b), 0.38 + 0.36 * Math.sin(Ve))
                           .multiplyScalar(Ee * (1 - 0.7 * Et(0.82, 1, it)));
                       return [[wt, bt, _e * (0.018 + 0.017 * Math.sqrt(1 - 0.83 * it * it))], St];
                     });
@@ -38423,8 +38427,8 @@ return Math.max(w, -1);
                   }
                   (Pe.push(
                     Ge,
-                    g(527885, 0.001, 0, 0.034 * _e, 0.022, 0.01, 0.004, 20),
-                    g(16776941, 0.009, 0.01, 0.035 * _e, 0.005, 0.0045, 0.0028),
+                    g(527885, 0.001, 0, 0.034 * _e, 0.022, pbr38?.012:.01, 0.004, 20),
+                    g(16776941, 0.009, 0.01, 0.035 * _e, 0.0028, 0.0025, 0.0014),
                     g(16777215, 0.017, 0.004, 0.032 * _e, 0.0018, 0.0018, 0.002),
                   ),
                     f(ze, "Amber iris", Pe, s));
@@ -40570,10 +40574,11 @@ return Math.max(w, -1);
                       o.hind.forEach((S) => {
                         ((S.hip.rotation.z = 1.5 * -d), (S.knee.rotation.z = 2.2 * d), (S.ankle.rotation.z = 0.6 * -d));
                       }));
+                    if(pbr38)leap39(P,t,Qe);
                     const f = t.croak > 0 ? Math.max(0, Math.sin((1.8 - t.croak) * Math.PI * 5)) : 0;
                     o.sac.scale.setScalar(0.15 + 0.95 * f);
                     const g = t.state === "eat" && t.st > t.S.hunt.eatT - 0.8 ? 0.35 : Math.sin(0.9 * t.ph) > 0.995 ? 0.2 : 1;
-                    o.eyes.forEach((S) => (S.scale.y = g));
+                    o.eyes.forEach(S=>S.scale.set(pbr38?.80:.88,(pbr38?.74:.88)*g,pbr38?.78:.88));
                     const w = t.S.hunt;
                     let _ = 0;
                     if (t.state === "strike") {
@@ -40985,6 +40990,19 @@ return Math.max(w, -1);
                           ],
                           gt.soft,
                         );
+                      if(pbr38){
+                        l.scale.z=1.55; h.scale.z=1.77; d.scale.z=1.47;
+                        h.scale.y=1.11;h.position.x=-.003;h.scale.x=1.14;
+                        const detail=[];
+                        for(const side of [-1,1]){
+                          detail.push(vt(.0027,0xfaf1cd,[.006,.01,.098*side],[1,1,.87],8,6));
+                          detail.push(vt(.0031,0x352116,[.065,.006,side*.037],[1.3,.75,.8],8,6));
+                          const jaw=[[.08,-.022,0],[.07,-.023,.031],[.044,-.023,.055],[.009,-.023,.069],[-.028,-.022,.073]];
+                          const point=j=>[j[0],j[1],side*j[2]];
+                          for(let k=1;k<jaw.length;k++)detail.push(ft(point(jaw[k-1]),point(jaw[k]),.0019,.0014,0x592e19,6))
+                        }
+                        o.add(on(detail,gt.soft))
+                      }
                       (o.add(l, h, d), t.add(o));
                       const p = [];
                       for (const [w, _] of [
@@ -40993,18 +41011,25 @@ return Math.max(w, -1);
                       ])
                         for (const S of [1, -1]) {
                           const E = new P.Group(),
+                            elbow=pbr38?(_>0?-.026:.046):.022,
+                            wrist=pbr38?(_>0?.027:-.015):.046,
                             R = [
-                              ft([0, 0, 0], [0.022, -0.01, 0.078 * S], 0.022, 0.016, 15577925, 7),
-                              ft([0.022, -0.01, 0.078 * S], [0.046, -0.068, 0.1 * S], 0.015, 0.011, 15577925, 6),
+                              ft([0, 0, 0], [elbow, -0.01, 0.078 * S], 0.022, 0.016, 15577925, 7),
+                              ft([elbow, -0.01, 0.078 * S], [wrist, -0.068, 0.1 * S], 0.015, 0.011, 15577925, 6),
                             ];
                           for (const D of [-0.65, -0.28, 0.08, 0.42, 0.78]) {
-                            const G = 0.046 + 0.036 * Math.cos(D),
+                            const G = wrist + 0.036 * Math.cos(D),
                               H = S * (0.1 + 0.032 * Math.sin(D + 0.55));
-                            (R.push(ft([0.046, -0.068, 0.1 * S], [G, -0.074, H], 0.0042, 0.0028, 15119450, 4)),
+                            (R.push(ft([wrist, -0.068, 0.1 * S], [G, -0.074, H], 0.0042, 0.0028, 15119450, 4)),
                               R.push(vt(0.0048, 16180414, [G, -0.074, H], [1.2, 0.6, 1.1], 6, 5)));
                           }
+                          if(pbr38){
+                            for(const [x,y,u,r] of [[elbow,-.01,.078,.017],[wrist,-.066,.099,.012],[0,0,.01,.022]])
+                               R.push(vt(r,0xd9994a,[x,y,u*S],[1,.91,1.06],11,8));
+                            for(let j=0;j<6;j++)R.push(vt(.0057,0x513420,[elbow*(.23+j*.119),.008-j*.002,S*(.018+.009*j)],[1,.72,1],6,5))
+                          }
                           const z = on(R, gt.soft);
-                          ((z.castShadow = !0), E.add(z), t.add(E), p.push({ piv: E, ri: w, s: S, kind: _ }));
+                          ((z.castShadow = !0), E.add(z), t.add(E), p.push({ piv: E, ri: w, s: S, kind: _,elbow,wrist }));
                         }
                       const f = new P.CylinderGeometry(0.0055, 0.0045, 1, 5);
                       (f.rotateZ(-Math.PI / 2), f.translate(0.5, 0, 0));
@@ -41059,7 +41084,14 @@ return Math.max(w, -1);
                       ((f.x += (-R / z) * _),
                         (f.z += (E / z) * _),
                         Yc(g, null, o.body.o),
-                        (f.y = Qe(f.x, f.z) + o.body.o.r * o.body.o.fy * t.scale * 0.95 + (g < 0.25 ? 0.025 * t.scale : 0)));
+                        (f.y = Qe(f.x, f.z) + o.body.o.r * o.body.o.fy * t.scale * 1.04 + (g < 0.25 ? 0.038 * t.scale : .018*t.scale)));
+                    }
+                    if(pbr38){
+                      // Smooth the spine without dropping the belly below the sand.
+                      for(let k=0;k<2;k++)for(let j=1;j<43;j++){
+                        const v=o.pts;
+                        v[j].y=Math.max(v[j].y-.003*t.scale,(v[j-1].y+2*v[j].y+v[j+1].y)*.25)
+                      }
                     }
                     ((o.body.prof = (p, f, g) => {
                       (Yc(p, f, g), (g.r *= t.scale));
@@ -41079,6 +41111,7 @@ return Math.max(w, -1);
                             .addScaledVector(h.S[g], p.s * h.R[g] * 0.72)
                             .addScaledVector(h.Uv[g], 0.32 * -h.R[g]),
                           p.piv.scale.setScalar(t.scale));
+                        if(pbr38&&geckoGait39(P,t,p,Qe,mt))return;
                         const w = t.gph + (f % 2 ? Math.PI : 0) + (p.kind < 0 ? Math.PI : 0);
                         (p.piv.rotateY(0.55 * Math.sin(w) * t.move * p.s),
                           p.piv.rotateX(0.24 * Math.max(0, Math.cos(w)) * t.move * p.s));
@@ -42025,6 +42058,7 @@ return Math.max(w, -1);
                   (Au(t, 0, 1.2 * t.scale), ad.contact(t));
                   const o = t.m,
                     l = t.threat > 0 ? 1 : 0;
+                  if(pbr38&&clawGait39(P,t,s,Qe,mt))return;
                   (o.claws.forEach((h, d) => {
                     ((h.rotation.z = 0.69 * l + 0.035 * Math.sin(2 * t.ph + d)),
                       (h.rotation.x = (d ? 1 : -1) * l * 0.28),
@@ -42420,6 +42454,7 @@ return Math.max(w, -1);
                 Kr(l, d, p, t === "bird" ? 9e-4 : h ? 0.0022 : 75e-5, h ? "" : "tone"),
                 l.isMeshPhysicalMaterial && ((l.clearcoat = Math.min(0.44, l.clearcoat)), (l.clearcoatRoughness = 0.35)),
                 (l.name = "Ark / " + t),
+                pbr38 && ([Oi.clown,Oi.damsel,Oi.grouper,Oi.moray].includes(s)?integument39(l,'fish'):t==='gecko'&&s===gt.gecko&&integument39(l,'gecko')),
                 kp.set(o, l),
                 l
               );
@@ -43919,7 +43954,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                     jn("lizard", 0, 3),
                     Nu(5, 5, !0))
                   : _s === 0
-                    ? (jn("cricket", 0, 24), dd(0, 3, 0), jn("spider", 0, 1), jn("mantis", 0, 1), jn("lizard", 0, 6))
+                    ? (jn("cricket", 0, 24), dd(0, 3, 0), jn("spider", 0, 1), jn("mantis", 0, 1), jn("lizard", 0, 6), pbr38 && Yt==="desert" && !Kt.gecko.length && new Wr("gecko",-3.6,4.45,{stage:"adult",h:0}))
                     : _s === 1
                       ? (jn("cricket", 1, 30),
                         dd(1, 10, 4),
@@ -49159,7 +49194,10 @@ if(An.field&&Array.isArray(An.field.seen)){
                   (le.r = le.tR = s),
                   (le.theta = le.tTheta = 0.034),
                   (le.phi = le.tPhi = 1.245),
-                  (Or = {
+                  // On desktop the exterior viewpoint belongs to the player.
+                  // Do not enter the automatic fly-in or hide the glass.
+                  typeof scans38!=="undefined" ? (Or=null,oi.on=false,Fo(),Th(),xf()) :
+                  ((Or = {
                     t: t ? Ac : 0,
                     hero: null,
                     started: performance.now(),
@@ -49169,7 +49207,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                   Zu(!1),
                   (ie("#introTitle").textContent = Oe.name),
                   (ie("#introLine").textContent = Yu[Yt] || ""),
-                  document.body.classList.add("intro"));
+                  document.body.classList.add("intro")));
               })();
             var Go,
               oo,
@@ -50685,8 +50723,8 @@ if(An.field&&Array.isArray(An.field.seen)){
                         ra("observe"),
                         (N.coins = 150),
                         wd(1),
-                        (oi.on = !0),
-                        ie("#dirBtn").setAttribute("aria-pressed", "true"),
+                        (oi.on = typeof scans38==="undefined"),
+                        ie("#dirBtn").setAttribute("aria-pressed", String(oi.on)),
                         (oi.next = 0),
                         !jr.length)
                       )
@@ -50755,16 +50793,20 @@ if(An.field&&Array.isArray(An.field.seen)){
                         (le.tR = 0.92 * Ud()),
                         (le.tTheta = 0),
                         (le.tPhi = 0.92));
+                      if(pbr38){
+                        le.t.copy(le.tT);le.r=le.tR;le.theta=le.tTheta;le.phi=le.tPhi
+                      }
                       const t = ie("#hint");
                       ((t.textContent = b(
                         SC || (SC = M(["选一种底材，在缸里按住拖动铺开 · 抬高 / 挖低塑造地形 · 造景期间一切免费"])),
                       )),
                         (t.style.opacity = 1));
                     })()
-                  : ((oi.on = !0), ie("#dirBtn").setAttribute("aria-pressed", "true"), Fo(), Th())),
+                  : ((oi.on = typeof scans38==="undefined"), ie("#dirBtn").setAttribute("aria-pressed", String(oi.on)), Fo(), Th())),
               um(),
               Oe.create && xf());
             var Wo = 30;
+Nn(window,'blur',()=>vi.clear());
 const journey = startTrail({
  THREE:P, tank:dt, scene:Li, camera:mt, mode:Yt, env:N, weather:Xt, pbr38,
  terrain:Qe, water:swimWater, swim:pondSpace,
@@ -50784,7 +50826,8 @@ const journey = startTrail({
  },
  finishWing(t){this.tintWing(t,false);t.m.L.pv.rotation.y=t.m.R.pv.rotation.y=0},
  obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
- save:()=>wr(true), cameraShot:()=>$d(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear()},
+ save:()=>wr(true), cameraShot:()=>$d(), clearOutside:()=>vi.clear(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear();
+   le.tT.copy(le.t);le.tR=le.r;le.tTheta=le.theta;le.tPhi=le.phi;le.fmode='orbit';le.side19=null},
  riverReport:(kind,msg,count,point)=>{
    if(kind==='hunt')zn.hunts+=count;
    else if(count>0)zn.hatched+=count;
@@ -50819,7 +50862,7 @@ const journey = startTrail({
               } catch (s) {}
               (ss(),
                 N.cphase !== "build" &&
-                  ((oi.on = !0), ie("#dirBtn").setAttribute("aria-pressed", "true"), (oi.lockUntil = 0), (oi.next = 0)),
+                  ((oi.on = typeof scans38==="undefined"), ie("#dirBtn").setAttribute("aria-pressed", String(oi.on)), (oi.lockUntil = 0), (oi.next = 0)),
                 Mr && Oo(!1));
               const t = ie("#wbar");
               ((t.hidden = !1),

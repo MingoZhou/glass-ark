@@ -16,10 +16,10 @@ def build(pc):
   js=js.replace('/* STORAGE */ TC()', 'desktopStorage()').replace('const Ls = null;', 'const Ls = window.arkDesktop || null; window.saveNow=()=>wr(true);').replace('window.arkDesktop && Te &&','Te &&').replace('var Wo = 30;', 'var Wo = 60;').replace('return t === "high" ? "mid" : t;', 'return t;').replace('return "low";\n              })(),','return Ic ? "low":"high";\n              })(),').replace('high: { pr: 1.5, shadow: 1024','high: { pr: 2, shadow: 2048').replace('Math.min($i.pr, 1.5)','Math.min($i.pr, 2)').replace('Si === "low" ? 1e6 : 2e6','Si === "low" ? 2e6 : Si==="high"?8.4e6:4e6').replace('powerPreference: "default"', 'powerPreference:"high-performance"').replace('In.setProperty("--xhs-top-inset", "48px")','In.setProperty("--xhs-top-inset", "0px")')
   js=js.replace('更新小红书和系统','更新显卡驱动').replace('小工具的存储空间','本地存储空间').replace('小工具存储空间','本地存储空间')
   html=html.replace('本机小红书中','当前设备上').replace('退出小工具','关闭窗口').replace('小工具','游戏')
-  html=html.replace('溪谷寻踪 3.7','林间光影 3.8').replace('3.7 · 溪谷寻踪','3.8 · 林间光影')
-  model+="\n"+read('art/ranger-ao.js')
+  html=html.replace('溪谷寻踪 3.7','林下寻迹 3.9').replace('3.7 · 溪谷寻踪','3.9 · 林下寻迹')
+  model+="\n"+read('art/ranger-ao.js')+'\n'+read('art/face-uv.js')
   scans={p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted((S/'pbr').glob('*.webp'))}
-  extras='const scans38='+json.dumps(scans,separators=(',',':'))+';\n'+read('canopy.js')+extras+read('desktop-storage.js')
+  extras='const scans38='+json.dumps(scans,separators=(',',':'))+';\n'+read('canopy.js')+read('field-palette.js')+read('wild39.js')+extras+read('desktop-storage.js')
   credit='<section class="support30"><strong>一起养大这个世界</strong><p>计划登陆 Steam、TapTap 等平台，具体时间待定。社区版会继续开放源码。量力而行，来 GitHub 点颗星、反馈一次体验，也是在支持开发。</p><a href="https://github.com/MingoZhou/glass-ark" target="_blank" rel="noopener noreferrer">GitHub · 开源与赞助 ↗</a></section>'
   html=html.replace('</footer><div class="rewardRow21"', '</footer>'+credit+'<div class="rewardRow21"').replace('<button class="btn" id="resetBtn"',credit+'<button class="btn" id="resetBtn"')
   css+='#homeShareBtn,#xhsNoteBtn,#rankOpen,[data-postnote]{display:none!important}'

@@ -41,7 +41,7 @@ def check_page(path):
     assert not page.duplicates, page.duplicates
     assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
     text = path.read_text(encoding='utf8')
-    assert 'settings-scroll' in text and 'settings-actions' in text and ('林间光影 3.8' if path==root/'index.html' else '溪谷寻踪 3.7') in text
+    assert 'settings-scroll' in text and 'settings-actions' in text and ('林下寻迹 3.9' if path==root/'index.html' else '溪谷寻踪 3.7') in text
     assert '养一缸世界' in text and '玻璃方舟' not in text
     return text
 
@@ -52,8 +52,12 @@ ranger=json.loads((src/'art/desktop.js').read_text().split('=',1)[1].rstrip(';')
 ao=(src/'art/ranger-ao.js').read_text()
 assert len(base64.b64decode(ao.split('"')[1],validate=True))==sum(len(part[1])//3 for part in ranger.values())
 assert ao in html
-for material in ('forest_ground_04','bark_brown_02','rock_face_03'):
+chart=json.loads((src/'art/face-uv.js').read_text().split('=',1)[1].rstrip(';'))
+assert len(chart)==2*ranger['helmet'][3][0] and min(chart)>=0 and max(chart)<=65535
+assert 'portrait39-Diffuse' not in html and 'function fieldPalette39' in html and 'window.FaceUV39=' in html
+for material in ('rough_linen','forest_leaves_03','brown_leather','forest_ground_04','bark_brown_02','rock_face_03'):
     for channel in ('Diffuse','nor_gl','Rough'):
+        if material=='rough_linen' and channel!='Diffuse':continue
         key=material+'-'+channel
         img=(src/'pbr'/(key+'.webp')).read_bytes()
         assert img[8:12]==b'WEBP' and key+'":"data:image/webp;base64,'+base64.b64encode(img).decode() in html
@@ -69,6 +73,7 @@ subprocess.run(['node',str(src/'test_camp.cjs')],check=True)
 subprocess.run(['node',str(src/'test_companions.cjs')],check=True)
 subprocess.run(['node',str(src/'test_field.cjs')],check=True)
 assert 'window.TrailInsects=' not in html and 'habitat36' in html
+subprocess.run(['node',str(src/'test_motion39.mjs')],check=True)
 print('PC page OK')
 if mobile:
     check_page(mobile/'index.html')
