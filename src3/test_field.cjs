@@ -56,7 +56,7 @@ for(let i=2;i<=9;i++){
  assert.ok(b.deliver().ok);
  for(let k=0;k<3;k++)if(b.s.rank[k]<3&&b.canAfford(b.recipe(k)))assert.ok(b.build(k).ok);
 }
-assert.deepEqual([...b.s.rank],[3,3,3]);assert.ok(!b.build(0).ok);
+assert.deepEqual([...b.s.rank],[3,3,3,0,0]);assert.ok(!b.build(0).ok);
 stand(WORKS36[2]);assert.ok(b.operate(2).ok);assert.ok(!b.operate(2).ok);
 ctx.ledger=JSON.parse(saved);const again=q();assert.equal(again.s.days,9);assert.ok(!again.deliver().ok);
 assert.ok(!again.operate(2).ok);assert.ok(!again.nearest());assert.equal(again.s.cared[0],worker.uid18);
@@ -74,3 +74,29 @@ assert.equal(again.s.bag[2]-count,3);
 roster.release();fly.alive=false;
 assert.equal(roster.choose('fly'),null);assert.equal(roster.take('fly',fly),false);
 console.log('Direct companion selection, affinity bonus and unavailable adults passed.');
+// Upgrade a 3.6 save, including the used-today bit for the lantern.
+ctx.ledger.habitat36={day:10,rank:[2,1,3],bag:[30,30,30],worked:4};
+const grown=q();assert.deepEqual([...grown.s.rank],[2,1,3,0,0]);
+assert.equal(grown.s.worked,4);
+const slug=resident('snail');ctx.animals.snail=[slug];
+for(const i of [3,4]){
+ stand(WORKS36[i]);
+ for(let n=0;n<3;n++)assert.ok(grown.build(i).ok);
+ assert.ok(!grown.build(i).ok);
+ const t=i===3?slug:frog;
+ const before=[t.energy,t.bond18,t.diary.length,grown.s.worked];
+ ok=false;assert.ok(!grown.operate(i).ok);
+ assert.deepEqual([t.energy,t.bond18,t.diary.length,grown.s.worked],before);
+ ok=true;assert.ok(grown.operate(i).ok);assert.ok(!grown.operate(i).ok);
+ assert.ok(t.bond18>0)
+}
+assert.equal(grown.s.worked,28);
+ctx.ledger=JSON.parse(saved);const restored=q();assert.deepEqual([...restored.s.rank],[2,1,3,3,3]);
+ctx.env.day++;restored.dawn();assert.equal(restored.s.worked,0);
+slug.hidden=true;stand(WORKS36[3]);assert.ok(!restored.operate(3).ok);
+const {respond37,responses37}=vm.runInNewContext(files.join('\n')+'\n;({respond37,responses37})');
+for(const sp of Object.keys(responses37)){
+ const t=resident(sp);t.flying=true;t.rate=2;
+ assert.ok(respond37(t,0,1));t.alive=false;assert.equal(respond37(t,0,1),'')
+}
+console.log('3.6 migration, two shelters, rollback, next dawn and eleven resident reactions passed.');

@@ -9,15 +9,17 @@ const FORAGE36=[
 const WORKS36=[
  {name:'蚁巢粮台',x:-5.15,z:4.79,cost:[2,2,0],use:'添粮',hint:'为原有蚁巢补充储粮'},
  {name:'雨水花架',x:-3.76,z:4.58,cost:[3,1,2],use:'浇灌',hint:'帮助缸里未长成的植物生长'},
- {name:'萤石风灯',x:-5.54,z:2.27,cost:[2,3,3],use:'采光',hint:'点亮河岸，收集孢子'}
+ {name:'萤石风灯',x:-5.54,z:2.27,cost:[2,3,3],use:'采光',hint:'点亮河岸，收集孢子'},
+ {name:'苔木虫舍',x:-6.27,z:2.94,cost:[3,1,1],use:'铺落叶',who:['isopod','snail','cricket'],hint:'给附近的鼠妇、蜗牛或蟋蟀补能量，收集落枝'},
+ {name:'鸣溪浅台',x:-4.23,z:2.13,cost:[1,3,2],use:'听合唱',who:['frog','cricket'],hint:'与附近的成蛙或蟋蟀合鸣，收集花露'}
 ];
 const MAT36=['落枝','溪石','花露'];
 function fieldJournal(ctx,read,rides){
  const {ledger,env,animals}=ctx,old=ledger.habitat36||{};
  const num=(x,max=999999)=>Number.isSafeInteger(x)&&x>=0?Math.min(x,max):0;
  const triple=(a,m)=>[0,1,2].map(k=>num(a?.[k],m));
- const s=ledger.habitat36={bag:triple(old.bag,99),rank:triple(old.rank,3),picked:num(old.picked,4095),
-   day:num(old.day),worked:num(old.worked,7),days:num(old.days),
+ const s=ledger.habitat36={bag:triple(old.bag,99),rank:WORKS36.map((_,i)=>num(old.rank?.[i],3)),picked:num(old.picked,4095),
+   day:num(old.day),worked:num(old.worked,(1<<WORKS36.length)-1),days:num(old.days),
    cared:Array.isArray(old.cared)?old.cared.filter(k=>typeof k==='string').slice(0,250):[],
    delivered:old.delivered===true,collected:num(old.collected),met:num(old.met),points:num(old.points)};
  const day=()=>Math.max(1,num(env.day));
@@ -75,6 +77,24 @@ function fieldJournal(ctx,read,rides){
    const work=WORKS36[i],level=s.rank[i];
    if(!level||!inReach(work))return fail('请走近'+work.name+'。');
    if(s.worked&1<<i)return fail('今天已经用过。');
+   if(work.who){
+     const radius=5+level*2,d=t=>Math.hypot(work.x-t.x,work.z-t.z);
+     const group=work.who.flatMap(sp=>animals[sp]||[]).filter(t=>t.stage==='adult'&&t.alive&&!t.hidden&&!t.heldBy&&!t.trip36&&!t.stuck&&!t.wrapped&&d(t)<=radius)
+       .sort((a,b)=>d(a)-d(b)).slice(0,level+1);
+     if(!group.length)return fail(radius+' 米内还没有合适的居民，稍后再来。');
+     const k=i===3?0:2;
+     return apply(()=>{
+       for(const t of group){
+         if(i===3)t.energy=Math.min(1,t.energy+.12*level);
+         else respond37(t,work.x,work.z);
+         t.bond18=Math.min(100,(t.bond18||0)+2);
+         t.note(i===3?'在苔木虫舍附近找到新铺的落叶。':'在溪畔加入了今天的合唱。')
+       }
+       const gain=Math.min(99-s.bag[k],group.length);s.bag[k]+=gain;
+       s.worked|=1<<i;s.points++;
+       return group.map(t=>t.name).join('、')+(i===3?' 恢复了体力':' 一起鸣唱')+' · '+MAT36[k]+' +'+gain
+     },group.map(t=>[t,['diary','energy','bond18',...replyKeys37]]))
+   }
    const colony=ctx.colony();
    if(i===0&&!colony)return fail('缸里还没有蚁巢。');
    const plants=i===1?ctx.plants.filter(p=>p.alive&&!p.T.water&&p.growth<.999).sort((a,b)=>a.growth-b.growth).slice(0,3*level):[];
@@ -105,13 +125,13 @@ function fieldJournal(ctx,read,rides){
    const inc=(feed?12:7)+(s.days>=7?4:0);
    return apply(()=>{
      if(feed){s.bag[2]--;t.energy=Math.min(1,t.energy+.23)}
-     if(t.sp==='frog')t.croak=1.8;
+     const reply=respond37(t,read().x,read().z);
      if(!t.trip36&&t.h!=null&&!t.heldBy)t.h=Math.atan2(read().z-t.z,read().x-t.x);
      const old=t.bond18||0;t.bond18=Math.min(100,old+inc);
      t.note(feed?'在林间尝到了你采的花露。':'在林间与你打了招呼。');
      s.cared.push(id);s.met++;s.points++;
-     return t.name+' · '+(t.sp==='frog'?'鼓起了声囊':feed?'尝了花露':'回应了你')+'，亲密 +'+(t.bond18-old)
-   },[[t,['bond18','diary','h','energy','croak']]])
+     return t.name+' · '+(reply||(feed?'尝了花露':'回应了你'))+'，亲密 +'+(t.bond18-old)
+   },[[t,['bond18','diary','energy',...replyKeys37]]])
  }
  function order(){
    const k=(s.day-1)%3,c=[0,0,0];c[k]=2;
@@ -127,3 +147,29 @@ function fieldJournal(ctx,read,rides){
  }
  return {s,dawn,dist,inReach,spent,nearest,recipe,canAfford,gather,build,operate,neighbors,care,deliver,order}
 }
+// Drives the existing species simulators. No new animal is created or teleported.
+const responses37={
+ frog:['学蛙鸣','鼓起声囊回应',t=>t.croak=1.8],
+ cricket:['打节拍','振翅鸣唱',t=>{t.chirp=2.1;t.chirpS=0}],
+ snail:['轻碰壳','缩起触角',t=>t.ext=.26],
+ firefly:['对暗号','闪了一下腹灯',t=>{t.ph=Math.PI/(2*t.rate);t.glow=1}],
+ gecko:['引尾','摆尾探舌',t=>{t.wag=1;t.tflick=.3}],
+ lizard:['递叶尖','探出舌尖',t=>t.tflick=.34],
+ treeboa:['轻摇叶','吐信探路',t=>t.tflick=.46],
+ snake:['轻摇叶','吐信探路',t=>t.tflick=.48],
+ crab:['挥挥手','举起双螯',t=>t.threat=1.4],
+ jelly:['拨水','收伞上浮',t=>t.pulse=.97],
+ shrimp:['拨水','弹尾短游',t=>t.dart=.49]
+};
+function canGreet37(t){
+ return t&&t.alive&&t.stage==='adult'&&!t.hidden&&!t.trip36&&!t.stuck&&!t.heldBy&&!t.wrapped&&
+   (t.sp!=='firefly'||t.flying)&&responses37[t.sp]
+}
+function respond37(t,x,z){
+ const action=canGreet37(t);
+ if(!action)return '';
+ if(['frog','cricket','crab','gecko','lizard'].includes(t.sp))t.h=Math.atan2(z-t.z,x-t.x);
+ action[2](t);
+ return action[1]
+}
+const replyKeys37=['h','croak','chirp','chirpS','ext','ph','glow','wag','tflick','threat','pulse','dart'];

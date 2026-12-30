@@ -63,13 +63,13 @@ function fieldPanel(ctx,ui,kit,rides,exp){
        if(rank)ops.push(button(near?(used?'已用':w.use):'寻路','use'+i,()=>near?execute(book.operate(i)):mark(w),true));
        row(w.name+' · '+(rank?'Lv.'+rank:'未建'),w.hint+(rank<3?'\n'+cost(recipe):'\n已满级'),ops)
      }
-     row('三处工地 · 各可升至三级','在固定地点建造，使用前先走近。每个游戏日可用一次，升级能提高产量。',[],'fk-foot')
+     row('五处工地 · 各可升至三级','在固定地点建造，使用前先走近。每个游戏日可用一次，升级能提高产量。',[],'fk-foot')
    }else{
      const people=book.neighbors(),on=rides.roster.rider;
      if(!people.length)row('附近还没有居民','走近一只动物，或在「林间伙伴」里选择缸中的切叶蚁或蝴蝶。');
      for(const t of people){
        const done=s.cared.includes(t.uid18),edible=t.sp==='ant'||t.sp==='butterfly';
-       const ops=[button(done?'已陪伴':t.sp==='frog'?'学蛙鸣':'招呼','greet'+t.id,()=>execute(book.care(t,false)),true)];
+       const ops=[button(done?'已陪伴':canGreet37(t)?.[0]||'招呼','greet'+t.id,()=>execute(book.care(t,false)),true)];
        ops[0].disabled=done;
        if(!done&&edible)ops.push(button('喂花露','feed'+t.id,()=>execute(book.care(t,true))));
        if(!on&&edible&&rides.roster.available(t))ops.push(button('同行','ride'+t.id,()=>{

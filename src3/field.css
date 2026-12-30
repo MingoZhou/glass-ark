@@ -69,3 +69,11 @@
  #fk-list .fk-row:has([id^="fk-ride"])>div{flex-basis:100%}
  #fk-list .fk-row:has([id^="fk-ride"])>button{flex:1}
 }
+/* Leave a lane for the handbook and the nearest resource on narrow screens. */
+@media(max-width:860px) and (min-height:481px){
+ #trail30.river-mode:not(.on-ride) #tr-memo{
+  left:12px;transform:none;top:calc(121px + var(--xhs-top-inset,0px));
+  width:fit-content;max-width:calc(100vw - 160px);box-sizing:border-box;
+  padding:8px 12px;text-align:left;font-size:12px;border-radius:14px;
+ }
+}

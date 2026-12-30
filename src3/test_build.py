@@ -41,7 +41,7 @@ def check_page(path):
     assert not page.duplicates, page.duplicates
     assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
     text = path.read_text(encoding='utf8')
-    assert 'settings-scroll' in text and 'settings-actions' in text and '林下生活 3.6' in text
+    assert 'settings-scroll' in text and 'settings-actions' in text and '溪谷寻踪 3.7' in text
     assert '养一缸世界' in text and '玻璃方舟' not in text
     return text
 

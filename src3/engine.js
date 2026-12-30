@@ -33445,20 +33445,24 @@ return Math.max(w, -1);
               du = null,
               Hr = null;
             function ms(t, s, o, l, h) {
-              const d = new P.IcosahedronGeometry(1, h == null ? 4 : h),
+              const d = new P.IcosahedronGeometry(1,h==null?(t>.38?9:5):h),
                 p = d.attributes.position,
                 f = d.attributes.uv;
               for (let w = 0; w < p.count; w++) {
                 const _ = new he(p.getX(w), p.getY(w), p.getZ(w)),
                   S = Qt(1.3 * _.x + l, 1.3 * _.y + 0.9 * _.z + l, 4) + 0.3 * Qt(4 * _.x + l, 4 * _.z + 2 * _.y, 2);
-                (_.multiplyScalar(t * (0.7 + 0.55 * S)),
+                // Clip the envelope against intersecting bedding and fracture planes.
+                const plane=Math.max(.81,Math.abs(_.x+.21*_.z),Math.abs(_.z-.18*_.y)*1.16,
+                  (_.y+.16*_.x-.09*_.z)*1.31,-_.y*1.34,Math.abs(.63*_.x+.76*_.z-.18*_.y)*1.12);
+                const bed=(_.y+.13*_.x)*24+l,split=Math.max(0,Math.sin(bed+.35*S))**10;
+                (_.multiplyScalar(t*(.756+.284*S-.038*split)/plane),
                   p.setXYZ(w, _.x, _.y, _.z),
                   f.setXY(w, f.getX(w) * t * 1.6, f.getY(w) * t * 1.6));
               }
               d.computeVertexNormals();
               const g = d.attributes.normal;
               return Wn(d, s, 0.1, (w, _, S, E, R) => {
-                (E.multiplyScalar(0.85 + 0.3 * Qi(7 * w + l, 7 * S)),
+                (E.multiplyScalar((.67+.26*Qi(7*w+l,7*S)+.07*Math.sin(24*(_+.13*w)/t+l))*(.82+.18*Math.min(1,1+_/t))),
                   o && g.getY(R) > 0.45 && Qt(2 * w + l, 2 * S, 2) > 0.35 && E.lerp(new Se(4880938), 0.85));
               });
             }
@@ -33776,10 +33780,10 @@ return Math.max(w, -1);
                 (s.onBeforeCompile = (l) => {
                   (Object.assign(l.uniforms, o),
                     (l.vertexShader =
-                      "varying vec3 vWW;\nvarying vec2 vWUv;\n" +
+                      "uniform float uWT,uWFlow;varying vec3 vWW;\nvarying vec2 vWUv;\n" +
                       l.vertexShader.replace(
                         "#include <begin_vertex>",
-                        "#include <begin_vertex>\nvWUv=uv;vWW=(modelMatrix*vec4(transformed,1.0)).xyz;",
+                        "#include <begin_vertex>\nvWUv=uv;if(uWFlow>.5){float e=sin(3.14159*uv.x);transformed.y+=e*(.0065*sin(uv.y*21.-uWT*2.7+uv.x*4.)+.003*cos(uv.y*36.-uWT*3.8-uv.x*10.));}vWW=(modelMatrix*vec4(transformed,1.0)).xyz;",
                       )),
                     (l.fragmentShader =
                       "varying vec3 vWW;\nvarying vec2 vWUv;\nuniform vec3 uWShal;uniform vec3 uWDeep;uniform float uWAbs;uniform float uWNS;uniform float uWFix;uniform float uWClear;uniform float uWFlow;\n" +
@@ -33787,15 +33791,15 @@ return Math.max(w, -1);
                       l.fragmentShader
                         .replace(
                           "#include <color_fragment>",
-                          "#include <color_fragment>\nfloat wD=uWFix>0.0?uWFix:vWW.y-texture2D(uWTex,wtUV(vWW.xz)).r;\nif(wD<=0.0&&uWClear<0.5)discard;\nfloat wShore=uWClear>0.5?1.0:smoothstep(0.0,0.08,wD);\nfloat wT=uWClear>0.5?1.0:1.0-exp(-wD*uWAbs);\ndiffuseColor.rgb=mix(uWShal,uWDeep,wT);\ndiffuseColor.a=(uWClear>0.5?0.05:mix(0.05,0.82,wT))*wShore;\nvec2 wg=vec2(0.0);",
+                          "#include <color_fragment>\nfloat wD=uWFix>0.0?uWFix:vWW.y-texture2D(uWTex,wtUV(vWW.xz)).r;\nif(wD<=0.0&&uWClear<0.5)discard;\nfloat wShore=uWClear>0.5?1.0:smoothstep(0.0,0.08,wD);\nfloat wT=uWClear>0.5?1.0:1.0-exp(-wD*uWAbs);\ndiffuseColor.rgb=mix(uWShal,uWDeep,wT);\ndiffuseColor.a=(uWClear>0.5?0.05:mix(0.05,0.82,wT))*wShore;\nvec2 wg=vec2(0.0);if(uWFlow>.5){diffuseColor.rgb=mix(vec3(.18,.34,.234),vec3(.018,.111,.124),wT);diffuseColor.a=(.084+.54*wT)*wShore;}",
                         )
                         .replace(
                           "#include <normal_fragment_maps>",
-                          "#include <normal_fragment_maps>\nif(uWFlow<0.5){vec3 wn1=texture2D(normalMap,vWW.xz*0.17+uWT*vec2(0.016,0.010)).xyz*2.0-1.0;vec3 wn2=texture2D(normalMap,vWW.xz*0.43+uWT*vec2(-0.024,0.019)).xyz*2.0-1.0;\n  wg=(wn1.xy*0.55+wn2.xy*0.45)*uWNS;float wr=uWRain.w*(1.0-smoothstep(uWRain.z*0.8,uWRain.z,length(vWW.xz-uWRain.xy)));if(wr>0.01)wg+=wRipples(vWW.xz*1.8,uWT)*0.55*wr;\n  vec3 wnw=normalize(vec3(-wg.x,1.0,-wg.y));if(!gl_FrontFacing)wnw=-wnw;normal=normalize((viewMatrix*vec4(wnw,0.0)).xyz);}",
+                          "#include <normal_fragment_maps>\nif(uWFlow<0.5){vec3 wn1=texture2D(normalMap,vWW.xz*0.17+uWT*vec2(0.016,0.010)).xyz*2.0-1.0;vec3 wn2=texture2D(normalMap,vWW.xz*0.43+uWT*vec2(-0.024,0.019)).xyz*2.0-1.0;\n  wg=(wn1.xy*0.55+wn2.xy*0.45)*uWNS;float wr=uWRain.w*(1.0-smoothstep(uWRain.z*0.8,uWRain.z,length(vWW.xz-uWRain.xy)));if(wr>0.01)wg+=wRipples(vWW.xz*1.8,uWT)*0.55*wr;\n  vec3 wnw=normalize(vec3(-wg.x,1.0,-wg.y));if(!gl_FrontFacing)wnw=-wnw;normal=normalize((viewMatrix*vec4(wnw,0.0)).xyz);}else{  vec2 st=vWUv;float wav=sin(21.*st.y-2.7*uWT+4.*st.x);  vec2 g1=texture2D(normalMap,st*vec2(1.8,1.1)-vec2(.01,.083)*uWT).xy-.5;  vec2 g2=texture2D(normalMap,st*vec2(4.,3.)+vec2(.018,-.14)*uWT).xy-.5;  wg=.155*g1+.078*g2+vec2(.021*sin(18.*st.x+3.*wav),.038*wav+.026*cos(36.*st.y-3.8*uWT-10.*st.x));  vec3 v37n=normalize(vec3(wg.x,1.,wg.y));normal=normalize(mix((viewMatrix*vec4(gl_FrontFacing?v37n:-v37n,0.)).xyz,normal,.085));}",
                         )
                         .replace(
                           "#include <opaque_fragment>",
-                          "float wFr=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),5.0);\nfloat wSp=dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(0.3,0.59,0.11));\nif(gl_FrontFacing){outgoingLight-=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*wFr*0.85;diffuseColor.a=clamp(max(diffuseColor.a,(0.04+0.96*wFr)*0.85*wShore)+wSp*0.9*wShore,0.0,1.0);\n  if(uWClear<0.5&&uWFix<=0.0)outgoingLight+=vec3(0.75,0.85,0.82)*(1.0-smoothstep(0.0,0.025,wD))*0.22*wShore;}\nelse diffuseColor.a=0.16+0.55*smoothstep(0.02,0.3,length(wg))+0.3*wFr;\n#include <opaque_fragment>",
+                          "float wFr=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),5.0);\nfloat wSp=dot(reflectedLight.directSpecular+reflectedLight.indirectSpecular,vec3(0.3,0.59,0.11));\nif(gl_FrontFacing){outgoingLight-=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)*wFr*0.85;diffuseColor.a=clamp(max(diffuseColor.a,(0.04+0.96*wFr)*0.85*wShore)+wSp*0.9*wShore,0.0,1.0);\n  if(uWClear<0.5&&uWFix<=0.0)outgoingLight+=vec3(0.75,0.85,0.82)*(1.0-smoothstep(0.0,0.025,wD))*0.22*wShore;}\nelse diffuseColor.a=0.16+0.55*smoothstep(0.02,0.3,length(wg))+0.3*wFr;if(uWFlow>.5){ vec3 wv=normalize(vViewPosition); vec3 rr=inverseTransformDirection(reflect(-wv,normal),viewMatrix); float sky=smoothstep(.17,.82,rr.y+.11*sin(rr.x*28.+sin(14.*rr.z)*2.)); vec3 refl=mix(vec3(.045,.119,.064),vec3(.63,.84,.86),sky); float sun=pow(max(0.,dot(rr,normalize(vec3(-.51,.43,.69)))),230.); if(gl_FrontFacing){outgoingLight=mix(outgoingLight,refl,.14+.64*wFr)+sun*vec3(1.7,1.53,1.11);diffuseColor.a=clamp(diffuseColor.a+.2*sun+.18*wFr,0.,.94);} else{float rim=smoothstep(.56,.73,dot(wv,normal));outgoingLight=mix(vec3(.018,.102,.099),vec3(.47,.76,.72),rim*.68+length(wg));diffuseColor.a=.72-.49*rim;}}\n#include <opaque_fragment>",
                         )));
                 }),
                 (s.customProgramCacheKey = () => "water3" + (t.flow ? "f" : "")),
@@ -33827,7 +33831,7 @@ return Math.max(w, -1);
                       ec +
                       l.fragmentShader.replace(
                         "#include <lights_fragment_end>",
-                        "#include <lights_fragment_end>\n{float bL=texture2D(uWTex,wtUV(vBW.xz)).g,bD=bL-vBW.y;\n if(bL>-40.0&&bD>-0.14){float wetK=smoothstep(-0.14,0.0,bD);reflectedLight.directDiffuse*=mix(1.0,0.58,wetK);reflectedLight.indirectDiffuse*=mix(1.0,0.62,wetK);\n  if(bD>0.0){float k=1.0-exp(-bD*1.3);float cz=causticF(vBW.xz*1.7+vec2(uWT*0.04,0.0),uWT*0.55)*0.6+causticF(vBW.zx*2.4+3.1,uWT*0.68+1.7)*0.4;\n   reflectedLight.directDiffuse*=(0.55+cz*4.0*(1.0-k*0.7))*mix(vec3(1.0),vec3(0.5,0.72,0.68),k);reflectedLight.indirectDiffuse*=mix(vec3(1.0),vec3(0.45,0.63,0.6),k);reflectedLight.directSpecular*=1.0-k*0.8;}}}",
+                        "#include <lights_fragment_end>\n{float bL=texture2D(uWTex,wtUV(vBW.xz)).g,bD=bL-vBW.y;\n if(bL>-40.0&&bD>-0.14){float wetK=smoothstep(-0.14,0.0,bD);reflectedLight.directDiffuse*=mix(1.0,0.58,wetK);reflectedLight.indirectDiffuse*=mix(1.0,0.62,wetK);\n  if(bD>0.0){float k=1.0-exp(-bD*1.3);float cz=causticF(vBW.xz*3.15+vec2(uWT*.083,.11*sin(vBW.x*3.+uWT)),uWT*0.55)*0.6+causticF(vBW.zx*4.3+3.1,uWT*0.68+1.7)*0.4;\n   reflectedLight.directDiffuse*=(0.78+cz*1.35*(1.-k*.83))*mix(vec3(1.0),vec3(0.5,0.72,0.68),k);reflectedLight.indirectDiffuse*=mix(vec3(1.0),vec3(0.45,0.63,0.6),k);reflectedLight.directSpecular*=1.0-k*0.8;}}}",
                       )));
                 }),
                 (t.customProgramCacheKey = () => o + "|wet"),
@@ -33842,7 +33846,7 @@ return Math.max(w, -1);
             ((To.rotation.x = -Math.PI / 2), To.position.set(Ii.x, N.waterY, Ii.z), (To.renderOrder = 2), dt.add(To));
             const Eo = Ne.waterN.clone();
             ((Eo.needsUpdate = !0), Eo.repeat.set(1, 1));
-            const Jt = So({ shal: 6985611, deep: 1194549, abs: 2.6, ns: 0.55, flow: Eo, side: P.DoubleSide, rough: 0.05 }),
+            const Jt = So({ shal: 6985611, deep: 1194549, abs: 2.6, ns: 0.31, flow: Eo, side: P.DoubleSide, rough: 0.05 }),
               Jl = So({ shal: 6985611, deep: 996658, abs: 1.8, ns: 0.5 });
             var ga = sn ? So({ shal: Gs.pond[0], deep: Gs.pond[1], abs: 1.5, ns: 0.38 }) : null;
             const mu = [];
@@ -33929,26 +33933,26 @@ return Math.max(w, -1);
               Vc = () => new P.Object3D(),
               Rr = Oe.stream ? new P.Mesh(new P.CircleGeometry(1.45 * Kn.r, 48), Jl) : Vc();
             ((Rr.rotation.x = -Math.PI / 2), Rr.position.set(Kn.x, Ba, Kn.z), (Rr.renderOrder = 2), dt.add(Rr));
-            const gp = Oe.stream
+            const gp = Oe.stream && !wetForest
                 ? (function () {
-                    const t = new P.SplineCurve(go),
+                    const t = new P.SplineCurve(go),rows=window.RangerMesh.helmet[1].length<6500?116:188,cols=rows>120?14:8,
                       s = new Bt();
-                    for (let l = 0; l <= 80; l++) {
-                      const h = l / 80,
+                    for (let l = 0; l <= rows; l++) {
+                      const h = l / rows,
                         d = t.getPointAt(h),
                         p = t.getTangentAt(h),
                         f = -p.y,
                         g = p.x,
                         w = ge(h) + 0.015;
-                      for (let _ = 0; _ <= 4; _++) {
-                        const S = 2 * (_ / 4 - 0.5) * halfRiver(h);
-                        s.v(d.x + f * S, w, d.y + g * S, _ / 4, (h * Y) / 2.5, ln);
+                      for (let _ = 0; _ <= cols; _++) {
+                        const S = 2 * (_ / cols - 0.5) * halfRiver(h);
+                        s.v(d.x + f * S, w, d.y + g * S, _ / cols, (h * Y) / 2.5, ln);
                       }
                     }
-                    for (let l = 0; l < 80; l++)
-                      for (let h = 0; h < 4; h++) {
-                        const d = 5 * l + h,
-                          p = d + 5;
+                    for (let l = 0; l < rows; l++)
+                      for (let h = 0; h < cols; h++) {
+                        const d = (cols+1) * l + h,
+                          p = d + cols+1;
                         s.q(d, d + 1, p + 1, p);
                       }
                     const o = new P.Mesh(s.geo(), Jt);
@@ -37023,7 +37027,9 @@ return Math.max(w, -1);
                       re = new he(h[fe] + d[fe], 0, 0.085 * Q);
                     (s(ft(de, ke,.0058,.0048,0x774026,8),3*j+fe,de),
                       s(vt(.0055,0xa45226,[ke.x,ke.y,ke.z],undefined,7,5),3*j+fe,de),
-                      s(ft(ke,re,.0041,.0023,0x432014,7),3*j+fe,de),
+                      s(ft(ke,re,.0036,.0019,0x432014,8),3*j+fe,de),
+                      s(vt(.0026,0x743015,[re.x,re.y,re.z],undefined,6,4),3*j+fe,de),
+                      s(ft(de,[de.x+.1*d[fe],.026,.027*Q],.0064,.004,0x522113,7),3*j+fe,de),
                       s(ft(re,[re.x-.014,.001,re.z+.012*Q],.0026,.0013,0x261519,6),3*j+fe,de));
                   }
                 }
@@ -37058,14 +37064,14 @@ return Math.max(w, -1);
                   R.setAttribute("aHip", new P.BufferAttribute(S, 3)));
                 const z = new P.InstancedBufferAttribute(new Float32Array(640), 2);
                 (z.setUsage(P.DynamicDrawUsage), R.setAttribute("aWalk", z));
-                const D = new P.MeshPhysicalMaterial({ vertexColors: !0, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.3 });
+                const D = new P.MeshPhysicalMaterial({ vertexColors: !0, roughness: 0.46, clearcoat: 0.31, clearcoatRoughness: 0.35 });
                 ((D.onBeforeCompile = (j) => {
                   ((j.uniforms.uTime = Ga.uTime),
                     (j.vertexShader =
                       "attribute float aLeg;\nattribute vec3 aHip;\nattribute vec2 aWalk;\nuniform float uTime;\n" +
                       j.vertexShader.replace(
                         "#include <begin_vertex>",
-                        "#include <begin_vertex>\nif(aLeg>-0.5){vec3 p=transformed-aHip;\n if(aLeg<5.5){float side=aLeg<2.5?0.0:1.0;float k=aLeg-side*3.0;float grp=mod(k+side,2.0);float ph=aWalk.x+grp*3.14159;float ang=sin(ph)*0.5*aWalk.y;float c=cos(ang),s=sin(ang);\n  p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);p.y+=max(0.0,cos(ph))*0.3*aWalk.y*length(p.xz);}\n else{p.y+=sin(uTime*7.0+aLeg*3.1+aWalk.x*0.5)*0.12*length(p);}\n transformed=aHip+p;}",
+                        "#include <begin_vertex>\nif(aLeg>-0.5){vec3 p=transformed-aHip;\n if(aLeg<5.5){float side=aLeg<2.5?0.0:1.0;float k=aLeg-side*3.0;float grp=mod(k+side,2.0);float ph=aWalk.x+grp*3.14159;float flex=smoothstep(.026,.076,abs(p.z));float ang=sin(ph)*(.12+.26*flex)*aWalk.y*(1.-2.*side);float c=cos(ang),s=sin(ang);\n  p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);p.y+=max(0.0,cos(ph))*(.006+.014*flex)*aWalk.y*smoothstep(.002,.04,abs(p.z));}\n else{p.y+=sin(uTime*7.0+aLeg*3.1+aWalk.x*0.5)*0.12*length(p);}\n transformed=aHip+p;}",
                       )));
                 }),
                   (D.customProgramCacheKey = () => "ant20"));
@@ -50757,7 +50763,7 @@ const journey = startTrail({
  poseAnt(t,size,tilt,phase){
    const i=t.slot36;if(i==null||i>=ya.mesh.count)return;
    Bn.position.set(t.x,t.y,t.z);Bn.rotation.set(0,-t.h,tilt,'YZX');
-   Bn.scale.setScalar(size);Bn.updateMatrix();ya.mesh.setMatrixAt(i,Bn.matrix);
+   Bn.scale.setScalar(t.trip36?0:size);Bn.updateMatrix();ya.mesh.setMatrixAt(i,Bn.matrix);
    ya.walk.setXY(i,phase,Math.min(1,t.speed*.9));
    ya.mesh.instanceMatrix.needsUpdate=ya.walk.needsUpdate=true
  },

@@ -217,7 +217,12 @@ function buildOutpost(ctx,plan,route){
  const y=OUTPOST.deck,bx=OUTPOST.x;
  function tree(){
    const x=-3.66,z=3.56;
-   beam(bark,[x,.72,z],[x,2.6,z],.362,.25,12);
+   beam(bark,[x,terrain(x,z)-.18,z],[x,2.85,z],.38,.252,18);
+   for(let i=0;i<9;i++){
+     const a=i*2.4,u=cos(a),v=sin(a),ex=x+.78*u,ez=z+.72*v;
+     beam(bark,[x+.206*u,2.46,z+.2*v],[x+.35*u,1.29,z+.35*v],.064,.108);
+     beam(bark,[x+.35*u,1.29,z+.35*v],[ex,terrain(ex,ez)-.04,ez],.11,.024)
+   }
    beam(bark,[x,3.92,z],[x+.07,5.16,z],.256,.13,10);
    for(let i=0;i<11;i++){
      const a=i*2.4,k=x+.58*cos(a),l=z+.63*sin(a);
@@ -230,12 +235,25 @@ function buildOutpost(ctx,plan,route){
        leafy(...d,.68,[0x217259,0x468539,0x75a43c,0x3a854a],lite?8:13);
      }
    }
+   // Posts bear on stepped shoes. Both sets of knee braces terminate in a ledger.
+   for(const x of [-5.02,-3.24])box(0x673921,x,y-.137,3.14,.142,.159,2.04);
+   for(const z of [2.36,3.14,3.92])box(0x794223,-4.13,y-.142,z,2.19,.143,.139);
    for(const x of [-5.02,-3.24])for(const z of [2.36,3.92]){
-     const h=terrain(x,z);
-     beam(timber,[x,h-.13,z],[x,y-.085,z],.082,.071,9);
-     beam(oak,[x,y-.78,z],[x+(x<-4?.47:-.47),y-.11,z],.058);
-     beam(timber,[x,y-.76,z],[x,y-.11,z+(z<3?.46:-.46)],.061);
-     for(let n=0;n<3;n++)beam(rope,[x,y-.21-n*.028,z],[x,y-.231-n*.028,z],.081,.081,8)
+     const h=terrain(x,z),dx=x<-4?1:-1,dz=z<3?1:-1;
+     box(0x534937,x,h-.012,z,.31,.235,.314,0,.052*dx);
+     box(0x938673,x,h+.126,z,.269,.082,.249);
+     beam(0x71452b,[x,h+.16,z],[x,y-.152,z],.096,.078,12);
+     for(const yc of [h+.192,h+.295,y-.264,y-.872]){
+       beam(iron,[x,yc-.026,z],[x,yc+.026,z],.103,.103,12);
+       for(const q of [-1,1])beam(brass,[x,yc,z+q*.09],[x,yc,z+q*.11],.012)
+     }
+     for(const [u,v] of [[dx,0],[0,dz]]){
+       const k=x+u*.563,l=z+v*.563;
+       beam(0xa06333,[x,y-.816,z],[k,y-.159,l],.062,.069);
+       box(0x502f20,k,y-.222,l,u?.19:.131,.075,u?.132:.19);
+       beam(iron,[k+.078*v,y-.152,l+.078*u],[k-.078*v,y-.152,l-.078*u],.019)
+     }
+     for(let n=0;n<4;n++)beam(rope,[x,y-.32-n*.018,z],[x,y-.336-n*.018,z],.091,.091,12)
    }
    deck(-4.10,y,3.14,2.30,2);
    for(const x of [-5.20,-3.0])rail([x,y,2.2],[x,y,4.07]);

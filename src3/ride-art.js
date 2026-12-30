@@ -77,6 +77,7 @@ function rideArt(ctx,story,physics,trial,roster){
  const group=(parent)=>{const g=new T.Group();parent.add(g);return g};
  // Only equipment lives under these anchors. There is no companion body here.
  const saddle=group(tank),sling=group(tank);
+ const worker=macroWorker(ctx,lite);
  const seat=nurseryMesh(T,lite);
  seat.ball(0,.248,.051,.122,.035,.14,0x392518,0x90512c);
  seat.ball(0,.274,.051,.105,.018,.119,0x13514a,0x1e9a83);
@@ -202,6 +203,7 @@ function rideArt(ctx,story,physics,trial,roster){
    sling.visible=active&&a.kind==='fly'&&!!roster.rider;
    tether.visible=hook.visible=sling.visible;shadow.visible=saddle.visible;
    if(saddle.visible||sling.visible)roster.place(a,story.s.amber);
+   worker(saddle.visible?roster.rider:null,a);
    if(saddle.visible){
      saddle.position.set(a.x,a.y+.006+.005*sin(a.phase*2),a.z);
      saddle.rotation.set(-a.grade,pi-a.yaw,0,'YXZ');

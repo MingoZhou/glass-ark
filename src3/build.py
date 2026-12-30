@@ -5,10 +5,10 @@ S=Path(__file__).resolve().parent
 R=S.parent
 def read(p):return (S/p).read_text(encoding='utf-8')
 def build(pc):
- html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','林下生活 3.6').replace('V2.1.0 · 方舟栖境','3.6 · 林下生活')
+ html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','溪谷寻踪 3.7').replace('V2.1.0 · 方舟栖境','3.7 · 溪谷寻踪')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('understory.js')+read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('companions.js')+read('residents.js')+read('ride-art.js')+read('ride-ui.js')+read('fieldwork.js')+read('field-art.js')+read('field-ui.js')+read('trail.js')
+ extras=read('natural.js')+read('understory.js')+read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('companions.js')+read('residents.js')+read('ride-art.js')+read('ride-ui.js')+read('fieldwork.js')+read('field-art.js')+read('field-ui.js')+read('trail.js')
  css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')+read('ride.css')+read('field.css')
  model=read('art/desktop.js' if pc else 'art/mobile.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
@@ -36,6 +36,7 @@ def build(pc):
   import subprocess
   out=Path(sys.argv[1]).resolve();out.mkdir(exist_ok=True,parents=True)
   for folder in ['images','assets']:shutil.copytree(S/folder,out/folder,dirs_exist_ok=True)
+  shutil.copyfile(S/'mobile'/'grove.webp',out/'assets'/'grove.webp')
   (out/'index.html').write_text(html,encoding='utf-8')
   (out/'style.css').write_text(css,encoding='utf-8')
   code=model+'\n;(function(){\n'+extras+'\n'+js+'\n})();'

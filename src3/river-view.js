@@ -92,42 +92,7 @@ function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledge
     '#include <begin_vertex>','#include <begin_vertex>\nleaf=uv;transformed.x-=sway*arkFlow*(.7+sin(arkTime*2.2+position.z*3.+position.x));')
  };
  const leaves=new T.Mesh(g,foliage);leaves.receiveShadow=true;tank.add(leaves);
- // Render a clear, lightly tinted surface viewed from a canoe and a
- // denser rippling underside when diving. Caustics follow the bed.
- function ribbon(floor){
-   const v=[],ix=[],uv=[],n=lite?130:215,m=floor?(lite?10:16):2;
-   for(let j=0;j<=n;j++){
-     const u=.103+j*.81/n,t=river.getTangentAt(u),p=river.getPointAt(u);
-     for(let k=0;k<=m;k++){
-       const d=width(u)*(k/m*2-1)*(floor?.85:1.01),x=p.x-t.y*d,z=p.y+t.x*d;
-       v.push(x,floor?terrain(x,z)+.013:level(u)-.018,z);uv.push(x,z);
-       if(j<n&&k<m){
-         const b=j*(m+1)+k;ix.push(b,b+m+1,b+1,b+1,b+m+1,b+m+2)
-       }
-     }
-   }
-   const geo=new T.BufferGeometry();
-   geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
-   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);
-   const mat=new T.ShaderMaterial({
-    uniforms:{t:time,day:sun},transparent:true,depthWrite:false,
-    blending:floor?T.AdditiveBlending:T.NormalBlending,side:T.DoubleSide,
-    vertexShader:'varying vec2 q; varying float dist;void main(){q=uv;vec4 p=modelViewMatrix*vec4(position,1.);dist=length(p.xyz);gl_Position=projectionMatrix*p;}',
-    fragmentShader:`uniform float t,day;varying vec2 q;varying float dist;
-     void main(){
-      vec2 p=q*vec2(7.,9.);float k=t*.57;
-      p+=.7*vec2(sin(p.y*.82+k)+cos(p.x*.63-k),cos(p.x*.75+k)+sin(p.y*.93-k));
-      float w=sin(p.x+k)+cos(p.y+sin(p.x*.7-k))+sin((p.y+p.x)*1.22-k);
-      float edge=pow(max(0.,1.-abs(w)*.81),4.);
-      float light=clamp(.5+.19*w,0.,1.);
-      float al=(1.-smoothstep(2.,8.,dist))*day;
-      `+(floor?
-       'gl_FragColor=vec4(.62,1.,.68,al*(.16*edge+.053*light));':
-       'if(gl_FrontFacing)gl_FragColor=vec4(mix(vec3(.04,.33,.35),vec3(.60,.98,.81),light*.8+.2*edge)*(.56+.44*day),.90);else gl_FragColor=vec4(mix(vec3(.035,.47,.51),vec3(.77,1.,.89),edge*.54+.17*light)*(.50+.50*day),.38+.17*edge);')+'}'
-   });
-   tank.add(new T.Mesh(geo,mat))
- }
- ribbon(true);ribbon(false);
+ stream37(T,tank,river,terrain,level,width,time,sun,current,lite);
  const radiant=new T.MeshBasicMaterial({color:0xffac35}),jelly=new T.MeshStandardMaterial({
    color:0xffd775,transparent:true,opacity:.51,roughness:.18,depthWrite:false});
  const bead=new T.SphereGeometry(.042,lite?10:18,lite?7:12);
@@ -205,4 +170,64 @@ function riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledge
    return {x:v.x,y,z:v.z,target:p,item,state:status.get(h.id)||'巡游'};
  }
  return {draw,life,cameraAtNest,watch}
+}
+
+// A single two-sided river surface. Arc-length UVs drive the current through
+// bends. Sample the actual bank at build time, including in low quality mode.
+function stream37(T,tank,curve,terrain,level,width,time,sun,current,lite){
+ const v=[],ix=[],uv=[],dd=[],n=lite?152:256,m=lite?10:18;
+ for(let j=0;j<=n;j++){
+   const u=j/n,p=curve.getPointAt(u),t=curve.getTangentAt(u),h=level(u);
+   for(let k=0;k<=m;k++){
+     const d=width(u)*(2*k/m-1)*1.027,x=p.x-d*t.y,z=p.y+d*t.x;
+     v.push(x,h+.004,z);uv.push(d,u*curve.getLength());dd.push(Math.max(0,h-terrain(x,z)));
+     if(j<n&&k<m){const r=j*(m+1)+k;ix.push(r,r+1,r+m+1,r+1,r+m+2,r+m+1)}
+   }
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ geo.setAttribute('bed',new T.Float32BufferAttribute(dd,1));geo.setIndex(ix);
+ const water=new T.ShaderMaterial({
+   uniforms:{t:time,day:sun,flow:current},side:T.DoubleSide,transparent:true,depthWrite:false,
+   vertexShader:`attribute float bed;
+    varying vec3 viewRay; varying vec2 st; varying float depth37;
+    uniform float t,flow;
+    void main(){
+     st=uv;depth37=bed;vec3 p=position;
+     float f=t*(.41+.59*flow);
+     p.y+=smoothstep(.0,.18,bed)*(.009*sin(st.y*7.3-f*2.6+2.*st.x)+.004*cos(st.y*12.-f*3.27-5.*st.x));
+     viewRay=cameraPosition-(modelMatrix*vec4(p,1.)).xyz;
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    }`,
+   fragmentShader:`varying vec3 viewRay;varying vec2 st;varying float depth37;
+    uniform float day,t,flow;
+    void main(){
+      float f=t*(.41+.59*flow);vec2 p=st;
+      float a=7.3*p.y-f*2.6+2.*p.x+.71*sin(p.x*3.1-f);
+      float b=12.*p.y-f*3.27-5.*p.x+.67*cos(.92*a);
+      float c=27.*p.y-f*4.3+16.*p.x+1.4*sin(p.x*7.-f)+.91*sin(b);
+      float d=38.*p.y-f*6.6-23.*p.x+sin(a)*2.;
+      vec2 wave=vec2(.078*cos(a)+.047*sin(b)+.028*cos(c),.04*sin(a)-.062*cos(b)+.023*sin(d));
+      vec3 v=normalize(viewRay),n=normalize(vec3(wave.x,1.,wave.y)),r=reflect(-v,n);
+      float fresnel=pow(1.-abs(dot(v,n)),3.7);
+      float deep=1.-exp(-depth37*2.2),edge=smoothstep(.0,.11,depth37);
+      float glint=pow(max(0.,dot(r,normalize(vec3(-.63,.59,.52)))),180.);
+      float luma=.31+.69*day;
+      if(v.y>0.){
+        float sky=smoothstep(.16,.75,r.y+.18*sin(r.x*16.+r.z*13.)+.07*cos(r.x*51.));
+        vec3 refl=mix(vec3(.09,.24,.17),vec3(.69,.87,.89),sky);
+        vec3 water=mix(vec3(.38,.53,.37),vec3(.024,.32,.33),deep);
+        vec3 color=mix(water,refl,.22+.62*fresnel)+glint*vec3(1.,.93,.68);
+        float edgeLight=.05*(.5+.5*sin(b))*(1.-smoothstep(.02,.23,depth37));
+        gl_FragColor=vec4(luma*(color+edgeLight),edge*min(.93,.15+.28*deep+.42*fresnel+glint*.7));
+      }else{
+        float window37=smoothstep(.52,.78,abs(dot(v,n)));
+        vec3 pool=mix(vec3(.033,.205,.204),vec3(.42,.8,.72),window37);
+        pool+=vec3(.18,.24,.21)*(.45*cos(a)+.3*sin(b)+.09*cos(c));
+        gl_FragColor=vec4(pool*luma,.88-.55*window37);
+      }
+    }`
+ });
+ const mesh=new T.Mesh(geo,water);mesh.renderOrder=2;tank.add(mesh)
 }

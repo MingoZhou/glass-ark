@@ -39,11 +39,11 @@ function fieldAnimals({THREE:T,mode,tank,env,terrain,path,level,width,weather,ob
    const x=-6.95,z1=-1.65,z2=3.2,y1=.76,y2=.65,h=.65;
    nurseLog(T,lite,tank,x,z1,z2,y1,y2,h);
    bridge={x,z1,z2,y1,y2,h};
-   const stones=shape();
+   const stones=nurseryMesh(T,lite);
    for(let j=0;j<(lite?160:420);j++){
       const u=.08+.90*rand(), v=river.getPointAt(u),t=river.getTangentAt(u),k=(rand()<.5?1:-1)*width(u)*(.82+.32*rand());
       let a=v.x-t.y*k,b=v.y+t.x*k,y=terrain(a,b),r=.026+rand()**2*.12;
-      stones.oval([0x8c806c,0x637449,0x624f3a,0x937f5d][j%4],a,y-.18*r,b,r*1.32,r*.69,r,rand()*.6,false)
+      ledge37(stones,a,y-.12*r,b,r*1.32,r*.76,r,rand()*6,0x453f33,[0x97846f,0x74835c,0x817969,0xab976c][j%4],true)
    }
    stones.mesh(tank);
    ecosystem=riverView({T,river,env,tank,shape,lite,water,terrain,swim,weather,ledger,items,level,width,rand,report:riverReport});

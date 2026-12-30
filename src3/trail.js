@@ -53,7 +53,7 @@ function startTrail(ctx) {
  const button=(id,title)=>'<button type="button" id="tr-'+id+'">'+title+'</button>';
  ui.innerHTML='<div id="tr-look"></div><div class="trtop"><div class="trplace"><strong>'+label(names[mode],mode.toUpperCase())+'</strong><small id="tr-detail"></small></div><div>'+button('view',label('第一人称','POV'))+button('leave',label('回到缸外','Exit'))+'</div></div>'+
  '<div id="tr-memo" role="status"></div><div class="trpad" id="tr-pad"><i></i></div>'+
- '<div class="tract">'+button('scan',label('观察','Observe'))+button('snap',label('拍照','Photo'))+button('jump',label('跳跃','Jump'))+button('down',label('下潜','Dive'))+'</div>'+
+ '<div class="tract">'+button('scan',label('观察','Observe'))+button('snap',label('拍照','Photo'))+button('jump',label('跳跃','Jump'))+button('down',label('下潜 · Ctrl','Dive · Ctrl'))+'</div>'+
  '<div class="trpill">'+button('home',label('回起点','Reset'))+button('camp',label('扎营','Camp'))+button('lamp',label('头灯','Lamp'))+(forest?button('river',label('潜看鱼群','River')):'')+'</div><div id="tr-hint"></div>';
  document.body.appendChild(ui);
  const $=id=>ui.querySelector('#tr-'+id);
@@ -64,6 +64,7 @@ function startTrail(ctx) {
  const followEye=new V();
  const groundFog=new T.FogExp2(0xf7dfb7,.035),pondFog=new T.FogExp2(0x217d83,.28);
  const start=forest?[-5.56,3.87,.045]:desert?[-2.7,5.3,0]:sea?[2,3.7,0]:mode==='marsh'?[1.4,8,0]:mode==="mixed"?[-3.6,6.8,.37]:[.4,5.8,0];
+ if(mode!=='create')fieldFloor(ctx,start);
  function surface(x,z){
    if(exp?.layer==='deck')return bridgeLevel(z);
    let h=terrain(x,z),b=wildlife.bridge;
@@ -79,6 +80,10 @@ function startTrail(ctx) {
  function can(x,z){
    if(exp?.layer==='deck')return deckAllows(x,z,exp.plan.s.built);
    if(exp&&campBlocks(x,z,exp.plan.s.built))return false;
+   if(field)for(const i of [3,4]){
+     const w=WORKS36[i],d=Math.hypot(x-w.x,z-w.z);
+     if(field.book.s.rank[i]&&d<(i===3?.39:.32)&&d<Math.hypot(px-w.x,pz-w.z))return false
+   }
    if(Math.abs(x)>17.81||Math.abs(z)>10.81)return false;
    for(const o of obstacles)if((x-o.x)**2+(z-o.z)**2<(o.r+.052)**2&&py<(o.top==null?terrain(o.x,o.z)+o.r*.93:o.top)-.02)return false;
    return true
@@ -121,10 +126,10 @@ function startTrail(ctx) {
    startPos.copy(camera.position);startQ.copy(camera.quaternion);
    reset(camp?[diary.camp[0],diary.camp[1]+.68,diary.camp[2]]:start);
    $('hint').textContent=matchMedia('(pointer:coarse)').matches||innerWidth<=860?label('左侧摇杆移动 · 右侧滑动转向','Left stick · Swipe to turn'):label(forest?'WASD 移动 · B 建设 · F 交互 · M 地图 · Z 望远镜 · V 视角':'WASD 行走  ·  拖动环视  ·  空格跳跃  ·  V 切换视角  ·  Esc 返回','WASD · Drag to look · Space jump · V view · Esc back');
-   say(label(forest?'野外手册可采集和建造。林间伙伴可与缸里的动物同行。':desert?'在沙丘间寻找豹纹守宫':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物，点「观察」记录见闻','Approach an animal and observe it.'),6);
+   say(label(forest?'靠近动物，观察键会变成互动键。每天找 3 种回应。':desert?'在沙丘间寻找豹纹守宫，走近后试试互动':sea?'上浮或下潜，靠近珊瑚礁的居民':'靠近动物试试互动，每天找 3 种回应','Approach an animal and observe it.'),6);
    update(0,0)
  }
- function clear(){keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
+ let diving=false;function clear(){diving=false;keys.clear();pan=joy=null;padX=padY=0;$('pad').firstChild.style.transform=''}
  function leave(){
    active=false;field?.frame(camera.position,hero.position,false);ui.hidden=true;document.body.classList.remove('walking30');
    field?.close();rides?.end();exp?.exit();stopWatch();book?.close();clear();hero.visible=shadow.visible=false;ambient.intensity=torch.intensity=0;
@@ -136,7 +141,7 @@ function startTrail(ctx) {
    let dist=3.4,subject=null;
    const lens=exp?.lens,screen=lens?new V():null;
    if(lens)camera.updateMatrixWorld(true);
-   function check(x,y,z,name,tip){
+   function check(x,y,z,name,tip,animal=null){
     const d=Math.hypot(px-x,py+.16-y,pz-z),front=(x-px)*Math.sin(heading)-(z-pz)*Math.cos(heading);
     if(lens){
       if(front<0||d>14)return;
@@ -152,16 +157,18 @@ function startTrail(ctx) {
       dist=score;subject={name,tip,dist:d};return
     }
     const egg=name==='霓虹灯鱼卵'&&d<1.1&&front>.38;
-    if((egg||d<dist)&&front>-.14&&subject?.name!=='霓虹灯鱼卵'){subject={name,tip};dist=d}
+    if((egg||d<dist)&&front>-.14&&subject?.name!=='霓虹灯鱼卵'){subject={name,tip,animal,dist:d};dist=d}
    }
    for(const {m,name,tip} of wildlife.items)if(m.visible)check(m.position.x,m.position.y,m.position.z,name,tip);
-   if(subject&&!lens)return subject;
+
    for(const list of Object.values(animals))for(const a of list){
-     if(!a.alive||a.hidden||!a.S||a.m?.root?.visible===false)continue;
-     check(a.x,a.y||terrain(a.x,a.z),a.z,a.S.name,label('已在实地观察到这位居民。可以为它拍张照片。','Resident spotted. Take a photo.'))
+     if(!a.alive||a.hidden||a.trip36||!a.S||a.m?.root?.visible===false)continue;
+     check(a.x,a.y||terrain(a.x,a.z),a.z,a.S.name,label('已在实地观察到这位居民。可以为它拍张照片。','Resident spotted. Take a photo.'),a)
    }
    return subject
  }
+ let promptClock=0;
+ function closeAction(a){return !watching&&!exp?.lens&&a?.dist<2.45&&canGreet37(a.animal)}
  function scan(){
    const a=watching?wildlife.ecosystem.watch()?.item:nearest();
    if(!a)return say(label('往前走近一些，面向一只动物再试。','Move closer and face an animal.'));
@@ -169,6 +176,26 @@ function startTrail(ctx) {
    if(!diary.seen.includes(a.name)){
      diary.seen.push(a.name);let before=env.coins;env.coins+=8;
      suffix='  ·  '+label('首次观察','New')+' +'+Math.round(env.coins-before)+label(' 孢子',' spores');persist()
+   }
+   if(closeAction(a)){
+     const t=a.animal,msg=respond37(t,px,pz);
+     const prev=diary.calls37;
+     const track=prev?.day===env.day&&Array.isArray(prev.kinds)?prev:{day:env.day,kinds:[]};
+     const known=track.kinds.includes(t.sp);
+     if(!known){
+       const before=env.coins,bond=t.bond18;
+       const kinds=[...track.kinds,t.sp];
+       t.bond18=Math.min(100,(t.bond18||0)+4);
+       diary.calls37={day:env.day,kinds};
+       if(kinds.length===3)env.coins+=12;
+       ctx.ledger.field=diary;
+       let ok=false;
+       try{ok=ctx.save()}catch{}
+       if(!ok){t.bond18=bond;diary.calls37=prev;env.coins=before;return say(label('存档失败，互动奖励已撤回。','Save failed.'))}
+       suffix+=' · 亲密 +'+(t.bond18-(bond||0))+(kinds.length===3?' · 任务完成 +'+(env.coins-before)+' 孢子':'');
+     }
+     const n=diary.calls37.kinds.length;
+     return say((t.name||a.name)+' · '+msg+suffix+(n<3?' · 今日回应 '+n+'/3':''),5)
    }
    say(a.name+'  '+a.tip+suffix,5)
  }
@@ -178,7 +205,11 @@ function startTrail(ctx) {
    ctx.cameraShot();say(label('已拍摄 · 在方舟手记的「作品」中查看','Saved to Field Journal'),3)
  }
  $('snap').onclick=photo;$('scan').onclick=scan;$('view').onclick=toggle;$('leave').onclick=leave;
- $('jump').onclick=jump;$('down').onclick=lower;
+ $('jump').onclick=jump;const descend=$('down');
+ descend.style.touchAction='none';
+ descend.onpointerdown=e=>{if(wet){diving=true;descend.setPointerCapture(e.pointerId);lower()}};
+ descend.onlostpointercapture=descend.onpointerup=descend.onpointercancel=()=>{diving=false};
+ descend.onclick=e=>{if(!e.detail)lower()};
  let watching=false,followStart=false;
  function stopWatch(){watching=false;ui.classList.remove('watching')}
  function follow(){
@@ -197,7 +228,7 @@ function startTrail(ctx) {
    heading=p.heading;dir=Math.PI-heading;pitch=p.pitch;vy=0;leap=false;wet=true;transition=0;
    dive=w-py-.19;if(!first)toggle();
    say(p.nest?label('下游卵床 · 靠近金色鱼卵，点「观察」','Nursery · Observe the golden eggs.'):
-      label('点「河流手记」投水蚤，或去看卵床','Open River life to feed the fish or visit the nursery.'),4);
+      label('长按下潜，点上浮。可在河流手记投喂。','Open River life to feed the fish or visit the nursery.'),4);
    return true
  }
  const book=forest?riverPanel(ui,wildlife.ecosystem,ctx,p=>visitRiver({...p,nest:true}),clear,label,follow):null;
@@ -258,6 +289,10 @@ function startTrail(ctx) {
  touch.onwheel=e=>{if(exp?.wheel(e.deltaY))return;camDist=clamp(camDist+e.deltaY*.001,.52,2.2)};
  listen(window,'blur',()=>{clear();rides?.blur()});
  listen(window,'keydown',e=>{
+  if(active&&wet&&!field?.open&&!book?.open&&!exp?.frozen&&!rides?.open&&!e.metaKey&&!e.altKey&&
+     (e.code==='ControlLeft'||e.code==='ControlRight')){
+    e.stopImmediatePropagation();e.preventDefault();if(watching)stopWatch();keys.add(e.code);return
+  }
   if(!active||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Tab')return;
   if(field?.open&&e.target.closest?.('#fk-sheet button')&&['Enter','Space'].includes(e.code)){e.stopImmediatePropagation();return}
@@ -326,7 +361,7 @@ function startTrail(ctx) {
      if(!aboard&&force)walk+=dt*8;
      dive=vy=0
    }else if(wet){
-     dive=clamp(dive+dt*1.35*(down('KeyC')-down('Space')),0,Math.max(0,level-h-.205));
+     dive=clamp(dive+dt*1.35*(Math.max(down('KeyC'),down('ControlLeft'),down('ControlRight'),+diving)-down('Space')),0,Math.max(0,level-h-.205));
      py+=(Math.max(h,level-.19-dive)-py)*Math.min(1,dt*9);vy=0
    }else{
      dive=0;vy-=4.7*dt;py+=vy*dt;if(py<=h){py=h;vy=0;leap=false}
@@ -437,11 +472,18 @@ function startTrail(ctx) {
    torch.position.copy(camera.position);torch.position.y+=.26;
    torch.intensity=flash?1.65:env.daylight<.34?.28:.14;
    if(notice>0){notice-=dt;if(notice<=0)$('memo').textContent=''}
+   if((promptClock-=dt)<=0){
+     promptClock=.16;
+     const r=watching||exp?.lens?null:nearest(),act=closeAction(r);
+     $('scan').textContent=act?label(act[0],'Interact'):label('观察','Observe')
+   }
    $('down').hidden=!wet;
+   if(!wet){diving=false;keys.delete('ControlLeft');keys.delete('ControlRight')}
+   if(wet)$('down').textContent=innerWidth<=860?label('下潜','Dive'):label('下潜 · Ctrl','Dive · Ctrl');
    $('jump').textContent=wet?label('上浮','Up'):label('跳跃','Jump');
    if(forest){
      const touch=matchMedia('(pointer:coarse)').matches||innerWidth<=860;
-     const hint=mounted?(touch?'摇杆移动 · 滑动转向 · 点循香可领路':'WASD 移动 · F 交互 · V 镜头 · Shift 加速'+(ride==='fly'?' · 空格升 C 降':'')+' · X 落地'):
+     const hint=wet&&!mounted?(touch?'长按下潜 · 点上浮返回水面':'按住 Ctrl 下潜 · 空格上浮 · E 观察'):mounted?(touch?'摇杆移动 · 滑动转向 · 点循香可领路':'WASD 移动 · F 交互 · V 镜头 · Shift 加速'+(ride==='fly'?' · 空格升 C 降':'')+' · X 落地'):
        touch?'左侧摇杆移动 · 右侧滑动转向':'WASD 移动 · Q 手册 · T 采集 · G 伙伴 · B 营地 · F 交互';
      if($('hint').textContent!==hint)$('hint').textContent=hint
    }

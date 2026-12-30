@@ -44,14 +44,14 @@ function ridePhysics(ctx,story){
  const boundary=(x,z)=>Math.abs(x)<17.28&&Math.abs(z)<10.27;
  const built=()=>ledger.outpost33?.built||{};
  function clear(x,z,margin=.08){
-   if(!boundary(x,z)||depth(x,z)>.065||campBlocks(x,z,built()))return false;
+   if(!boundary(x,z)||depth(x,z)>.065||campBlocks(x,z,built(),.25))return false;
    for(const o of obstacles)if(Math.hypot(x-o.x,z-o.z)<o.r+margin&&(o.top==null||o.top>terrain(x,z)+.07))return false;
    return true
  }
  function dry(x,z){
    for(let j=0;j<460;j++){
      const r=.246*Math.sqrt(j),q=x+r*Math.sin(j*2.4),s=z+r*Math.cos(j*2.4);
-     if(clear(q,s))return {x:q,y:terrain(q,s),z:s}
+     if(clear(q,s)&&!campBlocks(q,s,built(),.53))return {x:q,y:terrain(q,s),z:s}
    }
    return null
  }
@@ -113,7 +113,7 @@ function ridePhysics(ctx,story){
      if(!boundary(x,z))return false;
      if(ant){
        // Probe the head as well as the feet to avoid clipping piers and banks.
-       if(!clear(x,z,.18)||!clear(x+dx*.31,z+dz*.31,.105)||Math.abs(terrain(x,z)-a.y)>.39)return false
+       if(!clear(x,z,.18)||!clear(x+dx*.32,z+dz*.32,.105)||!clear(x-dx*.34,z-dz*.34,.115)||Math.abs(terrain(x,z)-a.y)>.39)return false
      }
      a.x=x;a.z=z;return true
    };

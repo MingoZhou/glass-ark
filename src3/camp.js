@@ -66,10 +66,10 @@ function deckAllows(x,z,b){
  }
  return true
 }
-function campBlocks(x,z,b){
+function campBlocks(x,z,b,pad=0){
  if(b.house){
-   if(Math.hypot(x+3.76,z-3.48)<.35)return true;
-   for(const a of [-5.02,-3.24])for(const d of [2.36,3.92])if(Math.hypot(x-a,z-d)<.11)return true;
+   if(Math.hypot(x+3.76,z-3.48)<.436+pad)return true;
+   for(const a of [-5.02,-3.24])for(const d of [2.36,3.92])if(Math.hypot(x-a,z-d)<.194+pad)return true;
  }
  if(b.fire&&(Math.hypot(x+6.44,z-4.31)<.32||Math.hypot(x+6.54,z-3.48)<.26))return true;
  return false
