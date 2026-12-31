@@ -7,7 +7,11 @@ const PLANS33=[
  ['boat','独木舟',20,'从木码头划往睡莲湾','上船'],
  ['fire','篝火营地',12,'搭起天幕、营火与木凳','去营火旁']
 ];
-function campPlan(ledger,env,save){
+function campPlan(ledger,env,save,observed){
+ function lock(id){
+   const n={house:1,boat:2,span:4,fire:0}[id];
+   return observed&&!s.built[id]&&observed()<n?'观察 '+observed()+'/'+n+' 种':''
+ }
  const raw=ledger.outpost33||{},built=PLANS33.map(([id])=>id).filter(k=>raw.built?.[k]===true);
  const s=ledger.outpost33={built:{},flags:0,lamp:raw.lamp!==false,roof:raw.roof===1?1:0};
  for(const id of built)if(id!=='span'||s.built.house)s.built[id]=true;
@@ -21,6 +25,7 @@ function campPlan(ledger,env,save){
  function buy(id){
    const plan=PLANS33.find(p=>p[0]===id);
    if(!plan||s.built[id])return '已建造';
+   if(lock(id))return lock(id)+' · 在见闻录里登记新物种后解锁。';
    if(id==='span'&&!s.built.house)return '先建榕树屋，绳桥要固定在树屋平台上。';
    if(!Number.isFinite(env.coins)||env.coins<plan[2])return '孢子不够，观察新动物或做委托可以获得孢子。';
    return commit(()=>{s.built[id]=true;env.coins-=plan[2]},()=>{delete s.built[id]})?'':'保存失败，已退回孢子。请检查存储空间。';
@@ -36,7 +41,7 @@ function campPlan(ledger,env,save){
    const old=s[key];
    return commit(()=>{s[key]=key==='lamp'?!old:1-old},()=>{s[key]=old})
  }
- return {s,buy,stamp,style}
+ return {s,buy,stamp,style,lock}
 }
 function bridgeLevel(z){
  const u=Math.max(0,Math.min(1,(z-OUTPOST.north)/(OUTPOST.south-OUTPOST.north)));

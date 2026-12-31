@@ -1,8 +1,8 @@
 {
   "name": "glass-ark",
   "productName": "养一缸世界",
-  "version": "3.9.0",
-  "description": "A World in a Tank · 林下寻迹试玩版",
+  "version": "4.0.0",
+  "description": "A World in a Tank · 林间同行试玩版",
   "author": "MingoZZ",
   "license": "MIT",
   "main": "main.js",

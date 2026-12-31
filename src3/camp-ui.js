@@ -4,7 +4,7 @@ function fieldKit33(ctx,ui,kit){
  const {THREE:T,terrain,water,obstacles,env,ledger}=ctx;
  const {read,set,say,clear,closeRiver,pitchTent}=kit;
  const priorPin=ledger.outpost33?.pin;
- const plan=campPlan(ledger,env,ctx.save),{s}=plan,built=s.built;
+ const plan=campPlan(ledger,env,ctx.save,()=>new Set(ledger.field?.seen||[]).size),{s}=plan,built=s.built;
  const curve=new T.SplineCurve(ctx.path),route=paddleRoute(curve,terrain,water,obstacles);
  const art=buildOutpost(ctx,plan,route),boat=route.state,A=OUTPOST;
  const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -55,7 +55,9 @@ function fieldKit33(ctx,ui,kit){
    for(const [id,title,cost,tip,go] of PLANS33){
      const el=$(id);
      el.classList.toggle('done',!!built[id]);
-     el.textContent=built[id]?go:'建造 '+cost;
+     el.textContent=plan.lock(id)||(built[id]?go:'建造 '+cost);
+     el.classList.toggle('locked40',!!plan.lock(id));
+     if(plan.lock(id)){el.setAttribute('aria-label',title+' · '+plan.lock(id));continue}
      el.setAttribute('aria-label',built[id]?go:'建造'+title+'，消耗 '+cost+' 孢子')
    }
    $('roof').disabled=!built.house;$('roof').textContent=s.roof?'青瓦屋顶':'红瓦屋顶';

@@ -75,16 +75,16 @@ function ridePhysics(ctx,story){
       yaw:loc.heading,yawSpeed:0,phase:0});
    return true
  }
- function exit(){a.kind='';a.auto=a.sprint=false;a.pace=0}
+ function exit(){a.preview40=false;a.kind='';a.auto=a.sprint=false;a.pace=0}
  function guide(){
-   const p=BLOOM_PATH[story.s.step];
+   const p=BLOOM_PATH[a.preview40?2:story.s.step];
    if(!p||p.kind!==a.kind)return false;
    a.auto=!a.auto;return true
  }
  function move(dt,forward,side,heading,lift,boost){
    if(!a.kind)return;
    dt=clamp(dt,0,.055);
-   const ant=a.kind==='ant',dest=BLOOM_PATH[story.s.step],old=a.yaw;
+   const ant=a.kind==='ant',dest=BLOOM_PATH[a.preview40?2:story.s.step],old=a.yaw;
    let strength=Math.min(1,Math.hypot(forward,side)),desired=heading+Math.atan2(side,forward);
    if(strength>.09||lift||!dest||dest.kind!==a.kind)a.auto=false;
    let tx=a.x,tz=a.z;
@@ -142,7 +142,7 @@ function ridePhysics(ctx,story){
      if(a.pace>.2)aim=Math.max(aim,lead+.46);
      a.y=clamp(mix(a.y,clamp(aim,h+.25,6.18),1-Math.exp(-dt*4.1)),h+.17,6.38)
    }
-   if(a.auto&&story.check(a)&&range<.51){a.auto=false;a.pace=0}
+   if(a.auto&&(a.preview40||story.check(a))&&range<.51){a.auto=false;a.pace=0}
  }
  return {a,begin,exit,guide,move,dry,clear,height,flowerY}
 }

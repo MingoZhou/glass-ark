@@ -41,7 +41,7 @@ def check_page(path):
     assert not page.duplicates, page.duplicates
     assert {'trailLaunch','launch21','homeBtn','config21','home','deskBtn'} <= page.ids
     text = path.read_text(encoding='utf8')
-    assert 'settings-scroll' in text and 'settings-actions' in text and ('林下寻迹 3.9' if path==root/'index.html' else '溪谷寻踪 3.7') in text
+    assert 'settings-scroll' in text and 'settings-actions' in text and ('林间同行 4.0' if path==root/'index.html' else '溪谷寻踪 3.7') in text
     assert '养一缸世界' in text and '玻璃方舟' not in text
     return text
 
@@ -74,6 +74,7 @@ subprocess.run(['node',str(src/'test_companions.cjs')],check=True)
 subprocess.run(['node',str(src/'test_field.cjs')],check=True)
 assert 'window.TrailInsects=' not in html and 'habitat36' in html
 subprocess.run(['node',str(src/'test_motion39.mjs')],check=True)
+subprocess.run(['node',str(src/'test40.cjs')],check=True)
 print('PC page OK')
 if mobile:
     check_page(mobile/'index.html')

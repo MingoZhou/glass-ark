@@ -149,6 +149,7 @@ function fieldJournal(ctx,read,rides){
 }
 // Drives the existing species simulators. No new animal is created or teleported.
 const responses37={
+ clown:['轻轻招手','转身看了看你',t=>{t.greeting40=t.gaze40?1.1:0;t.wph=(t.wph||0)+.45}],
  frog:['学蛙鸣','鼓起声囊回应',t=>t.croak=1.8],
  cricket:['打节拍','振翅鸣唱',t=>{t.chirp=2.1;t.chirpS=0}],
  snail:['轻碰壳','缩起触角',t=>t.ext=.26],
@@ -172,4 +173,4 @@ function respond37(t,x,z){
  action[2](t);
  return action[1]
 }
-const replyKeys37=['h','croak','chirp','chirpS','ext','ph','glow','wag','tflick','threat','pulse','dart'];
+const replyKeys37=['greeting40','wph','h','croak','chirp','chirpS','ext','ph','glow','wag','tflick','threat','pulse','dart'];

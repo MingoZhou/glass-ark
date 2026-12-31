@@ -20,12 +20,14 @@ function dress39({pbr38},mat){
       if(skin39){
         vec3 c39=texture2D(portrait39,head39).rgb;
         float front39=smoothstep(-.001,.019,stitchPos.z);
-        diffuseColor.rgb=mix(diffuseColor.rgb,c39*vec3(.98,1.01,1.04),front39);
+        diffuseColor.rgb=mix(diffuseColor.rgb,pow(max(c39,vec3(0.)),vec3(.87,.92,.91))*vec3(1.,1.015,1.06),front39);
       }else if(flag39>1.5){
         vec3 tex39=hide39?texture2D(leather39,weft39).rgb:texture2D(flax39,weft39).rgb;
         float tone39=dot(tex39,vec3(.28,.59,.13));
         diffuseColor.rgb*=hide39?clamp(.65+tone39*3.4,.65,1.42):clamp(.48+tone39*1.38,.49,1.35);
       }`)
+    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      if(skin39)reflectedLight.indirectDiffuse+=.19*diffuseColor.rgb*smoothstep(-.012,.016,stitchPos.z);`)
     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       if(skin39)roughnessFactor=.65;
       else if(flag39>1.5)roughnessFactor=hide39?.41+.39*texture2D(hideR,weft39).r:.81+.061*fiber39.x*fiber39.y;`)
@@ -284,4 +286,41 @@ function foliage39(mat,maps){
      float scatter39=(gl_FrontFacing?.045:.28)+.11*(1.-abs(dot(normal,normalize(vViewPosition))));
      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.07,1.14,.56)*scatter39*min(1.,length(irradiance)*.23);`)
  })
+}
+
+// The front 144 x 101 rings of the Blender head are the source surface for
+// both lids. Only update the small swept patches during a blink.
+function eyelids40(T,helmet){
+ const face=helmet.children[0].geometry.attributes.position;
+ const sample=(x,y)=>{
+   const j=(y+.005)/.0015,b=Math.floor(j);
+   const row=r=>{
+     const i=108+Math.asin(x/face.getX(144*r))*144/(2*Math.PI),k=Math.floor(i),f=i-k;
+     return (1-f)*face.getZ(r*144+k)+f*face.getZ(r*144+k+1)
+   };
+   return (1-j+b)*row(b)+(j-b)*row(b+1)
+ };
+ const count=24,bands=[0,.18,.52,.82,.9,1],cols=[0xc78d70,0xd8a180,0xe6ab88,0xd79874,0x693f32,0x392520];
+ const geo=new T.BufferGeometry(),arr=[],idx=[],color=[],work=[];
+ for(const side of [-1,1])for(let j=0;j<bands.length;j++)for(let i=0;i<=count;i++){
+   const q=arr.length/3,u=(i/count-.5)*2,arc=Math.pow(1-u*u,.62),x=side*(.0245+u*.0157);
+   const h=.084+.00095*u;
+   work.push([x,h+.0053*arc,.0094*arc*bands[j]]);arr.push(x,h,.05);
+   const c=new T.Color(cols[j]);color.push(c.r,c.g,c.b);
+   if(i&&j)idx.push(q,q-1,q-count-1,q-1,q-count-2,q-count-1)
+ }
+ const pos=new T.Float32BufferAttribute(arr,3);
+ geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.setIndex(idx);
+ const lids=new T.Mesh(geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+ lids.frustumCulled=false;lids.visible=false;helmet.add(lids);
+ return time=>{
+   const t=time%9.13,phase=t<5?t-3.34:t-8.91;
+   lids.visible=phase>=0&&phase<.185;
+   if(!lids.visible)return;
+   const k=Math.sin(Math.PI*.5*Math.min(1,phase/.069,(.185-phase)/.094));
+   work.forEach(([x,start,sweep],i)=>{
+     const y=start-k*sweep;pos.setXYZ(i,x,y,sample(x,y)+.00062)
+   });
+   pos.needsUpdate=true;geo.computeVertexNormals()
+ }
 }

@@ -28707,7 +28707,7 @@ var tg,
                       svg: '<svg viewBox="0 0 220 96" fill="none"><path d="M32 62 H188" stroke="#f0b25a" stroke-width="3.2" stroke-linecap="round"/><path d="M48 48 L30 62 L48 76 M172 48 L190 62 L172 76" stroke="#f0b25a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g class="gd-in-pan"><circle cx="92" cy="30" r="15" fill="#0b0e0c" fill-opacity="0.88"/><circle cx="92" cy="30" r="10" fill="#f3f3ef"/><circle cx="128" cy="30" r="15" fill="#0b0e0c" fill-opacity="0.88"/><circle cx="128" cy="30" r="10" fill="#f3f3ef"/></g></svg>',
                     },
                     {
-                      title: "双指张合 · 推进与推远",
+                      title: "滚动鼠标滚轮 · 推进与推远",
                       desc: "两根手指张开放大或捏合缩小，贴近看看小生物",
                       okText: "✓ 缩放成功！接下来认识右上角菜单",
                       svg: '<svg viewBox="0 0 220 96" fill="none"><path d="M52 74 L168 22" stroke="#f0b25a" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/><path d="M68 77 L50 75 L58 58 M152 19 L170 21 L162 38" stroke="#f0b25a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><g class="gd-in-pl"><circle cx="88" cy="58" r="15" fill="#0b0e0c" fill-opacity="0.88"/><circle cx="88" cy="58" r="10" fill="#f3f3ef"/></g><g class="gd-in-pr"><circle cx="132" cy="38" r="15" fill="#0b0e0c" fill-opacity="0.88"/><circle cx="132" cy="38" r="10" fill="#f3f3ef"/></g></svg>',
@@ -29845,7 +29845,7 @@ var tg,
               "蝴蝶会停在开花的植物上。": "Butterflies land on flowering plants.",
               "蝴蝶落在花上吸食花蜜，顺便替植物传粉。": "Butterflies sip nectar from flowers and pollinate them along the way.",
               海葵里的家: "A home in the anemone",
-              "小丑鱼从不远离它的海葵。": "Clownfish never stray far from their anemone.",
+              "小丑鱼会出门觅食，再游回自己的海葵。": "Clownfish forage and return to their host anemone.",
               "小丑鱼身上有黏液保护，海葵的触手蜇不到它们。":
                 "Clownfish are coated in mucus, so the anemone's tentacles can't sting them.",
               夜里的水母: "Jellyfish at night",
@@ -30313,7 +30313,7 @@ var tg,
             const Ds = [
               "小贴士：点一只动物，镜头会一直跟着它",
               "小贴士：单指拖动旋转视角，双指横滑可移动镜头",
-              "小贴士：双指张开或捏合，可拉近观察微距生态",
+              "滚轮拉近镜头，单击动物可观察或跟随",
               "小贴士：1× 速度下夜晚会自动加速，现实里约 2/3 是白天",
               "小贴士：遇到新奇瞬间按相机拍下，可将见闻升级为金星",
             ];
@@ -30572,6 +30572,16 @@ var tg,
                 var Ve, wt;
                 return (((Ve = cs(it)) == null ? void 0 : Ve.ts) || 0) > (((wt = cs(Te)) == null ? void 0 : wt.ts) || 0) ? it : Te;
               }, "jungle");
+              const launch40=document.createElement('div');
+              launch40.id='trips40';
+              for(const [kind,src,head,desc] of [['ant',"./images/ant40.webp",'骑蚁搬种','沿着林下小径，去松果坡'],['fly',"./images/fly40.webp",'乘蝶过河','飞过河谷，抵达北岸花冠']]){
+                const item=document.createElement('button'),photo=document.createElement('img');
+                item.type='button';item.dataset.trip=kind;photo.src=src;photo.alt='';
+                item.innerHTML='<strong>'+head+'　↗</strong><small>'+desc+'</small>';item.prepend(photo);
+                item.onclick=()=>{window.ridePending40=kind;ie("#trailLaunch").click()};
+                launch40.appendChild(item)
+              }
+              s.appendChild(launch40);
               ie("#trailLaunch").onclick=()=>{window.trailPending=true;G[H.indexOf(fe)].click()};
 const de = ie("#art21"),
                 ke = ie("#home .wash21");
@@ -30604,7 +30614,7 @@ const de = ie("#art21"),
                   (ie("#seq21").textContent = "0" + (it + 1) + "   /   07"),
                   (ie("#biome21").textContent = wt ? "HABITAT" : j[it]),
                   (ie("#name21").textContent = (wt ? ee : $)[it]),
-                  (ie("#story21").textContent = wt ? Ve.querySelector(".mode-desc").textContent : Q[it]),
+                  (ie("#story21").textContent = !wt&&Te==='jungle'?'缩小到叶片那么高。骑切叶蚁搬种，乘蝴蝶越过河谷，让花圃在林下盛开。':wt ? Ve.querySelector(".mode-desc").textContent : Q[it]),
                   (ie("#spec21").textContent = Ve.querySelector(".mode-spec").textContent),
                   (ie("#go21").textContent = bt
                     ? (wt ? "Continue · Day " : "继续 · 第 ") + bt.day + (wt ? "" : " 天")
@@ -32482,7 +32492,7 @@ return Math.max(w, -1);
                     ke = z.x + D.x * fe * ee + G.x * de * ee,
                     re = z.y + D.y * fe * ee + G.y * de * ee,
                     _e = z.z + D.z * fe * ee + G.z * de * ee;
-                  t.v(ke, re, _e, j / h, R * (f || 1), l, Os(re, d, p));
+                  t.v(ke, re, _e, j / h, R * (f || 1), typeof l==='function'?l(R,Q,re):l, Os(re, d, p));
                 }
               }
               for (let E = 0; E < w; E++)
@@ -35836,10 +35846,11 @@ return Math.max(w, -1);
                                 .add(new he(U(-0.03, 0.03), 0, U(-0.03, 0.03))),
                               S,
                             ],
-                            w,
-                            0.78 * w,
-                            l.clone().lerp(h, _ / 3.5),
-                            6,
+                            w*(1.12+.08*Math.sin(S.x*23)),
+                            0.75 * w,
+                            (r,q,y)=>l.clone().lerp(h,Math.min(1,(_+r*r)/4.5))
+                              .multiplyScalar(.69+.18*r+.10*Math.sin(3*q+S.z*38+6*r)+.06*Math.sin(7*q+53*y)),
+                            7,
                             1,
                             0,
                           ),
@@ -35853,7 +35864,8 @@ return Math.max(w, -1);
                               .normalize();
                             d(S, z, g * U(0.6, 0.8), 0.74 * w, _ + 1);
                           }
-                        } else o.push({ g: vt(1.2 * w, h.getHex(), [S.x, S.y, S.z]), m: "coral" });
+                        } else o.push({ g: vt(.785*w,h.getHex(),[S.x,S.y,S.z],[1,1.27,1],8,6,
+                          (x,y,z,c)=>c.lerp(l,.14+.24*(1-y/w)).multiplyScalar(.93+.05*Math.sin(250*(x+z)))), m: "coral" });
                       };
                     for (let p = 0; p < bn(3, 5); p++)
                       d(
@@ -35991,8 +36003,8 @@ return Math.max(w, -1);
                       h = new Se(l[0]),
                       d = new Se(l[1]);
                     o.push({
-                      g: vs([new zi(0.14, 0), new zi(0.12, 0.08), new zi(0.13, 0.13), new zi(0.02, 0.14)], 20, 0, 0, 0, (f, g, w, _) =>
-                        _.set(9062986),
+                      g: vs([new zi(.114,-.026),new zi(.127,.015),new zi(.116,.042),new zi(.108,.081),new zi(.115,.115),new zi(.138,.128),new zi(.122,.145),new zi(.035,.144),new zi(.021,.161),new zi(.013,.133),new zi(0,.12)], 56, 14, .032, 0, (f,g,w,_) =>
+                        _.set(0x8e4843).lerp(h,.19+g*2.4).multiplyScalar(.64+g*2.6+.093*Math.cos(14*Math.atan2(f,w)+g*8)),
                       ),
                       m: "coral",
                     });
@@ -36007,21 +36019,20 @@ return Math.max(w, -1);
                         s,
                         [
                           S,
-                          S.clone().addScaledVector(E, 0.5 * _),
-                          S.clone()
-                            .addScaledVector(E, _)
-                            .add(new he(0, -0.03, 0)),
+                          S.clone().addScaledVector(E, .36*_).add(new he(.018*Math.sin(2*g),-.008,.016*Math.cos(3*g))),
+                          S.clone().addScaledVector(E, .73*_).add(new he(.024*Math.sin(g+.64),-.019,.024*Math.cos(g-.83))),
+                          S.clone().addScaledVector(E, _).add(new he(0,-.03,0)),
                         ],
-                        [0.012, 0.009, 0.006],
-                        h.clone().lerp(d, 0.5),
-                        4,
+                        [.013,.010,.008,.0075,.008,.0095,.008],
+                        (r,q)=>h.clone().lerp(d,.08+.78*r).multiplyScalar(.55+.52*r+.064*Math.sin(2*q+f+r)),
+                        6,
                         0.4,
                         1,
                       );
                       const R = S.clone()
                           .addScaledVector(E, _)
                           .add(new he(0, -0.03, 0)),
-                        z = vt(0.011, d.getHex(), [R.x, R.y, R.z]);
+                        z = vt(.0093,d.getHex(),[R.x,R.y,R.z],[1,1.34,1],8,6,(x,y,z,c)=>c.lerp(h,.18-15*y));
                       (z.setAttribute(
                         "aWind",
                         new P.BufferAttribute(new Float32Array(z.attributes.position.count).fill(Os(R.y, 0.4, 1)), 1),
@@ -37846,7 +37857,9 @@ return Math.max(w, -1);
                   (this.ph = U(0, 10)),
                   (this.alive = !0),
                   (this.scale = h.scale != null ? h.scale : 1),
-                  (this.name = h.name || (this.S.noName ? "".concat(this.S.name, " #").concat(this.id) : Ai(nm))),
+                  (this.name = s==='ant'&&(!h.name||/#\d+$/.test(h.name))?
+                    (['松','苔','栗','溪','榛','橡','青','秋'][this.id%8]+['芽','果','叶','米','枝','露','舟','糖','铃'][Math.floor(this.id/8)%9]):
+                    h.name || (this.S.noName ? "".concat(this.S.name, " #").concat(this.id) : Ai(nm))),
                   (this.kills = 0),
                   (this.kids = 0),
                   (this.diary = []),
@@ -37909,6 +37922,7 @@ return Math.max(w, -1);
               }
               step(s, o) {
                 if (((this.speed = s), s <= 0)) return;
+                if(this.stage==='adult')steer40(this,o,s,steerMap40);
                 const l = this.x + Math.cos(this.h) * s * o,
                   h = this.z + Math.sin(this.h) * s * o;
                 if (l < 0.4 - Xe || l > Xe - 0.4 || h < 1 - Ie || h > Ie - 0.4) this.turnTo(Math.atan2(-this.z, -this.x), 6, o);
@@ -37934,6 +37948,7 @@ return Math.max(w, -1);
               }
               die(s) {
                 if (!this.alive) return;
+                support40.lost(this,s);
                 ((this.alive = !1), (zn.dead = zn.dead || {}));
                 const o = this.sp + ":" + s;
                 if (
@@ -37993,7 +38008,7 @@ return Math.max(w, -1);
             const En = (t) => Kt[t].length,
               fl = (t) => Math.round(hi[t].cap * (t === "ant" && Si === "low" ? 0.6 : 1));
             function ml(t, s) {
-              if (!s.alive || s.heldBy || s.stuck || s.hidden || s.safe || s.trip36 || s === t) return !1;
+              if (!s.alive || s.heldBy || s.stuck || s.hidden || s.safe || s.shelter40 || s.trip36 || s === t) return !1;
               const o = t.S.diet && t.S.diet[s.sp];
               return (
                 !!o &&
@@ -38167,6 +38182,27 @@ return Math.max(w, -1);
               o *= t.scale;
               let l = Ue(t.x + Math.cos(s) * o, 0.5 - Xe, Xe - 0.5),
                 h = Ue(t.z + Math.sin(s) * o, 1.1 - Ie, Ie - 0.5);
+              if(t.sp==='frog'){
+                // Reserve the landing of other frogs mid-jump. Check the
+                // arc as well as the destination before committing.
+                let best=Infinity,choice=null;
+                for(const turn of [0,.47,-.47,1,-1,1.63,-1.63,2.45,-2.45,Math.PI]){
+                  const dir=s+turn,x=t.x+Math.cos(dir)*o,z=t.z+Math.sin(dir)*o;
+                  if(Math.abs(x)>Xe-.5||z<1.1-Ie||z>Ie-.5||Fr(x,z,.14)||!t.S.swim&&di(x,z,-.02))continue;
+                  let cost=Math.abs(turn)*.62+Math.abs(Qe(x,z)-Qe(t.x,t.z));
+                  for(const a of Kt.frog){
+                    if(a===t||!a.alive||a.stage!=='adult')continue;
+                    const d=Math.hypot(x-(a.hop?.x1??a.x),z-(a.hop?.z1??a.z));
+                    cost+=Math.max(0,.84-d)*8
+                  }
+                  for(const u of [.25,.5,.75]){
+                    const X=t.x+(x-t.x)*u,Z=t.z+(z-t.z)*u;
+                    if(Fr(X,Z,.1)||Qe(X,Z)>Qe(t.x,t.z)*(1-u)+u*Qe(x,z)+.15)cost+=5
+                  }
+                  if(cost<best){best=cost;choice=[x,z,dir]}
+                }
+                if(choice)[l,h,s]=choice
+              }
               ((Fr(l, h, 0.05) || (!t.S.swim && di(l, h, -0.02))) && ((l = t.x), (h = t.z)), (t.h = s));
               const d = t.S.swim && di(t.x, t.z) && di(l, h);
               t.hop = {
@@ -41495,6 +41531,7 @@ return Math.max(w, -1);
                 g = o - t.y,
                 w = l - t.z;
               t.turnTo(Math.atan2(w, f), p || 3, d);
+              steer40(t,d,h,steerMap40);
               const _ = Math.hypot(f, w);
               t.pitch = _t(t.pitch || 0, Ue(Math.atan2(g, Math.max(0.25, _)), -0.7, 0.7), Math.min(1, 2.5 * d));
               const S = Math.cos(t.pitch);
@@ -41708,6 +41745,18 @@ return Math.max(w, -1);
                     (t.vx += E * s),
                     (t.vy += R * s * 0.6),
                     (t.vz += z * s));
+                  // The school remains velocity-driven. Sample the rock ahead,
+                  // steer to the clear side, and rise if both sides are occupied.
+                  const yaw40=Math.atan2(t.vz,t.vx),avoid40=turn=>{
+                    const x=t.x+.59*Math.cos(yaw40+turn),z=t.z+.59*Math.sin(yaw40+turn);
+                    const o=Fr(x,z,.14);
+                    return Qe(x,z)+.18>t.y||o&&t.y<(o.top??Qe(x,z)+o.r)+.14
+                  };
+                  if(avoid40(0)){
+                    const dir=avoid40(.87)?-1:1;
+                    if(dir<0&&avoid40(-.87))t.vy+=s*2.2;
+                    t.vx-=Math.sin(yaw40)*dir*s*2.4;t.vz+=Math.cos(yaw40)*dir*s*2.4
+                  }
                   const de = Math.hypot(t.vx, t.vy, t.vz) || 1,
                     ke = Ue(de, 0.25, Q) / de;
                   ((t.vx *= ke),
@@ -41766,19 +41815,27 @@ return Math.max(w, -1);
                     const l = t.host,
                       h = ka(l) + 0.35 * Ni(l);
                     if (o) {
-                      ((t.flee = { from: o, t: 1 }), (t.state = "hide"));
+                      ((t.flee = { from: o, t: 1 }), (t.state = "hide"), (t.route40=null));
                       const g = Xi(t, l.x, h - 0.05, l.z, 1.3, s, 6);
                       return void (t.safe = g < 0.3);
                     }
                     ((t.flee = null), (t.safe = !1));
-                    const d = 0.7 * t.ph + t.id,
-                      p = 0.28 + 0.12 * Math.sin(0.9 * t.ph),
-                      f = Xi(t, l.x + Math.cos(d) * p, h + 0.15 + 0.15 * Math.sin(1.3 * t.ph), l.z + Math.sin(d) * p, 0.35, s, 4);
-                    return (
-                      (t.state = f < 0.4 ? "home" : "swim"),
-                      f < 0.45 && (t.safe = Math.random() < 0.5),
-                      void (t.scale >= 1 && br(t, 0.0025, s, l.x + U(-0.2, 0.2), l.z + U(-0.2, 0.2)))
-                    );
+                    // Feeding overrides the foraging leg, never the escape response.
+                    if(gr&&gr.until>performance.now()&&!gr.seen.has(t)&&Math.hypot(l.x-gr.x,l.z-gr.z)<5.6){
+                      t.safe=false;t.state="feed";t.route40=null;
+                      Xi(t,gr.x,gr.y,gr.z,.84,s,4.7);
+                      if(Math.hypot(t.x-gr.x,t.y-gr.y,t.z-gr.z)<.63){
+                        gr.seen.add(t);t.energy=Math.min(1,t.energy+.11);Ju(t)
+                      }
+                      return
+                    }
+                    if(t.greeting40>0){
+                      t.greeting40-=s;t.state='swim';
+                      Xi(t,t.gaze40.x,t.gaze40.y,t.gaze40.z,.085,s,5.2);return
+                    }
+                    reefTrip40(t,s,l,h,Xi,Qe,Di,Fr,Xe,Ie);
+                    if(t.state==='home'&&t.scale>=1)br(t,.0025,s,l.x+U(-.2,.2),l.z+U(-.2,.2));
+                    return;
                   }
                   if (((t.safe = !1), o))
                     return (
@@ -42784,6 +42841,7 @@ return Math.max(w, -1);
               ih = 0,
               Lu = 0;
             function M0(t) {
+              support40.step(t);
               ((N.time += t / ji),
                 N.time >= 1 &&
                   ((N.time -= 1),
@@ -43159,7 +43217,7 @@ return Math.max(w, -1);
                           for (const _ of pl(g.x, g.z, g.r + 0.3)) {
                             if (
                               _.sp !== w ||
-                              _.trip36 ||
+                              _.trip36 || _.shelter40 ||
                               _.stuck ||
                               _.heldBy ||
                               !_.alive ||
@@ -43508,7 +43566,14 @@ return Math.max(w, -1);
                 { jobs: 0, overflow: 0, first: !1, steps: [], album: [], kin: [], notes: [], visits: 0, seq: 0 },
                 (rr == null ? void 0 : rr.studio) || {},
               );
-            var Iu = !1,
+            const support40=habitat40({mode:Yt,animals:Kt,plants:Sn,env:N,ledger:An,nest:()=>$t,
+              spawn(k,n){
+                if(k==='ant'&&$t){
+                  for(let i=0;i<n;i++)new Wr(k,$t.x+U(-.13,.13),$t.z+U(-.13,.13),{age:0,energy:.82})
+                }else jn(k,3,n,{stage:'adult',age:0,energy:.85})
+              },log:msg=>Zn("life",msg,null,1)});
+            const steerMap40={xmax:Xe,zmax:Ie,ground:Qe,water:di,rock:Fr,near:pl,sea:De,surface:Di};
+            var away40=0,Iu = !1,
               ah = null;
             const xl = () => 300 + Math.min(5, Math.floor(An.jobs / 2)) * 40;
             function Hp() {
@@ -43632,7 +43697,7 @@ return Math.max(w, -1);
               }),
                 (An.notes = An.notes.slice(0, 4)),
                 (An.unread = !0),
-                wr(!0));
+                Yt==='jungle'?away40=s:wr(!0));
             }
             function jp(t, s, o) {
               for (let l = 0; l < (o || 300); l++) {
@@ -43986,7 +44051,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
               (function (t) {
                 for (const s of t.C || []) {
                   const o = Fp.find((l) => l.k === s.k);
-                  o && jr.push({ tpl: o, n: s.n, base: s.b, reward: s.r, due: s.u, id: ++Qa });
+                  o && jr.push({ tpl: o, n: s.n, base: s.b, reward: s.r, due: s.u,ready40:s.ready40===true, id: ++Qa });
                 }
                 for (; jr.length < 3;) {
                   const s = jr.length;
@@ -44060,6 +44125,9 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
               (t < 0 && p - d < s * 0.5 && (le.tPhi = Math.max(le.tPhi, Math.PI / 2 + 0.017 - Math.min(0.65, (p - d) / s))),
                 (le.tT.y = Math.min(ii - 0.3, p - s * Math.cos(le.tPhi))));
             }
+            function clearance40(a){
+              return (a.m?.F?.L||({frog:.32,lizard:.49,gecko:1.22,snake:.76,spider:.21,crab:.4,ant:.056}[a.sp]||.17))*Math.max(.5,a.scale||1)
+            }
             function _0() {
               const t = le.follow,
                 s = le.tR > 25,
@@ -44073,35 +44141,49 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                   E = le.theta + S,
                   R = Math.sin(E),
                   z = Math.cos(E);
-                for (const D of [0.85, 1.25]) {
+                for (const D of [1.04, 1.53, 1.94]) {
                   const G = o + D * R,
                     H = l + D * z,
                     $ = mc(G, H) + 0.024;
-                  let ee = Math.abs(S) * 0.25 + Math.abs($ - mc(o, l)) * 1.2;
+                  let ee = Math.abs(S) * 0.25 + Math.abs($ - mc(o, l)) * 1.8;
                   for (let j = 0; j < 10; j++) {
                     const Q = D * j * 0.1,
                       fe = G - Q * R,
                       de = H - Q * z;
+                    for(const sign of [-1,1]){
+                      const width=.087+.28*Q,x=fe+width*z*sign,y=de-width*R*sign;
+                      if(Fr(x,y,.074))ee+=1.3;
+                      ee+=Math.max(0,mc(x,y)-$-.075*Q)*8
+                    }
                     (Fr(fe, de, 0.065) && (ee += 3),
                       !De && di(fe, de, 0.02) && (ee += 1),
                       (ee += Math.max(0, mc(fe, de) - $ - 0.06 * Q) * 20));
+                  }
+                  for(const k of cn)for(const a of Kt[k]){
+                    if(!a.alive||a.hidden)continue;
+                    const along=(G-a.x)*R+(H-a.z)*z;
+                    if(along<-.6||along>D-.19)continue;
+                    const rad=clearance40(a);
+                    if(Math.hypot(G-a.x,H-a.z)<rad+.19&&Math.abs((a.y||0)-$)<rad+.2)ee+=1000;
+                    if(along>0&&Math.abs((G-a.x)*z-(H-a.z)*R)<rad+.09&&Math.abs((a.y||0)-$)<rad+.28)ee+=6
                   }
                   for (const j of Sn) {
                     if (!j.alive) continue;
                     const Q = G - j.x,
                       fe = H - j.z,
                       de = Q * R + fe * z;
-                    de > -0.1 && de < D && Math.abs(Q * z - fe * R) < 0.13 + 0.12 * de && (ee += 1.5);
+                    de > -0.1 && de < D && Math.abs(Q * z - fe * R) < 0.19 + 0.14 * de && (ee += de<.48?5:1.5);
                   }
                   ee < h && ((h = ee), (d = { theta: E, eye: $, radius: D }));
                 }
               }
               const { theta: p, eye: f, radius: g } = d,
-                w = Math.max(f + 0.055, mc(o, l) + 0.09);
+                w = t&&t.alive&&!t.hidden ? (t.y??mc(o,l))+Math.min(.18,clearance40(t)*.37):Math.max(f + 0.055, mc(o, l) + 0.09);
               ((le.tTheta = p),
                 (le.tPhi = Math.PI / 2 + Math.atan2(w - f, g)),
                 (le.tR = Math.hypot(g, w - f)),
                 le.tT.set(o, w, l),
+                le.t.copy(le.tT),le.r=le.tR,le.theta=p,le.phi=le.tPhi,
                 (sa.textContent = "贴地观察 · 拖动环视，空格上升"));
             }
             function Yp(t, s = !1) {
@@ -44241,6 +44323,16 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 f = Math.abs(mt.position.x) < Xe && Math.abs(mt.position.z) < Ie,
                 g = p + (f ? 0.016 : 0.25);
               (mt.position.y < g && (f || mt.position.y > tn - 1) && (mt.position.y = g), mt.lookAt(le.t));
+              if(f&&le.r<3&&!o){
+                let lift=mt.position.y;
+                for(const k of cn)for(const a of Kt[k]){
+                  if(!a.alive||a.hidden||a.trip36)continue;
+                  const r=clearance40(a),y=a.y??Qe(a.x,a.z);
+                  if(Math.hypot(a.x-mt.position.x,a.z-mt.position.z)<r+.04&&Math.abs(y-mt.position.y)<Math.min(r,.36)+.085)
+                    lift=Math.max(lift,y+Math.min(r,.36)+.09)
+                }
+                if(lift>mt.position.y){mt.position.y=lift;mt.lookAt(le.t)}
+              }
               const w = f && mt.position.y - p < 0.35 ? 0.003 : le.r < 4 ? 0.01 : 0.05;
               mt.near !== w && ((mt.near = w), mt.updateProjectionMatrix());
             }
@@ -44298,6 +44390,10 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
               return null;
             }
             function Ml(t) {
+              if(De&&hn!=='dig'){
+                const hit=fishPick40(t,Kt,P,mt);
+                if(hit)return hit
+              }
               const s = t.origin,
                 o = t.direction;
               let l = null,
@@ -44314,7 +44410,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 for (const g of Kt[f])
                   !g.alive ||
                     g.hidden ||
-                    g.wrapped ||
+                    g.wrapped || (De&&g.m?.F&&g.m.body?.C) ||
                     p(
                       g,
                       g.x,
@@ -46282,6 +46378,8 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                   (function (f) {
                     f.S;
                     let g = sf[f.state] || f.state;
+                    if(f.sp==='clown'&&f.route40&&!f.flee&&!(f.greeting40>0))
+                      g=({forage:'离巢觅食',hover:'悬停观察',return:'回游海葵',rest:'在海葵旁休息'})[f.route40.mode]||g;
                     return (
                       f.prey &&
                         f.prey.alive &&
@@ -46388,7 +46486,13 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                   }),
                 ));
             }
+            function claim40(p){
+              const j=jr.indexOf(p);
+              if(j<0||!p.ready40)return;
+              jr.splice(j,1);hm(p);Zn("life","完成委托 · "+p.tpl.t(p.n),null,2);as(4);rh();Td();wr(true)
+            }
             function Td() {
+              if(ie('#journal18')&&!An.unread)ie('#journal18').textContent=jr.some(p=>p.ready40)?'手记 · 可交付':'方舟手记';
               ie("#ctCount").textContent = jr.length ? " ".concat(jr.length) : "";
               const t = aa.filter((s) => !s.done).length
                 ? b(
@@ -46414,7 +46518,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 t +
                 jr
                   .map((s) => {
-                    const o = Ue(s.tpl.prog() - s.base, 0, s.n);
+                    const o = s.ready40?s.n:Ue(s.tpl.prog() - s.base, 0, s.n);
                     return b(
                       f3 ||
                         (f3 = M([
@@ -46441,6 +46545,12 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                       '<p class="fact" style="margin-top:12px">自动收入至 160 孢子。委托每单 1 枚印章，首单解锁桌面摆件，每 2 单扩容 40，最高 500。</p>',
                     ])),
                 );
+              ie("#tab-contracts").querySelectorAll(".contract").forEach((node,i)=>{
+                const p=jr[i];if(!p?.ready40)return;
+                const button=document.createElement('button');button.className='btn claim40';button.textContent='交付委托 · 领取印章';
+                button.onclick=()=>claim40(p);
+                node.appendChild(button)
+              });
             }
             ie("#inspPill").addEventListener("click", () => Tc(!1));
             const Uo = {},
@@ -47055,7 +47165,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                   if (((E.mesh.visible = S > 0 && !Mr), !S || Mr)) continue;
                   const R = mt.position,
                     z = E.d.side === "front" ? R.z > Ie : E.d.side === "left" ? R.x < -Xe : R.x > Xe,
-                    D = S === 2 ? 1 : z ? 0.18 : 0.7,
+                    D = S === 2 ? 1 : z ? 0.09 : 0.35,
                     G = E.mesh.geometry.attributes.color,
                     H = E.mesh.geometry.attributes.position,
                     $ = E.d.w / 2;
@@ -47615,12 +47725,8 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                     (function () {
                       for (let d = jr.length - 1; d >= 0; d--) {
                         const p = jr[d];
-                        p.tpl.prog() - p.base >= p.n
-                          ? (hm(p),
-                            Zn("life", b(US || (US = M(["完成委托：", ""])), p.tpl.t(p.n)), null, 2),
-                            as(4),
-                            jr.splice(d, 1),
-                            rh())
+                        p.ready40||p.tpl.prog() - p.base >= p.n
+                          ? (p.ready40||(p.ready40=true,Td(),at("委托已完成 · 打开手记领取印章")))
                           : N.day > p.due && (at(b(NS || (NS = M(["委托过期：", ""])), p.tpl.t(p.n))), jr.splice(d, 1), rh());
                       }
                     })(),
@@ -47802,8 +47908,8 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
               var s;
               (sa &&
                 ((s = le.follow) == null ? void 0 : s.sp) === "damsel" &&
-                (sa.textContent = "已有 " + gr.seen.size + " 条雀鲷游到饵点"),
-                gr.seen.size === 1 && Zn("life", "蓝魔雀鲷「" + t.name + "」最先游到了饵点", t, 2));
+                (sa.textContent = "已有 " + gr.seen.size + " 条鱼游到饵点"),
+                gr.seen.size === 1 && Zn("life", t.S.name+"「" + t.name + "」最先游到了饵点", t, 2));
             }
             function Ku(t) {
               const s = document.createElement("button"),
@@ -47826,7 +47932,7 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                 p = {
                   cam: [
                     "转动缸体",
-                    "拖动旋转，滚轮或双指捏合缩放。点「贴地」靠近地表，按 Ctrl 下降、空格上升。点「看全缸」回到桌面。",
+                    "拖动旋转，滚轮缩放。点「贴地」靠近地表，按 Ctrl 下降、空格上升。点「看全缸」回到桌面。",
                     "开始观察",
                   ],
                   follow: [
@@ -47949,11 +48055,12 @@ const Xp = (t, s, o) => trailEdge(t,s)>1.35 && !di(t, s, -0.05) && ua(t, s) > 1.
                       jr.length || D("开缸后开始派发委托。"));
                     for (const Q of jr) {
                       z(Q.tpl.t(Q.n));
-                      const fe = Ue(Q.tpl.prog() - Q.base, 0, Q.n),
+                      const fe = Q.ready40?Q.n:Ue(Q.tpl.prog() - Q.base, 0, Q.n),
                         de = l("progress", "", E);
                       ((de.max = Q.n),
                         (de.value = fe),
                         D(Math.floor(fe) + " / " + Q.n + "  ·  +" + Q.reward + " 孢子  ·  第 " + Q.due + " 天截止"));
+                      if(Q.ready40)h("交付委托 · 领取印章",()=>{claim40(Q);f(1)},E);
                     }
                   } else if (g === 2) {
                     const j = dm();
@@ -48260,6 +48367,14 @@ if(An.field&&Array.isArray(An.field.seen)){
               if (ie("#reef")) return;
               const t = document.createElement("div");
               t.id = "reef";
+              const more40=document.createElement('button'),bar40=ie('#toolbar');
+              more40.id='more40';more40.type='button';more40.textContent='更多';more40.setAttribute('aria-expanded','false');
+              more40.onclick=()=>{
+                const open=bar40.classList.toggle('show40');
+                more40.textContent=open?'收起':'更多';more40.setAttribute('aria-expanded',String(open));
+                if(open)more40.scrollIntoView({block:'nearest',inline:'nearest'})
+              };
+              bar40.appendChild(more40);
               const s = document.createElement("button");
               ((s.id = "moreTools"),
                 (s.textContent = "工具"),
@@ -48789,7 +48904,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                       Math.round(1e3 * (f.yaw || 0)) / 1e3,
                       Math.round(100 * (f.s || 1)) / 100,
                     ]),
-                    C: jr.map((f) => ({ k: f.tpl.k, n: f.n, b: f.base, r: f.reward, u: f.due })),
+                    C: jr.map((f) => ({ k: f.tpl.k, n: f.n, b: f.base, r: f.reward, u: f.due,ready40:!!f.ready40 })),
                     S: zn,
                     T: aa.filter((f) => f.done).map((f) => f.k),
                     col: $t ? { x: $t.x, z: $t.z, store: $t.store } : null,
@@ -49316,7 +49431,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                     1,
                     "ocean",
                     b(bT || (bT = M(["海葵里的家"]))),
-                    b(MT || (MT = M(["小丑鱼从不远离它的海葵。"]))),
+                    b(MT || (MT = M(["小丑鱼会出门觅食，再游回自己的海葵。"]))),
                     b(wT || (wT = M(["小丑鱼身上有黏液保护，海葵的触手蜇不到它们。"]))),
                   ],
                   [
@@ -50224,7 +50339,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                 h = (_) => '<svg viewBox="0 0 24 24"><path d="'.concat(_, '"/></svg>');
               ((ie("#jrProg").innerHTML = "<span>"
                 .concat(h("M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"))
-                .concat(b(OA || (OA = M(["已记录"]))), " <b>")
+                .concat(b(OA || (OA = M(["生态事件"]))), " <b>")
                 .concat(l.got, " / ")
                 .concat(l.total, "</b></span><span>")
                 .concat(h(s.mutant_found))
@@ -50241,6 +50356,19 @@ if(An.field&&Array.isArray(An.field.seen)){
               const p = (_) =>
                   '<svg class="jr-star '.concat(_ ? "on" : "", '" viewBox="0 0 24 24"><path d="').concat(s.mutant_found, '"/></svg>'),
                 f = ie("#jrList");
+              const species=new Set();
+              for(const id of ['mixed','jungle','meadow','marsh','desert','ocean','create']){
+                let seen;try{seen=Wd(id)?.studio?.field?.seen}catch{}
+                if(Array.isArray(seen))for(const name of seen)if(typeof name==='string')species.add(name)
+              }
+              try{for(const name of An.field?.seen||[])if(typeof name==='string')species.add(name)}catch{}
+              let field40=ie('#fieldNotes40');
+              if(!field40){
+                field40=document.createElement('details');field40.id='fieldNotes40';
+                field40.append(document.createElement('summary'),document.createElement('p'));ie('#jrProg').after(field40)
+              }
+              field40.firstChild.textContent='入缸观察 · '+species.size+' 种　查看名录';
+              field40.lastChild.textContent=Array.from(species).join('　·　')||'进入缸中，靠近居民按观察。同行的切叶蚁和蝴蝶也会登记在这里。';
               let g = "";
               if (kc !== 5) {
                 for (const _ of Go) {
@@ -50803,7 +50931,7 @@ if(An.field&&Array.isArray(An.field.seen)){
                         (t.style.opacity = 1));
                     })()
                   : ((oi.on = typeof scans38==="undefined"), ie("#dirBtn").setAttribute("aria-pressed", String(oi.on)), Fo(), Th())),
-              um(),
+              support40.step(0),um(),
               Oe.create && xf());
             var Wo = 30;
 Nn(window,'blur',()=>vi.clear());
@@ -50825,7 +50953,7 @@ const journey = startTrail({
    }
  },
  finishWing(t){this.tintWing(t,false);t.m.L.pv.rotation.y=t.m.R.pv.rotation.y=0},
- obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
+ pick40:Ml,away40, awayReport40:text=>Zt(()=>at(text),1500),support40, obstacles:Ei, animals:Kt, plants:Sn, store:ye, ledger:An, path:go, level:ge, width:halfRiver, listen:Nn,
  save:()=>wr(true), cameraShot:()=>$d(), clearOutside:()=>vi.clear(), stopTour:()=>{if(Or)wh(true);Ja();le.follow=null;vi.clear();
    le.tT.copy(le.t);le.tR=le.r;le.tTheta=le.theta;le.tPhi=le.phi;le.fmode='orbit';le.side19=null},
  riverReport:(kind,msg,count,point)=>{
@@ -50836,6 +50964,7 @@ const journey = startTrail({
  riverSpeed:wd, riverPump:()=>{N.pump=!N.pump;El()},
  getQuality:()=>Si, view:le, lang:Yr, defer:Zt
 });
+            if(away40)wr(true);
             const Ls = null;
             let If = !1,
               _a = { pin: !0, opacity: 1, size: "m" };

@@ -79,7 +79,7 @@ for low in (False,):
  shell([(510,98,69,0),(514,99,70,0),(541,94,66,0),(544,89,63,0)],strap,'Hip belt')
  tab(0,-69,528,42,8,28,brass);tab(0,-74,528,34,5,19,strap)
  tube([(0,-66,542),(0,-63,585),(0,-72,696),(0,-55,754)],3,trim)
- shell([(748,39,38,2),(800,36,35,1),(849,40,39,3)],'ae6d4f','Neck')
+ shell([(747,43,40,2),(783,35,35,4),(803,32,32,6),(815,32,34,6),(829,35,38,5),(844,39,41,4),(852,40,40,4)],'d59878','Neck')
  # A shaped pack sits between the shoulder straps and a tied rain sheet.
  tab(0,86,639,168,97,209,'474b36',29);tab(0,128,619,144,65,148,'767348',21)
  tab(0,148,664,148,40,69,trim,17);tab(0,168,643,106,7,5,edging)
@@ -132,8 +132,8 @@ for low in (False,):
     return [mix(B,C,smooth(t))+dt*t*(1-t)*((1-t)*(C-A)/(c[0]-a[0])-t*(D-B)/(d[0]-b0[0])) for A,B,C,D in zip(a[1:],b0[1:],c[1:],d[1:])]
   return profile[-1][1:]
  # Z, half-width, front, occiput, facial projection half-width
- profile=[(810,3,-56,-48,22),(813,16,-64,-30,51),(819,28,-69,-12,87),(831,41,-69,18,123),(838,46,-67,31,137),
- (847,51,-68,48,151),(862,55,-68,63,166),(877,59,-67,74,175),(888,60,-65,80,177),
+ profile=[(810,3,-56,-48,22),(813,16,-62,-31,51),(819,25,-67,-14,87),(831,38,-69,18,123),(838,44,-68,31,137),
+ (847,48,-68,48,151),(862,53,-68,63,166),(877,59,-67,74,175),(888,60,-65,80,177),
  (899,60,-64,83,177),(910,61,-67,85,179),(926,61,-68,87,178),(944,61,-64,84,178),
  (960,56,-55,78,162),(977,44,-37,60,135),(989,26,-16,43,81),(995,3,8,15,10)]
  def facial(a,z):
@@ -143,10 +143,10 @@ for low in (False,):
   if q>0:
    def g(x0,z0,wx,h):return exp(-((abs(x)-x0)/wx)**2-((z-z0)/h)**2)
    y-=q*(8.7*g(34,874,21,39)+4.9*g(38,927,18,37)+4.2*g(16,852,16,16))
-   y+=q*(4.8*g(24,900,15,7)-3.1*g(24,910,20,5)-2.6*g(25,899,10,3.4))
-   y-=q*(13.4*g(0,886,7.1,19)+17.9*g(0,871.5,8.3,6.6)+7.7*g(9,867,4.5,4.7))
+   y+=q*(3.2*g(24,900,18,10)-2.2*g(24,910,20,7)-2.9*g(25,899,12,5))
+   y-=q*(10.4*g(0,886,8.4,19)+13.5*g(0,871,9.7,8.6)+6.2*g(9,867,4.9,5.3))
    y+=q*(1.2*g(6.5,865,2.6,2.1)-2.6*g(0,864,2.3,3.8)-1.1*g(3.1,857,1.7,6))
-   y-=q*(5.1*g(4,850,13,3.6)+5*g(0,842,15,4)-1.4*g(19,846,3,3)+1.5*g(0,825,13,6))
+   y-=q*(3.3*g(4,850,14,4.3)+3.5*g(0,842,15,5.2)-1.4*g(19,846,3,3)+1.5*g(0,825,13,6))
   return (x,y,z)
  n=144
  rows=[]
@@ -161,15 +161,14 @@ for low in (False,):
   coords.append((.5+x/w*.498,(z-810)/185))
  uv=head.data.uv_layers.new(name='Face')
  for loop in head.data.loops:uv.data[loop.index].uv=coords[loop.vertex_index]
- # Public material is generated from vector paths in field-palette.js.
- # The UV channel is exported to the same chart as the in-game shader.
+ # The browser shader draws the public UV colors in field-palette.js.
  # Sweep locks around a fitted hairline. No intersecting ball-shaped cap.
  def strand(points,radii,c,name='Lock',seg=14,rad=7):
   data=[(j,*p,radii[j]) for j,p in enumerate(points)]
   path=[interp(data,(len(points)-1)*j/seg) for j in range(seg+1)]
   return tube([q[:3] for q in path],[q[3] for q in path],c,name,rad)
  def hairline(a):
-  return 952-119*smooth((sin(a)+.94)/1.69)-3*cos(5*a)
+  return 948-112*smooth((sin(a)+.94)/1.65)-4*cos(4*a+.66)+7*sin(2*a)**2
  rings=[]
  for j in range(30):
   ring=[]
@@ -179,7 +178,22 @@ for low in (False,):
    ring.append((x+r*cos(a),y+r*sin(a),z+6*f**2))
   rings.append(ring)
  surface(rings,'281c1b','Parted crown')
+ # Layered swept part, two unequal temples, tapered tips and stray hairs.
  for s in [-1,1]:
+  for j in range(16):
+   f=j/15;k=8*f+1.2*sin(j*8);offset=(0 if s>0 else -9)
+   c=['36221f','452b24','2f211e','54352b','34211c'][j%5]
+   pts=[(-8+s*(f*2),-69+7*f,946+8*f),(-8+s*(15+3*f),-72+3*f,950+12*f),
+    (s*27,-70+5*f,939+13*f+offset*.45),(s*45,-61+3*f,922+13*f+offset),
+    (s*(53+3*f),-45,909+10*f+offset),(s*62,-28,895+9*f+offset),(s*61,-13,875+8*f+offset)]
+   strand(pts,[.9,2.8,2.9,2.7,1.9,1,.14],c,'Sweep',22,6)
+  for j in range(7):
+   f=j/7
+   strand([(-6,-68,946+3*f),(s*(19+7*f),-72,943+2*f),(s*(35+8*f),-68,916+12*f),(s*(49+6*f),-55,889+15*f),(s*(44+7*f),-51,870+7*f)],[.26,.38,.29,.19,.06],['372320','4c3029','634031'][j%3],'Fringe',18,5)
+  # Fine locks break up the part and soften the edge against the temples.
+  for j in range(18):
+   f=j/17.0;v=sin(15*j+3*s);u=(4 if s==1 else -4);w=sin(j*.85)
+   strand([(-9+s*(6*f),-69,945+3*v),(s*(19+7*f),-74-1.6*v,945-5*f+u+w),(s*(33+7*f),-70-2*f,928+13*w+u),(s*(44+6*f),-61,915+13*w+u),(s*(51+5*f),-42,890+15*v)],[.18,.32+.1*w,.28,.19,.03],['32201e','483028','57392e','724c37'][j%4],'Fine flyaway',22,4)
   ball(s*60,1,877,8,15,23,'bf8366')
   ball(s*65,-2,878,4,8,13,'975c48')
   strand([(s*62,-10,881),(s*66,-7,895),(s*66,8,894),(s*66,12,882),(s*65,7,865),(s*63,2,859)],[1,3,3,2.2,2,1],'daa181','Helix')
@@ -288,4 +302,4 @@ for low in (False,):
    world=obj.matrix_world.copy();obj.parent=rig;obj.parent_type='BONE';obj.parent_bone=k;obj.matrix_world=world
  b.context.view_layer.update()
  b.context.preferences.filepaths.save_version=0
- b.ops.wm.save_as_mainfile(filepath=str(root/'Ranger39.blend'),compress=True)
+ b.ops.wm.save_as_mainfile(filepath=str(root/'Ranger40.blend'),compress=True)

@@ -8,15 +8,15 @@ def build(pc):
  html=read('shell.html').replace('玻璃方舟','养一缸世界').replace('GLASS ARK','A WORLD IN A TANK').replace('方舟栖境 2.1','溪谷寻踪 3.7').replace('V2.1.0 · 方舟栖境','3.7 · 溪谷寻踪')
  html=html.replace('<button id="prev21"', '<button id="trailLaunch" aria-label="入缸探险">入缸探险</button><button id="prev21"')
  js=read('engine.js')
- extras=read('natural.js')+read('understory.js')+read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('companions.js')+read('residents.js')+read('ride-art.js')+read('ride-ui.js')+read('fieldwork.js')+read('field-art.js')+read('field-ui.js')+read('trail.js')
- css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')+read('ride.css')+read('field.css')
+ extras=read('habitat40.js')+read('natural.js')+read('understory.js')+read('swimming.js')+read('river.js')+read('river-view.js')+read('river-panel.js')+read('wildlife.js')+read('camp.js')+read('camp-art.js')+read('camp-ui.js')+read('companions.js')+read('residents.js')+read('ride-art.js')+read('ride-ui.js')+read('fieldwork.js')+read('field-art.js')+read('field-ui.js')+read('trail.js')
+ css=read('base.css')+read('trail.css')+read('river.css')+read('camp.css')+read('ride.css')+read('field.css')+read('refresh40.css')
  model=read('art/desktop.js' if pc else 'art/mobile.js')
  # isolate extensions from the bundled engine and keep the old scene lifecycle
  if pc:
   js=js.replace('/* STORAGE */ TC()', 'desktopStorage()').replace('const Ls = null;', 'const Ls = window.arkDesktop || null; window.saveNow=()=>wr(true);').replace('window.arkDesktop && Te &&','Te &&').replace('var Wo = 30;', 'var Wo = 60;').replace('return t === "high" ? "mid" : t;', 'return t;').replace('return "low";\n              })(),','return Ic ? "low":"high";\n              })(),').replace('high: { pr: 1.5, shadow: 1024','high: { pr: 2, shadow: 2048').replace('Math.min($i.pr, 1.5)','Math.min($i.pr, 2)').replace('Si === "low" ? 1e6 : 2e6','Si === "low" ? 2e6 : Si==="high"?8.4e6:4e6').replace('powerPreference: "default"', 'powerPreference:"high-performance"').replace('In.setProperty("--xhs-top-inset", "48px")','In.setProperty("--xhs-top-inset", "0px")')
   js=js.replace('更新小红书和系统','更新显卡驱动').replace('小工具的存储空间','本地存储空间').replace('小工具存储空间','本地存储空间')
   html=html.replace('本机小红书中','当前设备上').replace('退出小工具','关闭窗口').replace('小工具','游戏')
-  html=html.replace('溪谷寻踪 3.7','林下寻迹 3.9').replace('3.7 · 溪谷寻踪','3.9 · 林下寻迹')
+  html=html.replace('溪谷寻踪 3.7','林间同行 4.0').replace('3.7 · 溪谷寻踪','4.0 · 林间同行')
   model+="\n"+read('art/ranger-ao.js')+'\n'+read('art/face-uv.js')
   scans={p.stem:'data:image/webp;base64,'+base64.b64encode(p.read_bytes()).decode() for p in sorted((S/'pbr').glob('*.webp'))}
   extras='const scans38='+json.dumps(scans,separators=(',',':'))+';\n'+read('canopy.js')+read('field-palette.js')+read('wild39.js')+extras+read('desktop-storage.js')

@@ -1,0 +1,52 @@
+#trips40{display:none}
+#home[data-biome=jungle] .art21{visibility:hidden}
+#home[data-biome=jungle] #trips40{display:grid;position:absolute;z-index:3;left:44%;right:6.3%;top:16%;bottom:26%;gap:clamp(8px,1.6vh,20px);grid-template-rows:repeat(2,minmax(0,1fr))}
+#trips40 button{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:start;isolation:isolate;overflow:hidden;text-align:left;border-radius:20px;padding:5%;border:1px solid #fff9dfbd;color:#fff9dc;background:#173124;box-shadow:0 9px 23px #30231324;cursor:pointer}
+#trips40 img,#trips40 button:after{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;z-index:-2;transition:transform .5s ease;object-position:50% 52%}
+#trips40 button:after{content:"";z-index:-1;background:linear-gradient(92deg,#092319eb,#0e2615a6 25%,transparent 65%)}
+#trips40 button:hover img,#trips40 button:focus-visible img{transform:scale(1.05)}
+#trips40 strong{font:700 clamp(17px,2.1vw,37px) var(--display);letter-spacing:.07em}
+#trips40 small{margin-top:8px;font-size:clamp(11px,1vw,17px);color:#f9e3ad}
+#trips40 button:last-child img{object-position:55% 64%}
+#trips40 button:first-child img{filter:brightness(1.27)}
+#trail30 #tr-quick{position:absolute;top:calc(var(--xhs-top-inset,0px) + 82px);left:50%;transform:translateX(-50%);background:#ffcf7a;color:#2a271a;z-index:2;white-space:nowrap}
+#trail30:is(.exp-open,.on-ride,.ride-menu,.field-open,.watching,.log-open) #tr-quick,#trail30 #tr-quick[hidden],#rd-help[hidden]{display:none!important}
+#trail30 #rd-help{width:100%;background:#894d29;margin-bottom:8px}
+#trail30 #rd-extra button,#trail30 #rd-controls button{white-space:nowrap}
+#trail30 .locked40{color:#dfdfbd;border-style:dashed}
+#fieldNotes40{padding:10px 14px;margin:4px 0;background:#72986721;border-radius:12px;font-size:14px}
+#fieldNotes40 summary{cursor:pointer;font-weight:600}
+#fieldNotes40 p{line-height:1.8;max-height:16vh;overflow:auto}
+#tab-contracts .claim40{background:#ffcf7a;color:#292819;margin-top:8px}
+body:has(#reef) #hint{display:none!important}
+@media (pointer:fine) {
+ #trail30:not(.details40) :is(#tr-home,#tr-lamp,#tr-snap,#ex-lens,#rd-look,#rd-fast,#rd-up,#rd-down),#trail30:not(.details40):not(:has(#tr-down:not([hidden]))) #tr-jump{display:none!important}
+ #trail30 #tr-hint{max-width:49vw;white-space:normal}
+ #trail30 #tr-memo{max-width:36vw}
+}
+@media(max-width:860px),(max-aspect-ratio:1/1){
+ #home[data-biome=jungle] #trips40{left:51%;right:3%;top:20%;bottom:32%}
+ #trips40 small{display:none}
+ #trail30 #tr-quick{top:115px}
+}
+@media(max-aspect-ratio:1/1){
+ #home[data-biome=jungle] #trips40{left:5%;right:5%;top:14%;bottom:57%;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}
+ #trips40 button{justify-content:end}
+}
+/* Keep the subject in frame when the window is wider than the capture. */
+@media(min-aspect-ratio:1/1) {
+ #trips40 button{background:#203d31}
+ #trips40 button img{width:70%;left:auto;object-position:center}
+ #trips40 button:after{background:linear-gradient(90deg,#183828 8%,#203d31 30%,transparent 58%)}
+ #trips40 button:last-child img{object-position:52% 40%}
+ #trips40 button:first-child img{object-position:50% 54%}
+}
+@media(pointer:fine) and (min-width:861px){
+ #moreTools{display:block;cursor:pointer;color:#fff;font-size:13px;height:38px;padding:0 14px}
+ .controls:not(.expanded) :is(#dirBtn,#glassBtn,#deskBtn,#zenBtn,#guideHelpBtn,#leftToggle,#rightToggle),.hud.top:not(:has(.controls.expanded)) .brand:has(#tutHint:not([hidden])) #apChip{display:none!important}
+ #toolbar:not(.show40) :is(.act,.sep,[data-tool="move"],[data-tool="shovel"],[data-tool="decor"]):not([aria-pressed=true][data-tool]){display:none}
+ #toolbar #more40{display:block;border-radius:12px;color:#f4eacb;min-width:64px;font-size:13px;cursor:pointer;background:#d5f2dc12;border:1px solid #faf6d825}
+ #toolbar #more40:hover{background:#d5f2dc2c}
+ #trail30:not(.details40).on-ride #fk-open{display:none!important}
+}
+#more40{display:none}

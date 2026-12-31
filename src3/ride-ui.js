@@ -8,8 +8,11 @@ function fieldRides(ctx,ui,kit){
  const root=document.createElement('div');root.id='rides35';ui.appendChild(root);
  const antIcon='<svg viewBox="0 0 80 64" aria-hidden="true"><g fill="none" stroke="#efbb7c" stroke-width="2.4" stroke-linecap="round"><path d="M40 33 34 21 20 18M44 30 44 14 36 7M47 31 58 17 68 19M43 34 39 49 25 57M49 34 53 51 62 56M53 32 65 41 73 40M57 19 59 8 66 4M61 22 72 13 77 14"/></g><g stroke="#542126" stroke-width="1.5"><ellipse fill="#bb5537" cx="22" cy="38" rx="17" ry="12" transform="rotate(-14 22 38)"/><ellipse fill="#d97445" cx="43" cy="31" rx="10" ry="9"/><circle fill="#e48848" cx="58" cy="25" r="11"/><path fill="#57bca0" d="M34 22h14l-2 10H35z"/></g><circle cx="62" cy="23" r="4" fill="#1c2022"/><circle cx="63" cy="22" r="1.5" fill="white"/></svg>';
  const flyIcon='<svg viewBox="0 0 80 64" aria-hidden="true"><g stroke="#0d2138" stroke-width="3.8" stroke-linejoin="round"><path fill="#519dff" d="M39 34C-1-1 13 80 37 49L40 37 43 49C69 78 81 3 41 34Z"/><path fill="#46dbeb" d="M40 35C32 9 7 4 4 8Q4 40 40 37Q74 41 76 8C70 4 50 10 40 35Z"/><path d="M40 23v21M40 34 15 17M40 34 65 17M40 32l-4-15m4 15 4-15" stroke-width="2"/></g><g fill="#ffdc7c"><circle cx="24" cy="46" r="4"/><circle cx="56" cy="46" r="4"/></g></svg>';
+ function icon40(t){
+   return t?.variant===1?flyIcon:flyIcon.replace('#519dff',t?.variant===2?'#edb547':'#e2691e').replace('#46dbeb',t?.variant===2?'#ffe391':'#ffab43')
+ }
  const btn=(id,label)=>'<button id="rd-'+id+'">'+label+'</button>';
- root.innerHTML=btn('call',flyIcon+'林间伙伴')+
+ root.innerHTML=btn('call',icon40()+'林间伙伴')+
   '<div id="rd-live" hidden><div id="rd-goal"></div><div id="rd-controls">'+btn('act','循香')+btn('out','下蚁背')+'</div>'+
   '<div id="rd-extra">'+btn('look','侧面')+btn('fast','加速')+btn('up','升高')+btn('down','降低')+'</div></div>'+
   '<div id="rd-shade" hidden></div><section id="rd-panel" aria-label="林间伙伴" hidden>'+
@@ -18,7 +21,7 @@ function fieldRides(ctx,ui,kit){
   '<div id="rd-prompt"></div>'+
   '<div class=rd-native>'+btn('ant',antIcon+'<span><b>骑上切叶蚁</b><small>翻过土坡，背起一粒种子</small></span>')+btn('ant-next','换一只')+'</div>'+
   '<div class=rd-native>'+btn('fly',flyIcon+'<span><b>钩住蝴蝶</b><small>单手悬挂，飞越林梢采花粉</small></span>')+btn('fly-next','换一只')+'</div>'+
-  btn('race','<b>穿花试飞</b><small id="rd-best"></small>')+
+  btn('help','补充林间伙伴')+btn('race','<b>穿花试飞</b><small id="rd-best"></small>')+
   '<div class="rd-row">'+btn('color','琥珀蝶翼')+btn('again','再种一株')+'</div><p id="rd-tip" role="status"></p></div></section>';
  const $=id=>root.querySelector('#rd-'+id),panel=$('panel');
  let clock=0,lift=0,angle=0,landing=null,cool=0,signature='',view=0;
@@ -28,10 +31,12 @@ function fieldRides(ctx,ui,kit){
  function message(){
    for(const k of ['ant','fly']){
      const t=roster.choose(k),el=$(k),fly=k==='fly';
+     if(fly)for(const b of [el,$('call')])b.querySelector('svg').outerHTML=icon40(t);
      el.disabled=!t;$(k+'-next').disabled=roster.list(k).length<2;
      el.querySelector('b').textContent=t?(fly?'钩住 ':'骑上 ')+t.name:'暂无'+(fly?'成年蝴蝶':'空闲工蚁');
      el.querySelector('small').textContent=t?(fly?t.S.VAR[t.variant]:'切叶蚁')+' · 能量 '+Math.round(100*t.energy)+'% · 亲密 '+(t.bond18||0):fly?'等待羽化或从缸外引入':'等工蚁出巢或放下食物';
    }
+   $('help').hidden=!ctx.support40.low('ant')&&!ctx.support40.low('butterfly');
    $('race').disabled=!trial.current()&&!roster.choose('fly');
    const p=BLOOM_PATH[s.step];
    $('best').textContent=trial.current()?'退出挑战':s.best?'最佳 '+(s.best/1000).toFixed(2)+' 秒':'6 道花环 · 计时挑战';
@@ -59,6 +64,10 @@ function fieldRides(ctx,ui,kit){
  function begin(kind){
    const loc=read();
    if(landing)return false;
+   if(kind==='ant'&&!roster.choose(kind)){
+     const resting=ctx.animals.ant.find(t=>t.alive&&t.hidden&&t.stage==='adult'&&!t.carry&&!t.stuck&&!t.heldBy&&!t.wrapped);
+     if(resting){resting.hidden=false;resting.state='idle';resting.tt=0}
+   }
    const t=roster.choose(kind);
    if(!t){
      const msg=kind==='ant'?'没有空闲工蚁。请等它出巢或放下食物。':'缸里暂时没有可同行的成蝶。';
@@ -72,7 +81,7 @@ function fieldRides(ctx,ui,kit){
      if(isOpen())$('tip').textContent=text;else say(text);
      return
    }
-   trial.stop();roster.take(kind,t);close();exp.exit();closeRiver();view=angle=0;signature='';
+   a.preview40=false;trial.stop();roster.take(kind,t);kit.recordRide(t.S.name);close();exp.exit();closeRiver();view=angle=0;signature='';
    set(a.x,a.y,a.z,a.yaw,kind==='ant'?.12:.11);
    // Show the animal's profile at rest. Movement then steers relative to view.
    if(kind==='ant')a.yaw-=2.08;else a.yaw-=.27;
@@ -102,12 +111,12 @@ function fieldRides(ctx,ui,kit){
      $('fast').textContent=a.sprint?'慢行':'加速';$('look').textContent=['侧面','正面','跟随'][view];signature='';
      return
    }
-   const p=BLOOM_PATH[s.step],near=story.check(a);
+   const p=a.preview40?BLOOM_PATH[2]:BLOOM_PATH[s.step],near=a.preview40?Math.hypot(a.x-p.x,a.z-p.z)<.94:story.check(a);
    const d=p?Math.hypot(p.x-a.x,p.z-a.z):0;
    const yaw=p?Math.atan2(p.x-a.x,a.z-p.z)-read().heading:0;
    const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(yaw*4/Math.PI)%8+8)%8];
-   const msg=landing?'寻找落脚点…':!p?'花圃盛开 · 琥珀蝶翼已解锁':(s.step+1)+'/4　'+p.task+' · '+p.name+'　'+(near?'到达':arrow+' '+d.toFixed(1)+' m');
-   const action=landing?'降落中':!p?(a.kind==='fly'?'换蝶翼':'钩住蝴蝶'):p.kind!==a.kind?p.kind==='fly'?'钩住蝴蝶':'换乘蚂蚁':near?p.action:a.auto?'停止循香':'循香';
+   const msg=a.preview40?(near?'抵达北岸 · 随时换乘切叶蚁开启种子旅行':'飞越河谷 · 北岸花冠　'+arrow+' '+d.toFixed(1)+' m'):landing?'寻找落脚点…':!p?'花圃盛开 · 琥珀蝶翼已解锁':(s.step+1)+'/4　'+p.task+' · '+p.name+'　'+(near?'到达':arrow+' '+d.toFixed(1)+' m');
+   const action=a.preview40&&near?'骑蚁搬种':landing?'降落中':!p?(a.kind==='fly'?'换蝶翼':'钩住蝴蝶'):p.kind!==a.kind?p.kind==='fly'?'钩住蝴蝶':'换乘蚂蚁':near?p.action:a.auto?'停止带路':'带路去'+p.name;
    const sig=msg+action+a.sprint+view;
    if(sig===signature)return;
    signature=sig;$('goal').textContent=msg;$('act').textContent=action;$('act').disabled=$('out').disabled=!!landing;
@@ -121,6 +130,11 @@ function fieldRides(ctx,ui,kit){
  function act(){
    if(!a.kind||landing)return;
    if(trial.current()){view=0;trial.race.align=true;return}
+   if(a.preview40){
+     const goal=BLOOM_PATH[2];
+     if(Math.hypot(goal.x-a.x,goal.z-a.z)<.94)begin('ant');else physics.guide();
+     refresh();return
+   }
    const p=BLOOM_PATH[s.step];
    if(!p){if(a.kind==='ant')begin('fly');else color();return}
    if(p.kind!==a.kind){begin(p.kind);return}
@@ -141,6 +155,10 @@ function fieldRides(ctx,ui,kit){
  };
  for(const k of ['ant','fly'])$(k+'-next').onclick=()=>{roster.cycle(k);message()};
  $('call').onclick=menu;$('close').onclick=$('shade').onclick=close;
+ $('help').onclick=()=>{
+   const n=ctx.support40.help('ant')+ctx.support40.help('butterfly');
+   message();$('tip').textContent='从巢穴与蛹房补充了 '+n+' 只伙伴。';ctx.save()
+ };
  $('ant').onclick=()=>begin('ant');$('fly').onclick=()=>begin('fly');$('out').onclick=()=>land();
  $('color').onclick=color;
  $('again').onclick=()=>{if(story.restart()){message();refresh()}else $('tip').textContent='无法保存新的旅程。'};
@@ -234,5 +252,5 @@ function fieldRides(ctx,ui,kit){
    if(!roster.select(t)||a.kind||!available()||landing)return false;
    return begin(t.sp==='ant'?'ant':'fly')
  }
- return {a,roster,invite,step,pose,key,end,story,physics,trial,menu,act,get open(){return isOpen()},get angle(){return angle},blur(){lift=0}}
+ return {a,roster,begin,invite,step,pose,key,end,story,physics,trial,menu,act,get open(){return isOpen()},get angle(){return angle},blur(){lift=0}}
 }

@@ -99,4 +99,4 @@ for(const sp of Object.keys(responses37)){
  const t=resident(sp);t.flying=true;t.rate=2;
  assert.ok(respond37(t,0,1));t.alive=false;assert.equal(respond37(t,0,1),'')
 }
-console.log('3.6 migration, two shelters, rollback, next dawn and eleven resident reactions passed.');
+console.log('3.6 migration, two shelters, rollback, next dawn and resident reactions passed.');
